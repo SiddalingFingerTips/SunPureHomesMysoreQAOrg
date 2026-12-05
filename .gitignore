@@ -55,3 +55,19 @@ force-app/main/default/customMetadata/Mcube.APIkey.md-meta.xml
 # These two files contain plain API keys (Website_API_Key / AajNeeth_API_Key labels, MCUBE key literal)
 force-app/main/default/labels/CustomLabels.labels-meta.xml
 force-app/main/default/classes/mCubeController.cls
+
+# From the repository skeleton on main
+# Salesforce CLI
+logs/
+# IDE
+.idea/
+*.sublime-project
+*.sublime-workspace
+# Auth files (NEVER commit these)
+authfile.txt
+authurl.txt
+*.key
+*.crt
+# Deployment artifacts
+delta-output/
+changed-sources/
