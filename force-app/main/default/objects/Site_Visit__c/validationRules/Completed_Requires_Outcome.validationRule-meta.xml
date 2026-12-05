@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Completed_Requires_Outcome</fullName>
+    <active>true</active>
+    <description>BRD 6.5: feedback is mandatory to complete the visit. Checked only when the status changes to Completed (visits created as Completed, e.g. walk-ins, are not blocked). A visit completed by QR scan gets its feedback afterwards.</description>
+    <errorConditionFormula>AND(
+    NOT(ISNEW()),
+    NOT(Completed_By_Scan__c),
+    ISCHANGED(Status__c),
+    ISPICKVAL(Status__c, &quot;Completed&quot;),
+    OR(
+        ISBLANK(TEXT(Visit_Rating__c)),
+        ISBLANK(Customer_Feedback__c),
+        ISBLANK(TEXT(Next_Action__c)),
+        ISBLANK(TEXT(Expected_Closure__c))
+    )
+)</errorConditionFormula>
+    <errorMessage>Enter Visit Rating, Customer Feedback, Next Action and Expected Closure to complete the visit.</errorMessage>
+</ValidationRule>

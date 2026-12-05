@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Cancellation_Reason__c</fullName>
+    <description>BRD 6.2: why the visit was cancelled. Required when Status = Cancelled.</description>
+    <label>Cancellation Reason</label>
+    <required>false</required>
+    <trackHistory>true</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Customer No-Show</fullName>
+                <default>false</default>
+                <label>Customer No-Show</label>
+            </value>
+            <value>
+                <fullName>Not Responding</fullName>
+                <default>false</default>
+                <label>Not Responding</label>
+            </value>
+            <value>
+                <fullName>Customer Postponed</fullName>
+                <default>false</default>
+                <label>Customer Postponed</label>
+            </value>
+            <value>
+                <fullName>Customer Not Interested</fullName>
+                <default>false</default>
+                <label>Customer Not Interested</label>
+            </value>
+            <value>
+                <fullName>Duplicate Visit</fullName>
+                <default>false</default>
+                <label>Duplicate Visit</label>
+            </value>
+            <value>
+                <fullName>Other</fullName>
+                <default>false</default>
+                <label>Other</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

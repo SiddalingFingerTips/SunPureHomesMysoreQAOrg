@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Not_Interested_Mandatory_Fields_for_SC</fullName>
+    <active>true</active>
+    <description>Not Interested Mandatory Fields for Sales coordinator</description>
+    <errorConditionFormula>AND(
+    $Permission.Sales_Coordinator_Picklist_Restrction,
+    OR(
+        /* Sub Status = Not Interested, but required fields are blank */
+        AND(
+            ISPICKVAL(Sub_Status__c, &quot;Not Interested&quot;),
+            OR(
+                ISBLANK(TEXT(Reason_for_Not_Intrested__c))
+            )
+        ),
+
+        /* Sub Status is not Not Interested, but fields are populated */
+        AND(
+            NOT(ISPICKVAL(Sub_Status__c, &quot;Not Interested&quot;)),
+            OR(
+                NOT(ISBLANK(TEXT(Reason_for_Not_Intrested__c)))
+            )
+        )
+    )
+)</errorConditionFormula>
+    <errorMessage>If Customer Response is &apos;Not Interested&apos;, both Reason for Not Interested must be provided. For all other responses, these fields should be left blank.</errorMessage>
+</ValidationRule>

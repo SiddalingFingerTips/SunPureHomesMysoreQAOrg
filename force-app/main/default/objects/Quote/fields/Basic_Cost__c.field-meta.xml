@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Basic_Cost__c</fullName>
+    <formula>IF(
+NOT(ISBLANK(Discount_Percent__c)),
+Sale_Area_SBA__c * ( Base_Price_per_SFT_After_Discount__c + Unit__r.FRC__c + Unit__r.PLC__c ),
+Sale_Area_SBA__c * ( Base_Price_per_SFT__c + Unit__r.FRC__c + Unit__r.PLC__c)
+)</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <label>Basic Cost</label>
+    <precision>18</precision>
+    <required>false</required>
+    <scale>0</scale>
+    <trackHistory>false</trackHistory>
+    <type>Currency</type>
+</CustomField>

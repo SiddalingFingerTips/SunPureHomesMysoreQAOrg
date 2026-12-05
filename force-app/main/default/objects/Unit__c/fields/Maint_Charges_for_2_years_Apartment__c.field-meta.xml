@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Maint_Charges_for_2_years_Apartment__c</fullName>
+    <description>[APARTMENT - FORMULA] Carpet Area x 2.5 x 24 (maintenance for 2 years), rounded up. Blank when there is no carpet area (plots, villas).</description>
+    <formula>CEILING(Carpet_Area__c * 2.5 * 24)</formula>
+    <inlineHelpText>APARTMENT (auto): Carpet Area x 2.5 x 24.</inlineHelpText>
+    <label>Maintenance Charges (for 2 years)</label>
+    <precision>18</precision>
+    <required>false</required>
+    <scale>2</scale>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Currency</type>
+</CustomField>

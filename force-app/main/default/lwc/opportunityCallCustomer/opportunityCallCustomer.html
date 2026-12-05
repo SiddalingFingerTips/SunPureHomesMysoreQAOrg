@@ -1,0 +1,13 @@
+<template>
+    <template lwc:if={leadId}>
+        <c-lead-call-customer record-id={leadId} opportunity-id={recordId} in-modal onclose={handleClose}></c-lead-call-customer>
+    </template>
+    <template lwc:elseif={noLead}>
+        <lightning-quick-action-panel header={labels.title}>
+            <p class="slds-p-around_medium">{labels.noLead}</p>
+        </lightning-quick-action-panel>
+    </template>
+    <template lwc:else>
+        <div class="slds-p-around_large" style="position:relative;min-height:5rem"><lightning-spinner size="small" alternative-text="Loading"></lightning-spinner></div>
+    </template>
+</template>

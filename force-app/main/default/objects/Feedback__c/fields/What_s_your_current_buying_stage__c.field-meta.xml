@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>What_s_your_current_buying_stage__c</fullName>
+    <description>Q1 of the Site Visit Feedback Form (siteVisitFeedbackForm). The options shown on the form are the active values, in this order.</description>
+    <inlineHelpText>Where are you in your home-buying journey?</inlineHelpText>
+    <label>Home-Buying Journey</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Just Exploring Options</fullName>
+                <default>false</default>
+                <label>Just Exploring Options</label>
+            </value>
+            <value>
+                <fullName>Actively Comparing Properties</fullName>
+                <default>false</default>
+                <label>Actively Comparing Properties</label>
+            </value>
+            <value>
+                <fullName>Shortlisting Properties</fullName>
+                <default>false</default>
+                <label>Shortlisting Properties</label>
+            </value>
+            <value>
+                <fullName>Ready to Decide Soon</fullName>
+                <default>false</default>
+                <label>Ready to Make a Decision</label>
+            </value>
+            <value>
+                <fullName>Investment Purpose</fullName>
+                <default>false</default>
+                <label>Looking for Investment Opportunities</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

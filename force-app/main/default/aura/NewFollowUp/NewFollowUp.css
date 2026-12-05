@@ -1,0 +1,39 @@
+/* Scrollable form body, like the New Lead window */
+.THIS .followup-body {
+    position: relative;
+    max-height: calc(100vh - 16rem);
+    overflow-y: auto;
+}
+
+.THIS .slds-section {
+    margin-bottom: 1rem;
+}
+
+.THIS .slds-section__title {
+    border-radius: 0.25rem;
+    font-weight: 700;
+}
+
+.THIS .slds-section__content {
+    padding-top: 0.5rem;
+}
+
+/* One footer with Cancel / Save, styled like the standard popup footer */
+.THIS .followup-footer {
+    padding: 0.75rem 1rem;
+    text-align: right;
+    background: #f3f3f3;
+    border-top: 2px solid #c9c9c9;
+    border-radius: 0 0 0.25rem 0.25rem;
+}
+
+.THIS .followup-footer .slds-button + .slds-button {
+    margin-left: 0.5rem;
+}
+
+/* Mobile: form uses the full screen */
+@media (max-width: 48em) {
+    .THIS .followup-body {
+        max-height: calc(100vh - 9rem);
+    }
+}

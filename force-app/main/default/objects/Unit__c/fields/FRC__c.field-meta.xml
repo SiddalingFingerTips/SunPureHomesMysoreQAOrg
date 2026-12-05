@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>FRC__c</fullName>
+    <description>[NOT IN PRICE] Floor rise charges. Used in the quote Basic Cost formula, not in the unit price formulas; empty in production.</description>
+    <inlineHelpText>Not used in unit price (used in the quote).</inlineHelpText>
+    <label>FRC</label>
+    <precision>18</precision>
+    <required>false</required>
+    <scale>0</scale>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Currency</type>
+</CustomField>

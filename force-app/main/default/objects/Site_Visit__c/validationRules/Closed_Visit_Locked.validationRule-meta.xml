@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Closed_Visit_Locked</fullName>
+    <active>true</active>
+    <description>Completed / Cancelled / Not Interested visits cannot be edited except by admins; create a new visit. Lead, Opportunity, Owner and system flags stay editable. A visit completed by QR scan accepts its feedback until the rating is filled.</description>
+    <errorConditionFormula>AND(
+    NOT(ISNEW()),
+    OR(
+        ISPICKVAL(PRIORVALUE(Status__c), &quot;Completed&quot;),
+        ISPICKVAL(PRIORVALUE(Status__c), &quot;Cancelled&quot;),
+        ISPICKVAL(PRIORVALUE(Status__c), &quot;Not Interested&quot;)
+    ),
+    $Profile.Name &lt;&gt; &quot;System Administrator&quot;,
+    $Profile.Name &lt;&gt; &quot;Sunpure Admin Profile&quot;,
+    OR(
+        ISCHANGED(Status__c),
+        ISCHANGED(Scheduled_Date_Time__c),
+        ISCHANGED(Re_scheduled_Date_Time__c),
+        ISCHANGED(Reason_for_Rescheduling__c),
+        ISCHANGED(Completed_Date_Time__c),
+        ISCHANGED(Visit_Type__c),
+        ISCHANGED(Visit_Source__c),
+        ISCHANGED(Project__c),
+        AND(
+            /* visit completed by QR scan: feedback can be added until the rating is filled */
+            NOT(AND(Completed_By_Scan__c, ISBLANK(TEXT(PRIORVALUE(Visit_Rating__c))))),
+            OR(
+                ISCHANGED(Visit_Rating__c),
+                ISCHANGED(Customer_Feedback__c),
+                ISCHANGED(Next_Action__c),
+                ISCHANGED(Expected_Closure__c),
+                ISCHANGED(Site_Visit_Remarks__c)
+            )
+        ),
+        ISCHANGED(Cancellation_Reason__c),
+        ISCHANGED(Cancelled_Reason__c),
+        ISCHANGED(Cancelled_Date__c),
+        ISCHANGED(Cancelled_By__c),
+        ISCHANGED(Not_Interested_Reason_picklist__c),
+        ISCHANGED(Not_Interested_Reason__c)
+    )
+)</errorConditionFormula>
+    <errorMessage>This visit is closed (Completed / Cancelled / Not Interested) and cannot be edited. Create a new visit instead.</errorMessage>
+</ValidationRule>

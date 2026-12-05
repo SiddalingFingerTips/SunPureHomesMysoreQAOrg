@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Unit_Type__c</fullName>
+    <description>[APARTMENT - INFO] Bedroom type. Shown on the form only for apartments. Not used in price formulas.</description>
+    <inlineHelpText>APARTMENT: 1 Bed, 2 Bed, 3 Bed... (information only).</inlineHelpText>
+    <label>Unit Type</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>1 Bed</fullName>
+                <default>false</default>
+                <label>1 Bed</label>
+            </value>
+            <value>
+                <fullName>1 Bed Standard</fullName>
+                <default>false</default>
+                <label>1 Bed Standard</label>
+            </value>
+            <value>
+                <fullName>2 Bed</fullName>
+                <default>false</default>
+                <label>2 Bed</label>
+            </value>
+            <value>
+                <fullName>2 Bed Standard</fullName>
+                <default>false</default>
+                <label>2 Bed Standard</label>
+            </value>
+            <value>
+                <fullName>3 Bed</fullName>
+                <default>false</default>
+                <label>3 Bed</label>
+            </value>
+            <value>
+                <fullName>3 Bed Standard</fullName>
+                <default>false</default>
+                <label>3 Bed Standard</label>
+            </value>
+            <value>
+                <fullName>3 Bed Large</fullName>
+                <default>false</default>
+                <label>3 Bed Large</label>
+            </value>
+            <value>
+                <fullName>Club House</fullName>
+                <default>false</default>
+                <label>Club House</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Floor__c</fullName>
+    <description>[ALL TYPES - MASTER] Links the unit to Block and Project. APARTMENT: chosen by the user after Block / Building; only floors of the selected block are offered (lookup filter). PLOT / VILLA: hidden on the form and filled automatically with the project&apos;s only floor (UnitFloorService).</description>
+    <inlineHelpText>APARTMENT: choose the Block / Building first, then the floor - only floors of that block are listed. PLOT / VILLA: hidden, filled automatically with the project&apos;s only floor.</inlineHelpText>
+    <label>Floor</label>
+    <lookupFilter>
+        <active>true</active>
+        <errorMessage>This floor belongs to a different project or block. Choose a floor of the selected block.</errorMessage>
+        <filterItems>
+            <field>Floor__c.Block__r.Project__c</field>
+            <operation>equals</operation>
+            <valueField>$Source.Project_Lookup__c</valueField>
+        </filterItems>
+        <filterItems>
+            <field>Floor__c.Block__c</field>
+            <operation>equals</operation>
+            <valueField>$Source.Block_Lookup__c</valueField>
+        </filterItems>
+        <infoMessage>Showing floors of the selected block only.</infoMessage>
+        <isOptional>false</isOptional>
+    </lookupFilter>
+    <referenceTo>Floor__c</referenceTo>
+    <relationshipLabel>Units</relationshipLabel>
+    <relationshipName>Units</relationshipName>
+    <relationshipOrder>0</relationshipOrder>
+    <reparentableMasterDetail>false</reparentableMasterDetail>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>MasterDetail</type>
+    <writeRequiresMasterRead>false</writeRequiresMasterRead>
+</CustomField>

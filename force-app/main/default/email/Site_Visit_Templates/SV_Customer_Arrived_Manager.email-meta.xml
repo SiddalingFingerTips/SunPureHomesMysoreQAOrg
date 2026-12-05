@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<EmailTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <available>true</available>
+    <description>BRD 6 site visit email - sent by SiteVisitNotificationService to the visit owner when the visit is completed by QR scan; asks for the visit outcome.</description>
+    <encodingKey>UTF-8</encodingKey>
+    <name>Site Visit - Completed by QR Scan (Sales Manager)</name>
+    <style>none</style>
+    <subject>Site visit completed by QR scan: {!Site_Visit__c.Customer_Name__c}</subject>
+    <type>custom</type>
+    <uiType>Aloha</uiType>
+</EmailTemplate>

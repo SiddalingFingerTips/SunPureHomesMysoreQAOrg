@@ -1,0 +1,11 @@
+.wrap { padding: 0.75rem 1rem; }
+.head { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 1rem; margin-bottom: 0.75rem; }
+.title { font-size: 1.25rem; font-weight: 600; color: #1f2a44; }
+.count { font-size: 0.85rem; font-weight: 400; color: #706e6b; margin-left: 0.5rem; }
+.hint { color: #706e6b; font-size: 0.8rem; }
+.filters { display: flex; gap: 0.75rem; align-items: flex-end; flex-wrap: wrap; }
+.period, .status { min-width: 150px; }
+.date { width: 160px; }
+.overdue { background: #fef1ee; color: #ba0517; border: 1px solid #f9c4bb; border-radius: 1rem; padding: 0.2rem 0.75rem; font-size: 0.8rem; font-weight: 600; cursor: pointer; margin-bottom: 0.5rem; }
+.table { position: relative; min-height: 4rem; }
+.empty { color: #706e6b; font-size: 0.85rem; padding: 1rem 0; }

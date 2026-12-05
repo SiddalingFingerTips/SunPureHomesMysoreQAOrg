@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>FINAL_PRICE__c</fullName>
+    <inlineHelpText>(All Incl, excluding stamp duty, reg fee and legal fee)</inlineHelpText>
+    <label>FINAL PRICE (deleted)</label>
+    <precision>18</precision>
+    <required>false</required>
+    <scale>2</scale>
+    <trackHistory>false</trackHistory>
+    <type>Currency</type>
+</CustomField>

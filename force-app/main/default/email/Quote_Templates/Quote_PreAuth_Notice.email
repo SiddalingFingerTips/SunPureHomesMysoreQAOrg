@@ -1,0 +1,108 @@
+<messaging:emailTemplate subject="Pre-Authorized Discount Approved - Quote {!relatedTo.QuoteNumber} - {!relatedTo.Project__r.Name}{!IF(ISBLANK(relatedTo.Unit__r.Name), '', ' - Unit ' + relatedTo.Unit__r.Name)}"
+                         relatedToType="Quote">
+<messaging:htmlEmailBody >
+<html>
+<body style="margin:0; padding:0; background:#f5f3ee; font-family:Arial, Helvetica, sans-serif; color:#2b2620;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f5f3ee; padding:24px 0;">
+<tr><td align="center">
+<table role="presentation" width="640" cellpadding="0" cellspacing="0" style="max-width:640px; width:100%; background:#ffffff; border-radius:8px; overflow:hidden; border:1px solid #e7e1d3;">
+
+    <tr><td style="background:#2b2620; padding:18px 28px; color:#d4a537; font-size:18px; font-weight:bold; letter-spacing:1px;">
+        SUNPURE HOMES
+    </td></tr>
+    <tr><td style="height:4px; background:#d4a537; line-height:4px; font-size:0;">&nbsp;</td></tr>
+
+    <tr><td style="padding:24px 28px 8px; font-size:14px; line-height:1.6;">
+        <p style="margin:0 0 12px;">Dear [[SALES_HEAD]],</p>
+        <p style="margin:0 0 12px;">This is to inform you that the discount on the following Quote has been approved in Salesforce on the basis of your approval received outside Salesforce. The Quote status is now <b>Approved</b>.</p>
+    </td></tr>
+
+    <tr><td style="padding:0 28px;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #e7e1d3; border-radius:6px; font-size:14px;">
+            <tr>
+                <td style="padding:9px 14px; color:#6b6358; width:38%; border-bottom:1px solid #f0ebe0;">Quote No.</td>
+                <td style="padding:9px 14px; font-weight:bold; border-bottom:1px solid #f0ebe0;">{!relatedTo.QuoteNumber} &#183; {!relatedTo.Name}</td>
+            </tr>
+            <tr>
+                <td style="padding:9px 14px; color:#6b6358; border-bottom:1px solid #f0ebe0;">Customer</td>
+                <td style="padding:9px 14px; border-bottom:1px solid #f0ebe0;">{!relatedTo.Opportunity.Name}</td>
+            </tr>
+            <tr>
+                <td style="padding:9px 14px; color:#6b6358; border-bottom:1px solid #f0ebe0;">Project / Unit</td>
+                <td style="padding:9px 14px; border-bottom:1px solid #f0ebe0;">{!relatedTo.Project__r.Name}{!IF(ISBLANK(relatedTo.Unit__r.Name), '', ' / Unit ' + relatedTo.Unit__r.Name)}</td>
+            </tr>
+            <tr>
+                <td style="padding:9px 14px; color:#6b6358; border-bottom:1px solid #f0ebe0; background:#faf6ec;">Discount Amount</td>
+                <td style="padding:9px 14px; font-weight:bold; color:#b45309; border-bottom:1px solid #f0ebe0; background:#faf6ec;">&#8377; <apex:outputText value="{0,number,#,##0.00}"><apex:param value="{!relatedTo.Discount_Amount__c}" /></apex:outputText></td>
+            </tr>
+            <apex:outputPanel layout="none" rendered="{!NOT(ISBLANK(relatedTo.Discount_Percent__c))}">
+            <tr>
+                <td style="padding:9px 14px; color:#6b6358; border-bottom:1px solid #f0ebe0;">Discount %</td>
+                <td style="padding:9px 14px; border-bottom:1px solid #f0ebe0;">{!relatedTo.Discount_Percent__c}%</td>
+            </tr>
+            </apex:outputPanel>
+            <tr>
+                <td style="padding:9px 14px; color:#6b6358; border-bottom:1px solid #f0ebe0;">Final Price after Discount</td>
+                <td style="padding:9px 14px; font-weight:bold; border-bottom:1px solid #f0ebe0;">&#8377; <apex:outputText value="{0,number,#,##0.00}"><apex:param value="{!relatedTo.Final_Price_after_disc__c}" /></apex:outputText></td>
+            </tr>
+            <tr>
+                <td style="padding:9px 14px; color:#6b6358; border-bottom:1px solid #f0ebe0;">Approval received via</td>
+                <td style="padding:9px 14px; border-bottom:1px solid #f0ebe0;">[[RECEIVED_VIA]]</td>
+            </tr>
+            <tr>
+                <td style="padding:9px 14px; color:#6b6358; border-bottom:1px solid #f0ebe0;">Remarks</td>
+                <td style="padding:9px 14px; border-bottom:1px solid #f0ebe0;">[[REMARKS]]</td>
+            </tr>
+            <tr>
+                <td style="padding:9px 14px; color:#6b6358; border-bottom:1px solid #f0ebe0;">Proof of approval</td>
+                <td style="padding:9px 14px; border-bottom:1px solid #f0ebe0;">[[PROOF_FILES]]<br/><span style="color:#8a8274; font-size:12px;">Attached to this email and saved in the Quote's Files.</span></td>
+            </tr>
+            <tr>
+                <td style="padding:9px 14px; color:#6b6358;">Recorded by</td>
+                <td style="padding:9px 14px;">{!$User.FirstName} {!$User.LastName} on [[RECORDED_ON]]</td>
+            </tr>
+        </table>
+    </td></tr>
+
+    <tr><td style="padding:20px 28px 4px;">
+        <a href="[[QUOTE_LINK]]" style="display:inline-block; background:#2b2620; color:#d4a537; text-decoration:none; font-size:14px; font-weight:bold; padding:10px 18px; border-radius:4px;">View Quote in Salesforce</a>
+    </td></tr>
+
+    <tr><td style="padding:16px 28px 24px; font-size:14px; line-height:1.6;">
+        <p style="margin:0 0 12px;">If you did not give this approval, please contact {!$User.FirstName} {!$User.LastName} immediately.</p>
+        <p style="margin:0;">Regards,<br/><b>Sunpure Homes</b></p>
+    </td></tr>
+
+    <tr><td style="background:#f5f3ee; padding:12px 28px; font-size:11px; color:#8a8274; line-height:1.5;">
+        This is an automatic notice from Sunpure Homes CRM, sent when a Quote is approved with Pre-Authorized Approval.
+    </td></tr>
+
+</table>
+</td></tr>
+</table>
+</body>
+</html>
+</messaging:htmlEmailBody>
+<messaging:plainTextEmailBody >
+Dear [[SALES_HEAD]],
+
+This is to inform you that the discount on the following Quote has been approved in Salesforce on the basis of your approval received outside Salesforce. The Quote status is now Approved.
+
+Quote No.: {!relatedTo.QuoteNumber} - {!relatedTo.Name}
+Customer: {!relatedTo.Opportunity.Name}
+Project / Unit: {!relatedTo.Project__r.Name}{!IF(ISBLANK(relatedTo.Unit__r.Name), '', ' / Unit ' + relatedTo.Unit__r.Name)}
+Discount Amount: Rs. <apex:outputText value="{0,number,#,##0.00}"><apex:param value="{!relatedTo.Discount_Amount__c}" /></apex:outputText>
+Final Price after Discount: Rs. <apex:outputText value="{0,number,#,##0.00}"><apex:param value="{!relatedTo.Final_Price_after_disc__c}" /></apex:outputText>
+Approval received via: [[RECEIVED_VIA]]
+Remarks: [[REMARKS]]
+Proof of approval: [[PROOF_FILES]] (attached and saved in the Quote's Files)
+Recorded by: {!$User.FirstName} {!$User.LastName} on [[RECORDED_ON]]
+
+View Quote: [[QUOTE_LINK]]
+
+If you did not give this approval, please contact {!$User.FirstName} {!$User.LastName} immediately.
+
+Regards,
+Sunpure Homes
+</messaging:plainTextEmailBody>
+</messaging:emailTemplate>

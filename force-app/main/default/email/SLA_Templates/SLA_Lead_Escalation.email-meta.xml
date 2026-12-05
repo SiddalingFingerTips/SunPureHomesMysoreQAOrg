@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<EmailTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <available>true</available>
+    <description>BRD 4.2 Lead SLA email - sent by LeadSlaMonitor. Edit text here; merge fields from the Lead.</description>
+    <encodingKey>UTF-8</encodingKey>
+    <name>SLA - Lead Escalation (Manager / CRM Admin)</name>
+    <style>none</style>
+    <subject>SLA escalation: {!Lead.Name} not attended by {!Lead.OwnerFullName}</subject>
+    <type>custom</type>
+    <uiType>Aloha</uiType>
+</EmailTemplate>

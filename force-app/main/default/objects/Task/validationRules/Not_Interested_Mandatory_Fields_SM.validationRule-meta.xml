@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Not_Interested_Mandatory_Fields_SM</fullName>
+    <active>true</active>
+    <errorConditionFormula>AND(
+    $Permission.Picklist_Restriction,
+    OR(
+        /* Sub Status = Not Interested, but Reason is blank */
+        AND(
+            ISPICKVAL(Customer_Response_SM__c, &quot;Not Interested&quot;),
+            ISBLANK(TEXT(Reason_for_Not_Interested_SM__c))
+        ),
+
+        /* Sub Status is not Not Interested, but Reason is populated */
+        AND(
+            NOT(ISPICKVAL(Customer_Response_SM__c, &quot;Not Interested&quot;)),
+            NOT(ISBLANK(TEXT(Reason_for_Not_Interested_SM__c)))
+        )
+    )
+)</errorConditionFormula>
+    <errorMessage>If Customer Response is &apos;Not Interested&apos;,  Reason for Not Interested must be provided. For all other responses, these fields should be left blank.</errorMessage>
+</ValidationRule>

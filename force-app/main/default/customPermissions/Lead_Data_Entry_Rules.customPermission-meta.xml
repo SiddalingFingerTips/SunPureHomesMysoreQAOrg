@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomPermission xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Lead data-entry checks (name/city letters, Indian mobile, Primary Phone) apply to users with this permission (staff). Integrations and admins are not blocked, so no channel lead is lost.</description>
+    <isLicensed>false</isLicensed>
+    <label>Lead Data Entry Rules</label>
+</CustomPermission>

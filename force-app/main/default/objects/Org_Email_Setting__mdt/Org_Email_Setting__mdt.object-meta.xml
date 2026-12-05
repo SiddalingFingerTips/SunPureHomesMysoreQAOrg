@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Org-wide email settings: the one company sender every CRM email is sent from (record: Default).</description>
+    <label>Org Email Setting</label>
+    <pluralLabel>Org Email Settings</pluralLabel>
+    <visibility>Public</visibility>
+</CustomObject>

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Not_Interested_Reason_picklist__c</fullName>
+    <label>Not Interested Reason</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Budget High</fullName>
+                <default>false</default>
+                <label>Budget High</label>
+            </value>
+            <value>
+                <fullName>Location Far</fullName>
+                <default>false</default>
+                <label>Location Far</label>
+            </value>
+            <value>
+                <fullName>Amenities</fullName>
+                <default>false</default>
+                <label>Amenities</label>
+            </value>
+            <value>
+                <fullName>Booked with Competitor</fullName>
+                <default>false</default>
+                <label>Booked with Competitor</label>
+            </value>
+            <value>
+                <fullName>Plan Drop</fullName>
+                <default>false</default>
+                <label>Plan Drop</label>
+            </value>
+            <value>
+                <fullName>No Response</fullName>
+                <default>false</default>
+                <label>No Response</label>
+            </value>
+            <value>
+                <fullName>Layout Not Suitable</fullName>
+                <default>false</default>
+                <label>Layout Not Suitable</label>
+            </value>
+            <value>
+                <fullName>Others</fullName>
+                <default>false</default>
+                <label>Others</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

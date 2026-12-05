@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>Eyebird</label>
+    <protected>false</protected>
+    <values>
+        <field>API_Key_Hash__c</field>
+        <value xsi:type="xsd:string">2480137abcf476553eb5e328a9003baabc70ccb5c3fabc2e2d028e87fc79d18c</value>
+    </values>
+    <values>
+        <field>Active__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>Lead_Source__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Lead_Sub_Source__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Partner_Name__c</field>
+        <value xsi:type="xsd:string">Eyebird</value>
+    </values>
+</CustomMetadata>

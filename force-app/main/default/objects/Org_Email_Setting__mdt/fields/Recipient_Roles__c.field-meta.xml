@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Recipient_Roles__c</fullName>
+    <description>Role shown next to each recipient on the lead&apos;s email activities. One rule per line: Type:Value=Role, Type = PermissionSet (API name), Profile (name), Role (name) or Group (developer name). First matching line wins. The lead&apos;s own email is shown as Customer (Custom Label Email_Recipient_Customer).</description>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <label>Recipient Roles</label>
+    <length>5000</length>
+    <type>LongTextArea</type>
+    <visibleLines>8</visibleLines>
+</CustomField>

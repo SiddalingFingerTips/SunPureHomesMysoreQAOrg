@@ -1,0 +1,29 @@
+<template>
+    <lightning-modal-header label={headerLabel}></lightning-modal-header>
+
+    <lightning-modal-body>
+        <div class="slds-is-relative">
+            <template lwc:if={isSaving}>
+                <lightning-spinner alternative-text="Saving" size="small"></lightning-spinner>
+            </template>
+            <template lwc:if={errorMessage}>
+                <div class="slds-notify slds-notify_alert slds-alert_error slds-m-bottom_small" role="alert">
+                    <h2>{errorMessage}</h2>
+                </div>
+            </template>
+            <lightning-record-edit-form object-api-name={leadObjectApiName} record-id={recordId}
+                                        onsubmit={handleSubmit} onsuccess={handleSuccess} onerror={handleError}>
+                <lightning-input-field class="reason-field" field-name={reasonField} required>
+                </lightning-input-field>
+                <lightning-input-field class="remarks-field" field-name={remarksField}>
+                </lightning-input-field>
+            </lightning-record-edit-form>
+        </div>
+    </lightning-modal-body>
+
+    <lightning-modal-footer>
+        <lightning-button label="Cancel" onclick={handleCancel} disabled={isSaving}></lightning-button>
+        <lightning-button class="slds-m-left_x-small" variant="brand" label="Save" onclick={handleSave}
+                          disabled={isSaving}></lightning-button>
+    </lightning-modal-footer>
+</template>

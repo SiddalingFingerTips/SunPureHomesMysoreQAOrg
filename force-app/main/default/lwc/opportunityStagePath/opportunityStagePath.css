@@ -1,0 +1,41 @@
+:host {
+    display: block;
+}
+.slds-path__link {
+    cursor: pointer;
+}
+/* Completed steps show the step name instead of the check mark */
+/* Same colours as the Lead path: completed = green */
+.slds-path__item.slds-is-complete,
+.slds-path__item.slds-is-complete::before,
+.slds-path__item.slds-is-complete::after,
+.slds-path__item.opp-won,
+.slds-path__item.opp-won::before,
+.slds-path__item.opp-won::after {
+    background-color: #3ba755;
+}
+.slds-path__item.slds-is-complete:hover,
+.slds-path__item.slds-is-complete:hover::before,
+.slds-path__item.slds-is-complete:hover::after {
+    background-color: #2e844a;
+}
+/* Closed Lost reached = red */
+.slds-path__item.opp-lost,
+.slds-path__item.opp-lost::before,
+.slds-path__item.opp-lost::after {
+    background-color: #ba0517;
+}
+.slds-path__item.opp-won .slds-path__title,
+.slds-path__item.opp-lost .slds-path__title,
+.slds-path__item.slds-is-complete .slds-path__title {
+    color: #fff;
+}
+.slds-path__item.slds-is-complete .slds-path__stage {
+    display: none;
+}
+.slds-path__item.slds-is-complete .slds-path__title,
+.slds-path__item.slds-is-complete:hover .slds-path__title {
+    transform: none;
+    opacity: 1;
+    visibility: visible;
+}

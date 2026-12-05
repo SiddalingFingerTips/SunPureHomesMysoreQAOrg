@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<WebLink xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>New_Site_Visit</fullName>
+    <availability>online</availability>
+    <description>New Site Visit from the Lead&apos;s Site Visits list, pre-filled from the Lead. Status and Visit Type are filled on save from Site Visit Setting.</description>
+    <displayType>massActionButton</displayType>
+    <encodingKey>UTF-8</encodingKey>
+    <linkType>url</linkType>
+    <masterLabel>New</masterLabel>
+    <openType>replace</openType>
+    <protected>false</protected>
+    <requireRowSelection>false</requireRowSelection>
+    <url>/lightning/o/Site_Visit__c/new?defaultFieldValues=Lead__c={!Lead.Id},Project__c={!Lead.Project__c},Phone__c={!URLENCODE(BLANKVALUE(Lead.Primary_Phone_No__c, Lead.Phone))},Email__c={!URLENCODE(BLANKVALUE(Lead.Primary_Email_Id__c, Lead.Email))},Lead_Source__c={!URLENCODE(TEXT(Lead.LeadSource))},Sales_Coordinator__c={!Lead.Sales_Coordinator__c}&amp;navigationLocation=RELATED_LIST</url>
+</WebLink>

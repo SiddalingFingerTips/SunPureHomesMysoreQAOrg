@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Prevent_Poor_SubStatus_For_Site_Visit</fullName>
+    <active>true</active>
+    <description>Task customer response cannot be Poor on Site Visit</description>
+    <errorConditionFormula>AND(
+    BEGINS(WhatId, &quot;a03&quot;),
+    ISPICKVAL(Sub_Status__c, &quot;Poor&quot;)
+)</errorConditionFormula>
+    <errorMessage>Customer Response cannot be set to &apos;Poor&apos; for Site Visit records.</errorMessage>
+</ValidationRule>

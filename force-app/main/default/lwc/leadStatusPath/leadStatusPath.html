@@ -1,0 +1,72 @@
+<template>
+    <article class="slds-card lead-status-path">
+        <div class="slds-card__body slds-card__body_inner slds-p-vertical_x-small">
+
+            <template lwc:if={isLoading}>
+                <div class="slds-is-relative slds-p-around_medium">
+                    <lightning-spinner alternative-text="Loading" size="small"></lightning-spinner>
+                </div>
+            </template>
+
+            <template lwc:elseif={errorMessage}>
+                <p class="slds-text-color_error slds-p-around_x-small">{errorMessage}</p>
+            </template>
+
+            <template lwc:elseif={hasSteps}>
+                <div class={pathClass}>
+                    <div class="slds-grid slds-path__track">
+                        <div class="slds-grid slds-path__scroller-container">
+                            <div class="slds-path__scroller">
+                                <div class="slds-path__scroller_inner">
+                                    <ul class="slds-path__nav" role="listbox" aria-orientation="horizontal"
+                                        aria-label="Lead Status">
+                                        <template for:each={steps} for:item="step">
+                                            <li key={step.value} class={step.itemClass} role="presentation">
+                                                <a class="slds-path__link" href="#" role="option"
+                                                   aria-selected={step.ariaSelected} tabindex={step.tabIndex}
+                                                   title={step.tooltip} data-value={step.value}
+                                                   onclick={handleStepClick}>
+                                                    <span class="slds-path__stage">
+                                                        <lightning-icon icon-name="utility:check" size="x-small"
+                                                                        variant="inverse"
+                                                                        alternative-text="Stage Complete">
+                                                        </lightning-icon>
+                                                    </span>
+                                                    <span class="slds-path__title">{step.label}</span>
+                                                </a>
+                                            </li>
+                                        </template>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <template lwc:if={showOpportunityLink}>
+                            <div class="slds-grid slds-path__action slds-grid_vertical-align-center opportunity-link">
+                                <span class="slds-m-right_xx-small">Opportunity created:</span>
+                                <a href={opportunityUrl} onclick={handleOpportunityClick}>{opportunityLabel}</a>
+                            </div>
+                        </template>
+                        <template lwc:elseif={showButton}>
+                            <div class="slds-grid slds-path__action">
+                                <button class="slds-button slds-button_brand slds-path__mark-complete"
+                                        disabled={isSaving} onclick={handleButtonClick}>
+                                    <template lwc:if={isMarkComplete}>
+                                        <lightning-icon icon-name="utility:check" size="x-small" variant="inverse"
+                                                        class="slds-button__icon slds-button__icon_left">
+                                        </lightning-icon>
+                                    </template>
+                                    {buttonLabel}
+                                </button>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+
+                <template lwc:if={isSaving}>
+                    <lightning-spinner alternative-text="Saving" size="small"></lightning-spinner>
+                </template>
+            </template>
+        </div>
+    </article>
+</template>

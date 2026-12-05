@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>TDS_Threshold__c</fullName>
+    <description>TDS u/s 194 IA (1% on the sale) applies only when the basic value is at or above this amount (Plot: 50,00,000 as per the Rare Earth price list). Blank = always applies.</description>
+    <externalId>false</externalId>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <label>TDS Threshold</label>
+    <precision>18</precision>
+    <required>false</required>
+    <scale>2</scale>
+    <type>Number</type>
+    <unique>false</unique>
+</CustomField>

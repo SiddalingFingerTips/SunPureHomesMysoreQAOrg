@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Log_Alert_Emails_On_Lead__c</fullName>
+    <defaultValue>true</defaultValue>
+    <description>Save SLA and site visit alert emails (sent to users) as Email activities on the lead&apos;s Activity timeline.</description>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <label>Log Alert Emails On Lead</label>
+    <type>Checkbox</type>
+</CustomField>

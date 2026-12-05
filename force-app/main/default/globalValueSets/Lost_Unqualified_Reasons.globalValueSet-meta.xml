@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GlobalValueSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customValue>
+        <fullName>Budget issues</fullName>
+        <default>false</default>
+        <label>Budget issues</label>
+    </customValue>
+    <customValue>
+        <fullName>Location mismatch</fullName>
+        <default>false</default>
+        <label>Location mismatch</label>
+    </customValue>
+    <customValue>
+        <fullName>Already purchased with competitors</fullName>
+        <default>false</default>
+        <label>Already purchased with competitors</label>
+    </customValue>
+    <customValue>
+        <fullName>Plan dropped</fullName>
+        <default>false</default>
+        <label>Plan dropped</label>
+    </customValue>
+    <customValue>
+        <fullName>Just exploring</fullName>
+        <default>false</default>
+        <label>Just exploring</label>
+    </customValue>
+    <customValue>
+        <fullName>Requirement mismatch</fullName>
+        <default>false</default>
+        <label>Requirement mismatch</label>
+    </customValue>
+    <customValue>
+        <fullName>Language barrier</fullName>
+        <default>false</default>
+        <label>Language barrier</label>
+    </customValue>
+    <customValue>
+        <fullName>Lead does not recall the enquiry</fullName>
+        <default>false</default>
+        <label>Lead does not recall the enquiry</label>
+    </customValue>
+    <customValue>
+        <fullName>Enquired by mistake</fullName>
+        <default>false</default>
+        <label>Enquired by mistake</label>
+    </customValue>
+    <customValue>
+        <fullName>No response after multiple attempts</fullName>
+        <default>false</default>
+        <label>No response after multiple attempts</label>
+    </customValue>
+    <customValue>
+        <fullName>Declined without discussion</fullName>
+        <default>false</default>
+        <label>Declined without discussion</label>
+    </customValue>
+    <customValue>
+        <fullName>Did not enquire</fullName>
+        <default>false</default>
+        <label>Did not enquire</label>
+    </customValue>
+    <customValue>
+        <fullName>Duplicate lead</fullName>
+        <default>false</default>
+        <label>Duplicate lead</label>
+    </customValue>
+    <customValue>
+        <fullName>Vendor calls</fullName>
+        <default>false</default>
+        <label>Vendor calls</label>
+    </customValue>
+    <customValue>
+        <fullName>Job Enquiry</fullName>
+        <default>false</default>
+        <label>Job Enquiry</label>
+    </customValue>
+    <customValue>
+        <fullName>Does not align with business</fullName>
+        <default>false</default>
+        <label>Does not align with business</label>
+    </customValue>
+    <description>Reasons a Lead is Lost / Unqualified or an Opportunity is Closed Lost (BRD 5.3, Not Interested responses). Used by Lead and Opportunity Lost_Unqualified_Reason__c, so the reason copies from the Opportunity to the Lead.</description>
+    <masterLabel>Lost / Unqualified Reasons</masterLabel>
+    <sorted>false</sorted>
+</GlobalValueSet>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Primary_Email_Format</fullName>
+    <active>true</active>
+    <description>Staff entry (Lead Data Entry Rules permission): email must have a real ending and correctly spelled provider (gmail.com, yahoo.com...). Integrations and admins are not blocked.</description>
+    <errorConditionFormula>AND(
+    $Permission.Lead_Data_Entry_Rules,
+    OR(ISNEW(), ISCHANGED(Primary_Email_Id__c)),
+    NOT(ISBLANK(Primary_Email_Id__c)),
+    OR(
+        /* name@domain with a real ending: .com .in .co.in .net .org .edu .gov .io .co .info .biz .me .ai .uk .us .ae .sg .au .ca .nz .de */
+        NOT(REGEX(LOWER(Primary_Email_Id__c), &quot;[a-z0-9._%+-]+@([a-z0-9-]+\\.)+(com|in|net|org|edu|gov|io|co|info|biz|me|ai|uk|us|ae|sg|au|ca|nz|de)&quot;)),
+        /* common providers must be spelled exactly */
+        REGEX(LOWER(Primary_Email_Id__c), &quot;.*@(gmial|gamil|gmal|gmai|gnail|gmaill|yaho|yahooo|yhoo|hotmial|hotmal|outlok|rediffmal)\\..*&quot;),
+        AND(CONTAINS(LOWER(Primary_Email_Id__c), &quot;@gmail.&quot;), RIGHT(LOWER(Primary_Email_Id__c), 10) &lt;&gt; &quot;@gmail.com&quot;),
+        AND(CONTAINS(LOWER(Primary_Email_Id__c), &quot;@yahoo.&quot;), RIGHT(LOWER(Primary_Email_Id__c), 10) &lt;&gt; &quot;@yahoo.com&quot;, RIGHT(LOWER(Primary_Email_Id__c), 12) &lt;&gt; &quot;@yahoo.co.in&quot;, RIGHT(LOWER(Primary_Email_Id__c), 9) &lt;&gt; &quot;@yahoo.in&quot;)
+    )
+)</errorConditionFormula>
+    <errorDisplayField>Primary_Email_Id__c</errorDisplayField>
+    <errorMessage>Enter a valid email, for example name@gmail.com or name@company.com (check the spelling after @).</errorMessage>
+</ValidationRule>

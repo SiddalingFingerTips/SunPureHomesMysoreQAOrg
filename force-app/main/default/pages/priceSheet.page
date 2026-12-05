@@ -1,0 +1,489 @@
+<apex:page showHeader="false" sidebar="false" standardStylesheets="false" applyHtmlTag="false" applyBodyTag="false"
+           renderAs="{!IF($CurrentPage.parameters.renderAs == 'pdf', 'pdf', null)}"  standardController="Quote" extensions="UnitSaleValueController">
+    <html>
+        <head>
+            <meta charset="UTF-8"/>
+            <style>
+                * { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, sans-serif; font-size: 11px; }
+                body { background: #f0f0f0; padding: 20px; }
+                
+                .pdf-btn-wrapper { width: 760px; margin: 0 auto 10px auto; text-align: right; }
+                .pdf-btn { background: #c8a84b; color: #fff; border: none; padding: 8px 20px; font-size: 12px; font-weight: bold; cursor: pointer; border-radius: 3px; }
+                .pdf-btn:hover { background: #a8882b; }
+                
+                /* PAGE */
+                .page-wrapper { width: 760px; margin: 0 auto; border: 2px solid #555; background: #fff; }
+                
+                /* ── HEADER ── */
+                .header-table { width: 100%; border-collapse: collapse; border-spacing: 0; border-bottom: 2px solid #555; }
+                .hdr-logo-cell { width: 100%; text-align: center; vertical-align: middle; padding: 18px 10px; }
+                
+                /* ── UNIT TABLE (2-col) ── */
+                .unit-table { width: 100%; border-collapse: collapse; border-bottom: 1px solid #999; }
+                .unit-table tr { border-bottom: 1px solid #ccc; }
+                .unit-table td { padding: 4px 10px; }
+                .unit-table td.u-label { width: 65%; color: #333; border-right: 1px solid #ccc; }
+                .unit-table td.u-value { width: 35%; text-align: right; font-weight: bold; }
+                
+                /* ── ALL MAIN CONTENT: 3-col ──
+                c1 (label):  55%
+                c2 (middle): 20%  — base/sub amounts
+                c3 (right):  25%  — totals / final amounts
+                */
+                .main-table {
+                width: 100%;
+                border-collapse: collapse;
+                border-left: 2px solid #555;
+                border-right: 2px solid #555;
+                }
+                .main-table tr { border-bottom: 1px solid #ddd; }
+                .main-table td { padding: 4px 10px; vertical-align: middle; }
+                .main-table td.c1 { width: 55%; }
+                .main-table td.c2 { width: 20%; text-align: right; border-left: 1px solid #ccc; border-right: 1px solid #ccc; }
+                .main-table td.c3 { width: 25%; text-align: right; }
+                
+                /* ── SECTION HEADER BANNER ── */
+                .sec-hdr { width: 100%; border-collapse: collapse; border-left: 2px solid #555; border-right: 2px solid #555; }
+                .sec-hdr td { font-weight: bold; text-align: center; padding: 5px 10px; font-size: 11px; color: #000; border-bottom: 1px solid #aaa; }
+                .sec-hdr-yellow td { background: #ffee33; }
+                .sec-hdr-peach  td { background: #f5cba7; }
+                
+                /* ── SUB-SECTION HEADER (A/B rows in payment schedule) ── */
+                .sub-hdr td { background: #d9d9d9; font-weight: bold; color: #000; }
+                
+                /* ── ROW COLOURS ── */
+                .row-plain  td { background: #fff;    color: #333; }
+                .row-italic td { background: #fff;    color: #444; font-style: italic; }
+                .row-yellow td { background: #ffee33; color: #000; font-weight: bold; }
+                .row-peach  td { background: #f5cba7; color: #000; font-weight: bold; }
+                .row-net    td { background: #ffee33; color: #000; font-weight: bold; border-top: 1px solid #aaa; }
+                .row-subtotal td { background: #ffe699; color: #000; font-weight: bold; }
+                .row-grandtotal td { background: #ffee33; color: #000; font-weight: bold; border-top: 1px solid #aaa; }
+                
+                /* ── PAYMENT TABLE ── */
+                .pay-table { width: 100%; border-collapse: collapse; border-left: 2px solid #555; border-right: 2px solid #555; }
+                .pay-table tr  { border-bottom: 1px solid #ddd; }
+                .pay-table td  { padding: 4px 10px; vertical-align: middle; }
+                .pay-table td.p-label { width: 55%; color: #333; }
+                .pay-table td.p-pct   { width: 20%; text-align: center; border-left: 1px solid #ccc; border-right: 1px solid #ccc; }
+                .pay-table td.p-amt   { width: 25%; text-align: right; }
+                
+                /* ── NOTE ── */
+                .note-label {
+                padding: 4px 10px;
+                font-weight: bold;
+                border-left: 2px solid #555;
+                border-right: 2px solid #555;
+                border-top: 1px solid #ccc;
+                border-bottom: 2px solid #555;
+                background: #fff;
+                }
+                
+                /* ── NOTES PAGE ── */
+                .notes-page { width: 760px; margin: 16px auto 0 auto; border: 2px solid #555; padding: 12px 14px; background: #fff; }
+                .notes-page p { margin-bottom: 5px; color: #333; font-size: 11px; line-height: 1.6; }
+                
+                /* gap between sections */
+                .gap-row { border-left: 2px solid #555; border-right: 2px solid #555; height: 5px; background: #fff; }
+                
+                @media print {
+                body { background: #fff; padding: 0; }
+                .pdf-btn-wrapper { display: none; }
+                .page-wrapper, .notes-page { width: 100%; margin: 0; }
+                @page { size: A4; margin: 10mm; }
+                }
+            </style>
+            <!-- PDF mode (?renderAs=pdf, used by the Generate Cost Sheet window and email): same layout as print. -->
+            <apex:outputPanel layout="none" rendered="{!$CurrentPage.parameters.renderAs == 'pdf'}">
+                <style>
+                    @page { size: A4; margin: 10mm; }
+                    body { background: #fff; padding: 0; }
+                    /* fit the A4 width: blocks take the page width, cell widths leave room for the cell padding */
+                    .page-wrapper, .notes-page { width: auto; margin: 0; }
+                    .notes-page { margin-top: 12px; }
+                    .hdr-logo-cell, .hdr-title-mid, .unit-table td.u-label, .main-table td.c1, .pay-table td.p-label { width: auto; }
+                    .unit-table td.u-value { width: 30%; }
+                    .main-table td.c2, .pay-table td.p-pct { width: 18%; }
+                    .main-table td.c3, .pay-table td.p-amt { width: 21%; }
+                    .hdr-logo-left { width: 18%; }
+                    /* row lines: the PDF renderer draws cell borders, not row borders */
+                    .header-table td { border-bottom: 2px solid #555; }
+                    .unit-table td { border-bottom: 1px solid #ccc; }
+                    .main-table td, .pay-table td { border-bottom: 1px solid #ddd; }
+                </style>
+            </apex:outputPanel>
+        </head>
+        <body>
+            
+            <apex:outputPanel layout="none" rendered="{!$CurrentPage.parameters.renderAs != 'pdf'}">
+                <div class="pdf-btn-wrapper">
+                    <button class="pdf-btn" onclick="window.print()">&#128438; Download as PDF</button>
+                </div>
+            </apex:outputPanel>
+            
+            <div class="page-wrapper">
+                
+                <!-- ══ HEADER: logo centered ══ -->
+                <table class="header-table">
+                    <tr>
+                        <td class="hdr-logo-cell">
+                            <apex:image url="{!$Resource.SunpureLogo}"
+                                        style="height:90px; max-width:160px; object-fit:contain; vertical-align:middle;"/>
+                        </td>
+                    </tr>
+                </table>
+                
+                <!-- ══ UNIT DETAILS (2-col) ══ -->
+                <table class="unit-table">
+                    <tr><td class="u-label">UNIT NO.</td>               <td class="u-value">{!unitRec.Name}</td></tr>
+                    <tr><td class="u-label">SITE AREA (IN SQ. FT.)</td> <td class="u-value">{!unitRec.Site_Area__c}</td></tr>
+                    <tr><td class="u-label">BUILT-UP AREA (IN SQ. FT.)</td><td class="u-value">{!unitRec.Build_Up_Area__c}</td></tr>
+                    <tr><td class="u-label">FACING</td>                 <td class="u-value">{!unitRec.Facing__c}</td></tr>
+                </table>
+                
+                <!-- ══════════════════════════════════════
+PRICING  (always visible, 3-col)
+══════════════════════════════════════ -->
+                <div class="gap-row"></div>
+                <table class="sec-hdr sec-hdr-yellow"><tr><td>PRICING</td></tr></table>
+                <table class="main-table">
+                    <tr class="row-plain">
+                        <td class="c1">LIST PRICE</td>
+                        <td class="c2"></td>
+                        <td class="c3">
+                            <apex:outputText value="{0, number, ###,##0.00}">
+                                <apex:param value="{!unitRec.Total_Value__c}"/>
+                            </apex:outputText>
+                        </td>
+                    </tr>
+                    <tr class="row-plain">
+                        <td class="c1"><i>MANAGEMENT APPROVED DISCOUNT (If any)</i></td>
+                        <td class="c2"></td>
+                        <td class="c3">
+                            <apex:outputText value="{0, number, ###,##0.00}">
+                                <apex:param value="{!quoteRec.Discount_Amount__c}"/>
+                            </apex:outputText>
+                        </td>
+                    </tr>
+                    <tr class="row-yellow">
+                        <td class="c1"><b>FINAL PRICE</b> <i>(All Incl. excluding stamp duty, reg fee and legal fee)</i></td>
+                        <td class="c2"></td>
+                        <td class="c3">
+                            <apex:outputText value="{0, number, ###,##0.00}">
+                                <apex:param value="{!quoteRec.Final_Price_after_disc__c}"/>
+                            </apex:outputText>
+                        </td>
+                    </tr>
+                </table>
+                
+                <!-- ══════════════════════════════════════
+BREAK-UP OF PRICING  (3-col)
+col1=label | col2=sub/base amount | col3=section total
+══════════════════════════════════════ -->
+                <div class="gap-row"></div>
+                <table class="sec-hdr sec-hdr-yellow"><tr><td>BREAK-UP OF PRICING</td></tr></table>
+                <table class="main-table">
+                    
+                    <!-- 1. CORPUS -->
+                    <tr class="row-plain">
+                        <td class="c1">1. CORPUS:</td>
+                        <td class="c2"></td>
+                        <td class="c3">
+                            <apex:outputText value="{0, number, ###,##0.00}">
+                                <apex:param value="{!unitRec.Corpus__c}"/>
+                            </apex:outputText>
+                        </td>
+                    </tr>
+                    
+                    <!-- 2. MAINTENANCE COST -->
+                    <tr class="row-plain">
+                        <td class="c1">2. MAINTENANCE COST: (incl GST)</td>
+                        <td class="c2"></td>
+                        <td class="c3">
+                            <apex:outputText value="{0, number, ###,##0.00}">
+                                <apex:param value="{!unitRec.Total_Maintenance_Charge_For_2yr__c}"/>
+                            </apex:outputText>
+                        </td>
+                    </tr>
+                    <tr class="row-italic">
+                        <td class="c1">&nbsp;&nbsp;&nbsp;2a) Basic Maintenance Cost</td>
+                        <td class="c2">
+                            <apex:outputText value="{0, number, ###,##0.00}">
+                                <apex:param value="{!unitRec.Maintenance_Charges_For_2yrs__c}"/>
+                            </apex:outputText>
+                        </td>
+                        <td class="c3"></td>
+                    </tr>
+                    <tr class="row-italic">
+                        <td class="c1">&nbsp;&nbsp;&nbsp;2b) GST @ 18%</td>
+                        <td class="c2">
+                            <apex:outputText value="{0, number, ###,##0.00}">
+                                <apex:param value="{!unitRec.GST_on_Maintenance_Charge_18__c}"/>
+                            </apex:outputText>
+                        </td>
+                        <td class="c3"></td>
+                    </tr>
+                    
+                    <!-- 3. PLOT COST -->
+                    <tr class="row-plain">
+                        <td class="c1">3. PLOT COST:</td>
+                        <td class="c2"></td>
+                        <td class="c3">
+                            <apex:outputText value="{0, number, ###,##0.00}">
+                                <apex:param value="{!unitRec.Plot_Cost__c}"/>
+                            </apex:outputText>
+                        </td>
+                    </tr>
+                    
+                    <!-- 4. CONSTRUCTION COST -->
+                    <tr class="row-plain">
+                        <td class="c1">4. CONSTRUCTION COST: (Incl GST)</td>
+                        <td class="c2"></td>
+                        <td class="c3">
+                            <apex:outputText value="{0, number, ###,##0.00}">
+                                <apex:param value="{!quoteRec.Construction_Cost_after_discount__c}"/>
+                            </apex:outputText>
+                        </td>
+                    </tr>
+                    <tr class="row-italic">
+                        <td class="c1">&nbsp;&nbsp;&nbsp;4a) Basic Construction Cost</td>
+                        <td class="c2">
+                            <!-- Formula: Construction_Cost_after_discount__c * 0.95 -->
+                            <apex:outputText value="{0, number, ###,##0.00}">
+                                <apex:param value="{!quoteRec.Construction_Cost_after_discount__c * 0.95}"/>
+                            </apex:outputText>
+                        </td>
+                        <td class="c3"></td>
+                    </tr>
+                    <tr class="row-italic">
+                        <td class="c1">&nbsp;&nbsp;&nbsp;4b) GST @ 5%</td>
+                        <td class="c2">
+                            <!-- Formula: Construction_Cost_after_discount__c * 0.05 -->
+                            <apex:outputText value="{0, number, ###,##0.00}">
+                                <apex:param value="{!quoteRec.Construction_Cost_after_discount__c * 0.05}"/>
+                            </apex:outputText>
+                        </td>
+                        <td class="c3"></td>
+                    </tr>
+                    
+                    <!-- FINAL PRICE -->
+                    <tr class="row-yellow">
+                        <td class="c1"><b>FINAL PRICE</b> <i>(All Incl. excluding stamp duty, reg fee and legal fee)</i></td>
+                        <td class="c2"></td>
+                        <td class="c3">
+                            <apex:outputText value="{0, number, ###,##0.00}">
+                                <apex:param value="{!quoteRec.Final_Price_after_disc__c}"/>
+                            </apex:outputText>
+                        </td>
+                    </tr>
+                </table>
+                
+                <!-- ══════════════════════════════════════
+TAX DEDUCTED @ SOURCE  (3-col)
+3 TDS rows: Plot @ 1%, Construction @ 2%, Maintenance @ 2%
+col1=label | col2=base amount | col3=TDS amount
+══════════════════════════════════════ -->
+                <div class="gap-row"></div>
+                <table class="sec-hdr sec-hdr-peach"><tr><td>TAX DEDUCTED @ SOURCE (TDS) U/S 194-IA &amp; 194 C</td></tr></table>
+                <table class="main-table">
+                    <!-- TDS on Plot @ 1% — base = Plot_Cost__c -->
+                    <tr class="row-plain">
+                        <td class="c1">TDS U/S 194 IA (on Unit Sale) @ 1%</td>
+                        <td class="c2">
+                            <apex:outputText value="{0, number, ###,##0.00}">
+                                <apex:param value="{!unitRec.Plot_Cost__c}"/>
+                            </apex:outputText>
+                        </td>
+                        <td class="c3">
+                            <apex:outputText value="{0, number, ###,##0.00}">
+                                <apex:param value="{!quoteRec.TDS_U_S_194_IA_on_Unit_Sale_1__c}"/>
+                            </apex:outputText>
+                        </td>
+                    </tr>
+                    <!-- TDS on Construction @ 2% — base = Construction_Cost_after_discount__c * 0.95 -->
+                    <tr class="row-plain">
+                        <td class="c1">TDS U/S 194 C (on Construction Cost) @ 2%</td>
+                        <td class="c2">
+                            <apex:outputText value="{0, number, ###,##0.00}">
+                                <apex:param value="{!quoteRec.Construction_Cost_after_discount__c * 0.95}"/>
+                            </apex:outputText>
+                        </td>
+                        <td class="c3">
+                            <apex:outputText value="{0, number, ###,##0.00}">
+                                <apex:param value="{!quoteRec.TDS_U_S_194_C_on_Construction_Cost_2__c}"/>
+                            </apex:outputText>
+                        </td>
+                    </tr>
+                    <!-- TDS on Maintenance @ 2% — base = Maintenance_Charges_For_2yrs__c -->
+                    <tr class="row-plain">
+                        <td class="c1">TDS U/S 194 C (on Maintenance Cost) @ 2%</td>
+                        <td class="c2">
+                            <apex:outputText value="{0, number, ###,##0.00}">
+                                <apex:param value="{!unitRec.Maintenance_Charges_For_2yrs__c}"/>
+                            </apex:outputText>
+                        </td>
+                        <td class="c3">
+                            <apex:outputText value="{0, number, ###,##0.00}">
+                                <apex:param value="{!quoteRec.TDS_U_S_194_C_on_Maintenance_Cost_2__c}"/>
+                            </apex:outputText>
+                        </td>
+                    </tr>
+                    <!-- Total TDS -->
+                    <tr class="row-peach">
+                        <td class="c1"><b>TOTAL TDS TO BE DEDUCTED AND REMITTED BY THE PURCHASER</b></td>
+                        <td class="c2"></td>
+                        <td class="c3">
+                            <apex:outputText value="{0, number, ###,##0.00}">
+                                <apex:param value="{!quoteRec.Total_TDS_Disc__c}"/>
+                            </apex:outputText>
+                        </td>
+                    </tr>
+                    <!-- NET VALUE PAYABLE -->
+                    <tr class="row-net">
+                        <td class="c1"><b>NET VALUE PAYABLE BY THE PURCHASER</b></td>
+                        <td class="c2"></td>
+                        <td class="c3">
+                            <apex:outputText value="{0, number, ###,##0.00}">
+                                <apex:param value="{!quoteRec.Final_Price_after_disc__c - quoteRec.Total_TDS_Disc__c}"/>
+                            </apex:outputText>
+                        </td>
+                    </tr>
+                </table>
+                
+                <!-- ══════════════════════════════════════
+PAYMENT SCHEDULE
+(A) Plot milestones  +  Total of (A)
+(B) Construction milestones + Total of (B)
+Total of (A) and (B)
+══════════════════════════════════════ -->
+                <div class="gap-row"></div>
+                <table class="sec-hdr sec-hdr-yellow"><tr><td>PAYMENT SCHEDULE</td></tr></table>
+                <table class="pay-table">
+                    
+                    <!-- (A) TOWARDS PLOT -->
+                    <tr class="sub-hdr">
+                        <td class="p-label" colspan="3"><b>(A) TOWARDS PLOT :</b></td>
+                    </tr>
+                    <apex:repeat value="{!plotMilestonesUnit}" var="pm" rendered="{!hasUnitMilestones}">
+                        <tr>
+                            <td class="p-label">&gt; {!pm.name}</td>
+                            <td class="p-pct">
+                                <apex:outputText rendered="{!NOT(ISNULL(pm.duePercent))}">
+                                    <apex:outputText value="{0, number, ##0}%">
+                                        <apex:param value="{!pm.duePercent}"/>
+                                    </apex:outputText>
+                                </apex:outputText>
+                            </td>
+                            <td class="p-amt">
+                                <apex:outputText value="{0, number, ###,##0.00}">
+                                    <apex:param value="{!pm.amount}"/>
+                                </apex:outputText>
+                            </td>
+                        </tr>
+                    </apex:repeat>
+                    
+                    <apex:repeat value="{!plotMilestonesProject}" var="pm" rendered="{!NOT(hasUnitMilestones)}">
+                        <tr>
+                            <td class="p-label">&gt; {!pm.name}</td>
+                            <td class="p-pct">
+                                <apex:outputText rendered="{!NOT(ISNULL(pm.due))}">
+                                    <apex:outputText value="{0, number, ##0}%">
+                                        <apex:param value="{!pm.due * 100}"/>
+                                    </apex:outputText>
+                                </apex:outputText>
+                            </td>
+                            <td class="p-amt">
+                                <apex:outputText value="{0, number, ###,##0.00}">
+                                    <apex:param value="{!pm.amount}"/>
+                                </apex:outputText>
+                            </td>
+                        </tr>
+                    </apex:repeat>
+                    <tr style="background:#f5cba7; font-weight:bold;">
+                        <td class="p-label"><b>Total of (A)</b></td>
+                        <td class="p-pct"></td>
+                        <td class="p-amt">
+                            <apex:outputText value="{0, number, ###,##0.00}">
+                                <apex:param value="{!totalTowardPlot}"/>
+                            </apex:outputText>
+                        </td>
+                    </tr>
+                    
+                    <!-- (B) TOWARDS CONSTRUCTION -->
+                    <tr class="sub-hdr">
+                        <td class="p-label" colspan="3"><b>(B) TOWARDS CONSTRUCTION :</b></td>
+                    </tr>
+                    <apex:repeat value="{!constructionMilestonesUnit}" var="cm" rendered="{!hasUnitMilestones}">
+                        <tr>
+                            <td class="p-label">&gt; {!cm.name}</td>
+                            <td class="p-pct">
+                                <apex:outputText rendered="{!NOT(ISNULL(cm.duePercent))}">
+                                    <apex:outputText value="{0, number, ##0}%">
+                                        <apex:param value="{!cm.duePercent}"/>
+                                    </apex:outputText>
+                                </apex:outputText>
+                            </td>
+                            <td class="p-amt">
+                                <apex:outputText value="{0, number, ###,##0.00}">
+                                    <apex:param value="{!cm.amount}"/>
+                                </apex:outputText>
+                            </td>
+                        </tr>
+                    </apex:repeat>
+                    
+                    <apex:repeat value="{!constructionMilestonesProject}" var="cm" rendered="{!NOT(hasUnitMilestones)}">
+                        <tr>
+                            <td class="p-label">&gt; {!cm.name}</td>
+                            <td class="p-pct">
+                                <apex:outputText rendered="{!NOT(ISNULL(cm.due))}">
+                                    <apex:outputText value="{0, number, ##0}%">
+                                        <apex:param value="{!cm.due * 100}"/>
+                                    </apex:outputText>
+                                </apex:outputText>
+                            </td>
+                            <td class="p-amt">
+                                <apex:outputText value="{0, number, ###,##0.00}">
+                                    <apex:param value="{!cm.amount}"/>
+                                </apex:outputText>
+                            </td>
+                        </tr>
+                    </apex:repeat>
+                    <tr style="background:#f5cba7; font-weight:bold;">
+                        <td class="p-label"><b>Total of (B)</b></td>
+                        <td class="p-pct"></td>
+                        <td class="p-amt">
+                            <apex:outputText value="{0, number, ###,##0.00}">
+                                <apex:param value="{!totalTowardConstruction}"/>
+                            </apex:outputText>
+                        </td>
+                    </tr>
+                    
+                    <!-- GRAND TOTAL -->
+                    <tr style="background:#ffee33; font-weight:bold; border-top:1px solid #aaa;">
+                        <td class="p-label"><b>Total of (A) and (B)</b></td>
+                        <td class="p-pct"></td>
+                        <td class="p-amt">
+                            <apex:outputText value="{0, number, ###,##0.00}">
+                                <apex:param value="{!totalTowardPlot + totalTowardConstruction}"/>
+                            </apex:outputText>
+                        </td>
+                    </tr>
+                </table>
+                
+                <!-- NOTE -->
+                <div class="note-label">Note:</div>
+                
+            </div><!-- end .page-wrapper -->
+            
+            <!-- ══ NOTES PAGE ══ -->
+            <div class="notes-page">
+                <p>1. Price wef 01st April 2026</p>
+                <p>2. Customer KYC mandatory (Aadhar No. and PAN)</p>
+                <p>3. Consideration shall be subject to deduction of the applicable TDS and the Purchaser shall issue a certificate of deduction of tax in Form16A &amp; B to the Owner within 15 (fifteen) days of receiving/generating the said form / certificate.</p>
+                <p>4. Prices indicated above are inclusive of applicable GST.</p>
+                <p>5. Legal &amp; Miscellaneous fees for Registration : Rs.35,000/- additional to be paid by the Purchaser.</p>
+            </div>
+            
+        </body>
+    </html>
+</apex:page>

@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Booking_Status__c</fullName>
+    <description>[ALL TYPES] Inventory status: Available, Temporarily Blocked, Booking Pending, Booked, Agreement Executed, Registered, Handed Over, On Hold, Booking Cancelled. API names Available / Blocked / Booked are used by flows and code - do not rename. Drives Inventory Management colours and counts (labels Inventory_Available_Status / Inventory_Booked_Status).</description>
+    <inlineHelpText>ALL TYPES: Available = open for sale. Temporarily Blocked = held for a customer for a limited time. Booking Pending = awaiting pricing/payment check. Booked = approved. Agreement Executed / Registered / Handed Over = post-sales. On Hold = withheld from sale. Booking Cancelled = approved cancellation.</inlineHelpText>
+    <label>Booking Status</label>
+    <required>false</required>
+    <trackHistory>true</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Available</fullName>
+                <default>true</default>
+                <label>Available</label>
+            </value>
+            <value>
+                <fullName>Blocked</fullName>
+                <default>false</default>
+                <label>Temporarily Blocked</label>
+            </value>
+            <value>
+                <fullName>Booking Pending</fullName>
+                <default>false</default>
+                <label>Booking Pending</label>
+            </value>
+            <value>
+                <fullName>Booked</fullName>
+                <default>false</default>
+                <label>Booked</label>
+            </value>
+            <value>
+                <fullName>Agreement Executed</fullName>
+                <default>false</default>
+                <label>Agreement Executed</label>
+            </value>
+            <value>
+                <fullName>Registered</fullName>
+                <default>false</default>
+                <label>Registered</label>
+            </value>
+            <value>
+                <fullName>Handed Over</fullName>
+                <default>false</default>
+                <label>Handed Over</label>
+            </value>
+            <value>
+                <fullName>On Hold</fullName>
+                <default>false</default>
+                <label>On Hold</label>
+            </value>
+            <value>
+                <fullName>Booking Cancelled</fullName>
+                <default>false</default>
+                <label>Booking Cancelled</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

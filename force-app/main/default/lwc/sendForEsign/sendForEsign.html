@@ -1,0 +1,84 @@
+<template>
+    <lightning-quick-action-panel header="Send Booking Form for eSign">
+
+        <template if:true={isLoading}>
+            <div class="slds-align_absolute-center slds-p-around_large">
+                <lightning-spinner alternative-text="Loading" size="medium"></lightning-spinner>
+            </div>
+        </template>
+
+        <template if:false={isLoading}>
+
+            <template if:true={loadError}>
+                <div class="slds-text-color_error slds-p-around_small">{loadError}</div>
+            </template>
+
+            <template if:false={loadError}>
+
+                <p class="slds-p-bottom_small">
+                    <lightning-icon icon-name="doctype:pdf" size="x-small" class="slds-m-right_x-small"></lightning-icon>
+                    <b>{preview.bookingFormTitle}</b> will be sent for signing in the order below:
+                </p>
+
+                <!-- 1. Booking Owner : always first -->
+                <div class="slds-box slds-box_x-small slds-m-bottom_x-small">
+                    <p class="slds-text-title_caps slds-m-bottom_xx-small">1. Booking Owner (signs first)</p>
+                    <div class="slds-p-vertical_xx-small">{preview.bookingOwnerName}</div>
+                </div>
+
+                <!-- 2. Business Head OR Finance Head : mutually exclusive, exactly one signs -->
+                <div class="slds-box slds-box_x-small slds-m-bottom_x-small">
+                    <p class="slds-text-title_caps slds-m-bottom_xx-small">{businessHeadStep}. Business Head</p>
+                    <lightning-input
+                        type="checkbox"
+                        label={businessHeadLabel}
+                        checked={includeBusinessHead}
+                        onchange={handleBusinessHeadToggle}>
+                    </lightning-input>
+                    <p class="slds-text-body_small slds-text-color_weak slds-p-left_large">
+                        Uncheck to have the Finance Head sign instead — exactly one of the two signs.
+                    </p>
+                </div>
+
+                <div class="slds-box slds-box_x-small slds-m-bottom_x-small">
+                    <p class="slds-text-title_caps slds-m-bottom_xx-small">{financeHeadStep}. Finance Head</p>
+                    <lightning-input
+                        type="checkbox"
+                        label={financeHeadLabel}
+                        checked={includeFinanceHead}
+                        onchange={handleFinanceHeadToggle}>
+                    </lightning-input>
+                    <p class="slds-text-body_small slds-text-color_weak slds-p-left_large">
+                        Checking Finance Head unchecks Business Head, and vice versa.
+                    </p>
+                </div>
+
+                <!-- 3+. Applicants : sign last -->
+                <div class="slds-box slds-box_x-small">
+                    <p class="slds-text-title_caps slds-m-bottom_xx-small">Applicants (sign last)</p>
+                    <template for:each={applicantRows} for:item="app">
+                        <div key={app.key} class="slds-p-vertical_xx-small">
+                            {app.seq}. {app.name}
+                        </div>
+                    </template>
+                </div>
+
+            </template>
+        </template>
+
+        <div slot="footer">
+            <lightning-button
+                label="Cancel"
+                onclick={handleCancel}
+                class="slds-m-right_x-small">
+            </lightning-button>
+            <lightning-button
+                variant="brand"
+                label="Send for eSign"
+                onclick={handleSend}
+                disabled={sendDisabled}>
+            </lightning-button>
+        </div>
+
+    </lightning-quick-action-panel>
+</template>

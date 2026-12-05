@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Total_TDS_Plot__c</fullName>
+    <description>[PLOT - FORMULA] TDS = 1% of Basic Value of Plot (only when Basic Value of Plot is at or above Unit Price Setting Plot TDS Threshold, 50,00,000 - TDS u/s 194 IA) + 2% of (Area (Sqft) x 90 x 3) (194 C on maintenance). Blank for villas and apartments.</description>
+    <formula>IF(ISBLANK(Basic_Value_of_Plot__c), NULL, IF(Basic_Value_of_Plot__c &gt;= BLANKVALUE($CustomMetadata.Unit_Price_Setting__mdt.Plot.TDS_Threshold__c, 0), Basic_Value_of_Plot__c * 0.01, 0) + (Area_Sqft__c * 90 * 3) * 0.02)</formula>
+    <inlineHelpText>PLOT (auto): 1% of Basic Value of Plot (only if 50 lakh or more) + 2% of maintenance (before GST).</inlineHelpText>
+    <label>Total TDS</label>
+    <precision>18</precision>
+    <required>false</required>
+    <scale>2</scale>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Currency</type>
+</CustomField>

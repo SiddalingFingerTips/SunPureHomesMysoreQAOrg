@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Check_Out_Alert_Minutes__c</fullName>
+    <description>Site Visit Scanner: minutes after the QR scan (visit completed) without a recorded outcome before it counts as overdue. The scanner list then shows the Outcome button in red and the visit owner and the owner&apos;s Manager are reminded (flow Site_Visit_Check_Out_Overdue_Alert). Blank or 0 turns this off. Default 120 (2 hours).</description>
+    <externalId>false</externalId>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <label>Outcome Alert Minutes</label>
+    <precision>8</precision>
+    <required>false</required>
+    <scale>0</scale>
+    <type>Number</type>
+    <unique>false</unique>
+</CustomField>

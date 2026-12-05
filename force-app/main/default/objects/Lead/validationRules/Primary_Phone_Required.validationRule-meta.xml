@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Primary_Phone_Required</fullName>
+    <active>true</active>
+    <description>Every Lead needs a Primary Phone No (main duplicate key, BRD 3.3). Checked when new or changed.</description>
+    <errorConditionFormula>AND(
+    $Permission.Lead_Data_Entry_Rules,
+    AND(
+    OR(ISNEW(), ISCHANGED(Primary_Phone_No__c)),
+    ISBLANK(Primary_Phone_No__c)
+)
+)</errorConditionFormula>
+    <errorDisplayField>Primary_Phone_No__c</errorDisplayField>
+    <errorMessage>Enter the Primary Phone No.</errorMessage>
+</ValidationRule>

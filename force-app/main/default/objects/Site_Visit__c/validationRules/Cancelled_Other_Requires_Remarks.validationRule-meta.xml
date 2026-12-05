@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Cancelled_Other_Requires_Remarks</fullName>
+    <active>true</active>
+    <description>Cancellation Reason Other needs Cancellation Remarks.</description>
+    <errorConditionFormula>AND(
+    NOT(ISNEW()),
+    OR(ISCHANGED(Status__c), ISCHANGED(Cancellation_Reason__c)),
+    ISPICKVAL(Status__c, &quot;Cancelled&quot;),
+    ISPICKVAL(Cancellation_Reason__c, &quot;Other&quot;),
+    ISBLANK(Cancelled_Reason__c)
+)</errorConditionFormula>
+    <errorDisplayField>Cancelled_Reason__c</errorDisplayField>
+    <errorMessage>Enter Cancellation Remarks when the Cancellation Reason is Other.</errorMessage>
+</ValidationRule>

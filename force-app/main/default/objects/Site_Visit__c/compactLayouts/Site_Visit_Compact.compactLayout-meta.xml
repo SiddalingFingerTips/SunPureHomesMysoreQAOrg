@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CompactLayout xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Site_Visit_Compact</fullName>
+    <fields>Name</fields>
+    <fields>Status__c</fields>
+    <fields>Visit_Type__c</fields>
+    <fields>Scheduled_Date_Time__c</fields>
+    <fields>Customer_Name__c</fields>
+    <fields>Project__c</fields>
+    <fields>OwnerId</fields>
+    <fields>Visit_Rating__c</fields>
+    <label>Site Visit Compact</label>
+</CompactLayout>

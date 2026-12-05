@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Project_Type__c</fullName>
+    <description>[ALL TYPES - KEY FIELD] Decides how this unit is priced: Plot, Villa or Apartment. Every price formula checks this field, and only the formulas of this type calculate; the other types&apos; price fields stay blank. Must be filled on every unit, otherwise the unit shows no price.</description>
+    <inlineHelpText>ALL TYPES (key field): Plot, Villa or Apartment. Decides which price fields are used - only that type&apos;s section is shown and calculated.</inlineHelpText>
+    <label>Project Type</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Villa</fullName>
+                <default>false</default>
+                <label>Villa</label>
+            </value>
+            <value>
+                <fullName>Plot</fullName>
+                <default>false</default>
+                <label>Plot</label>
+            </value>
+            <value>
+                <fullName>Apartment</fullName>
+                <default>false</default>
+                <label>Apartment</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

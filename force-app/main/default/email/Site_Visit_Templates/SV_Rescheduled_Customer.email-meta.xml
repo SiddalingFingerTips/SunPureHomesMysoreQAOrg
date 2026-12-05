@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<EmailTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <available>true</available>
+    <description>BRD 6 site visit email - sent by SiteVisitNotificationService when a visit is rescheduled; includes the customer&apos;s QR pass of the visit (show it at the end of the visit).</description>
+    <encodingKey>UTF-8</encodingKey>
+    <name>Site Visit - Rescheduled (Customer)</name>
+    <style>none</style>
+    <subject>Your site visit with Sunpure Homes is rescheduled</subject>
+    <type>custom</type>
+    <uiType>Aloha</uiType>
+</EmailTemplate>

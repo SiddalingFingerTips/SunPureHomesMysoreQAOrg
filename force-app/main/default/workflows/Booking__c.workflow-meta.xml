@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Workflow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fieldUpdates>
+        <fullName>Booking_Stage_Cancelled</fullName>
+        <field>Stage__c</field>
+        <literalValue>Cancelled</literalValue>
+        <name>Booking Stage -  Cancelled</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Literal</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>Cancellation_Approval_Status_Approved</fullName>
+        <field>Cancellation_Approval_Status__c</field>
+        <literalValue>Approved</literalValue>
+        <name>Cancellation Approval Status-Approved</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Literal</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>Cancellation_Approval_Status_Rejected</fullName>
+        <field>Cancellation_Approval_Status__c</field>
+        <literalValue>Rejected</literalValue>
+        <name>Cancellation Approval Status-Rejected</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Literal</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>Stage_Update</fullName>
+        <field>Stage__c</field>
+        <literalValue>Finance_Approved</literalValue>
+        <name>Stage Update</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Literal</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>Stage_Update_Reject</fullName>
+        <field>Stage__c</field>
+        <literalValue>Finance Rejected</literalValue>
+        <name>Stage Update</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Literal</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>Update_Booking_Stage_Swap</fullName>
+        <field>Stage__c</field>
+        <literalValue>Swap</literalValue>
+        <name>Update Booking Stage -Swap</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Literal</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>Update_Swap_Approval_Status_Approved</fullName>
+        <field>Swap_Approval_Status__c</field>
+        <literalValue>Approved</literalValue>
+        <name>Update Swap Approval Status-Approved</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Literal</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>Update_Swap_Approval_Status_Rejected</fullName>
+        <field>Swap_Approval_Status__c</field>
+        <literalValue>Rejected</literalValue>
+        <name>Update - Swap Approval Status- Rejected</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Literal</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <tasks>
+        <fullName>Booking_Rejected_Follow_up_with_Finance_Team</fullName>
+        <assignedToType>owner</assignedToType>
+        <description>Booking Amount is been rejected by the Finance team. Please do the Needful ASAP.</description>
+        <dueDateOffset>0</dueDateOffset>
+        <notifyAssignee>false</notifyAssignee>
+        <priority>High</priority>
+        <protected>false</protected>
+        <status>Not Started</status>
+        <subject>Booking Rejected - Follow up with Finance Team</subject>
+    </tasks>
+    <tasks>
+        <fullName>Finance_Approved_Finalize_Booking</fullName>
+        <assignedToType>owner</assignedToType>
+        <description>The Finance Team has approved the booking amount. Please complete the booking form to close the Booking and mark the Stage as Booked.</description>
+        <dueDateOffset>0</dueDateOffset>
+        <notifyAssignee>false</notifyAssignee>
+        <priority>High</priority>
+        <protected>false</protected>
+        <status>Not Started</status>
+        <subject>Finance Approved – Finalize Booking</subject>
+    </tasks>
+</Workflow>

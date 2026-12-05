@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Sales_Team_Satisfaction__c</fullName>
+    <description>Q7 of the Site Visit Feedback Form (siteVisitFeedbackForm). Inactive values belong to the earlier form.</description>
+    <inlineHelpText>How would you rate your overall experience with our Sales Team?</inlineHelpText>
+    <label>Sales Team Experience</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Excellent</fullName>
+                <default>false</default>
+                <label>Excellent</label>
+            </value>
+            <value>
+                <fullName>Very Good</fullName>
+                <default>false</default>
+                <label>Very Good</label>
+            </value>
+            <value>
+                <fullName>Good</fullName>
+                <default>false</default>
+                <label>Good</label>
+            </value>
+            <value>
+                <fullName>Average</fullName>
+                <default>false</default>
+                <label>Average</label>
+            </value>
+            <value>
+                <fullName>Needs Improvement</fullName>
+                <default>false</default>
+                <label>Needs Improvement</label>
+            </value>
+            <value>
+                <fullName>Dissatisfied</fullName>
+                <default>false</default>
+                <isActive>false</isActive>
+                <label>Dissatisfied</label>
+            </value>
+            <value>
+                <fullName>Satisfied</fullName>
+                <default>false</default>
+                <isActive>false</isActive>
+                <label>Satisfied</label>
+            </value>
+            <value>
+                <fullName>Very Satisfied</fullName>
+                <default>false</default>
+                <isActive>false</isActive>
+                <label>Very Satisfied</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

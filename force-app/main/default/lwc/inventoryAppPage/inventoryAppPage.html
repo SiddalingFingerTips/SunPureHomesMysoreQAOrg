@@ -1,0 +1,335 @@
+<!-- inventoryAppPage.html -->
+<template>
+    <div class="inv-root">
+
+        <!-- ══════════════ HEADER ══════════════ -->
+        <div class="inv-header">
+            <div class="inv-header-left">
+                <div class="inv-logo-mark">
+                    <lightning-icon icon-name="utility:home" size="x-small" class="logo-icon"></lightning-icon>
+                </div>
+                <div class="inv-brand">
+                    <span class="inv-brand-name">{selectedProjectName}</span>
+                    <span class="inv-brand-sep">/</span>
+                    <span class="inv-brand-sub">Live Inventory</span>
+                </div>
+            </div>
+            <div class="inv-header-right">
+                <template if:true={opportunityId}>
+                    <div class="opp-chip">
+                        <span class="opp-chip-label">Opportunity</span>
+                        <span class="opp-chip-value">{opportunityName}</span>
+                    </div>
+                </template>
+            </div>
+        </div>
+
+        <!-- ══════════════ FILTER BAR ══════════════ -->
+        <div class="filter-bar">
+            <div class="filter-row">
+
+                <!-- Project -->
+                <div class="filter-group">
+                    <label class="filter-label">Project</label>
+                    <div class="custom-select-wrap">
+                        <select class="custom-select" onchange={handleProjectChange}>
+                            <option value="">— Select Project —</option>
+                            <template for:each={projectOptions} for:item="opt">
+                                <option key={opt.value} value={opt.value} selected={opt.selected}>
+                                    {opt.label}
+                                </option>
+                            </template>
+                        </select>
+                        <span class="select-caret">&#9660;</span>
+                    </div>
+                </div>
+
+                <!-- Block -->
+                <div class="filter-group">
+                    <label class="filter-label">Block</label>
+                    <div class="custom-select-wrap">
+                        <select class="custom-select" onchange={handleBlockChange} disabled={isBlockDisabled}>
+                            <option value="">— Select Block —</option>
+                            <template for:each={blockOptions} for:item="opt">
+                                <option key={opt.value} value={opt.value}>{opt.label}</option>
+                            </template>
+                        </select>
+                        <span class="select-caret">&#9660;</span>
+                    </div>
+                </div>
+
+                <!-- Floor -->
+                <div class="filter-group">
+                    <label class="filter-label">Floor</label>
+                    <div class="custom-select-wrap">
+                        <select class="custom-select" onchange={handleFloorChange} disabled={isFloorDisabled}>
+                            <option value="">All Floors</option>
+                            <template for:each={floorOptions} for:item="opt">
+                                <option key={opt.value} value={opt.value}>{opt.label}</option>
+                            </template>
+                        </select>
+                        <span class="select-caret">&#9660;</span>
+                    </div>
+                </div>
+
+                <!-- Unit -->
+                <div class="filter-group">
+                    <label class="filter-label">Unit</label>
+                    <div class="custom-select-wrap">
+                        <select class="custom-select" onchange={handleUnitChange} disabled={isUnitDisabled}>
+                            <option value="">All Units</option>
+                            <template for:each={unitOptions} for:item="opt">
+                                <option key={opt.value} value={opt.value}>{opt.label}</option>
+                            </template>
+                        </select>
+                        <span class="select-caret">&#9660;</span>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Stats + Legend Row -->
+            <template if:true={hasUnits}>
+                <div class="stats-row">
+
+                    <div class="legend-row">
+                        <div class="legend-item">
+                            <span class="legend-box available"></span>
+                            <span>UNSOLD</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-box booked"></span>
+                            <span>SOLD</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-box blocked"></span>
+                            <span>Blocked</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-box notopen"></span>
+                            <span>Not Open</span>
+                        </div>
+                    </div>
+                    
+                    <div class="toggle-wrap">
+                    <label class="toggle-label">
+                    <span class="toggle-text">All Open Units</span>
+                    <div class="toggle-switch">
+                        <input type="checkbox" class="toggle-input" onchange={handleToggleNotOpen}>
+                        <span class="toggle-slider"></span>
+                    </div>
+                    </label>
+                    </div>
+
+                    <!-- Stat chips -->
+                    <div class="stat-chips">
+                        <div class="stat-chip total">
+                            <span class="stat-num">{stats.total}</span>
+                            <span class="stat-lbl">Total</span>
+                        </div>
+                        <div class="stat-chip available">
+                            <span class="stat-num">{stats.available}</span>
+                            <span class="stat-lbl">UNSOLD</span>
+                        </div>
+                        <div class="stat-chip booked">
+                            <span class="stat-num">{stats.booked}</span>
+                            <span class="stat-lbl">SOLD</span>
+                        </div>
+                        <div class="stat-chip blocked">
+                            <span class="stat-num">{stats.blocked}</span>
+                            <span class="stat-lbl">Blocked</span>
+                        </div>
+                        <div class="stat-chip notopen">
+                            <span class="stat-num">{stats.notopen}</span>
+                            <span class="stat-lbl">Not Open</span>
+                        </div>
+                    </div>
+
+                    <!-- Availability progress -->
+                    <div class="avail-bar-wrap">
+                        <span class="avail-bar-label">Availability</span>
+                        <div class="avail-bar-track">
+                            <div class="avail-bar-fill" style={availBarStyle}></div>
+                        </div>
+                        <span class="avail-pct">{stats.availPct}%</span>
+                    </div>
+
+                </div>
+            </template>
+        </div>
+
+        <!-- ══════════════ MAIN CONTENT ══════════════ -->
+        <div class="inv-body">
+
+            <!-- Empty state -->
+            <template if:true={showEmptyState}>
+                <div class="empty-state">
+                    <div class="empty-icon">
+                        <lightning-icon icon-name="utility:floorplan" size="large"></lightning-icon>
+                    </div>
+                    <div class="empty-title">{emptyTitle}</div>
+                    <div class="empty-sub">{emptySub}</div>
+                </div>
+            </template>
+
+            <!-- Floor sections — vertical stack -->
+            <template if:false={showEmptyState}>
+                <template for:each={floorsWithUnits} for:item="floor">
+                    <div key={floor.floorId} class="floor-section">
+
+                        <!-- Floor Header -->
+                        <div class="floor-hdr">
+                            <div class="floor-hdr-left">
+                                <div class="floor-badge">{floor.floorNumber}</div>
+                                <div class="floor-meta">
+                                    <div class="floor-name">{floor.floorName}</div>
+                                    <div class="floor-sub">
+                                        {floor.units.length} units &bull; {floor.availableCount} available
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="floor-hdr-right">
+                                <div class="floor-pct-wrap">
+                                    <span class="floor-pct" data-pct={floor.availPct}>{floor.availPct}%</span>
+                                    <span class="floor-pct-lbl">available</span>
+                                </div>
+                                <div class="floor-vbar-track">
+                                    <div class="floor-vbar-fill" style={floor.vBarStyle}></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Unit Grid -->
+                        <div class="floor-body">
+                            <div class="unit-grid">
+                                <template for:each={floor.units} for:item="unit">
+                                    <div key={unit.Id} class="unit-wrap">
+                                        <div class={unit.cardClass} data-id={unit.Id} onclick={handleUnitClick}>
+
+                                            <!-- Top accent strip -->
+                                            <div class="unit-strip"></div>
+
+                                            <!-- Icon -->
+                                            <div class="unit-icon-wrap">
+                                                <lightning-icon icon-name={unit.iconName} size="x-small"
+                                                    class="unit-lwc-icon">
+                                                </lightning-icon>
+                                            </div>
+
+                                            <!-- Name -->
+                                            <div class="unit-name">{unit.Name}</div>
+
+                                            <!-- Type -->
+                                            <div class="unit-type">{unit.Unit_Type__c}</div>
+
+                                            <!-- Status pip -->
+                                            <div class="unit-pip"></div>
+                                        </div>
+
+                                        <!-- Tooltip -->
+                                        <div class="unit-tooltip" data-tooltip-id={unit.Id}>
+                                            <div class="tt-strip"></div>
+                                            <div class="tt-body">
+                                                <div class="tt-unitname">{unit.Name}</div>
+                                                <div class="tt-divider"></div>
+                                                <div class="tt-row">
+                                                    <span class="tt-key">Type</span>
+                                                    <span class="tt-val">{unit.Unit_Type__c}</span>
+                                                </div>
+                                                <div class="tt-row">
+                                                    <span class="tt-key">Facing</span>
+                                                    <span class="tt-val">{unit.Facing__c}</span>
+                                                </div>
+                                                <div class="tt-row">
+                                                    <span class="tt-key">Area</span>
+                                                    <span class="tt-val">{unit.siteAreaDisplay}</span>
+                                                </div>
+                                                <div class="tt-row">
+                                                    <span class="tt-key">Cost</span>
+                                                    <span class="tt-val">{unit.costDisplay}</span>
+                                                </div>
+                                                <div class="tt-row">
+                                                    <span class="tt-key">Status</span>
+                                                    <span class={unit.badgeClass}>{unit.Booking_Status__c}</span>
+                                                </div>
+                                                <div class={unit.actionClass}>{unit.actionLabel}</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+
+                    </div>
+                </template>
+            </template>
+        </div>
+
+        <!-- ══════════════ CONFIRM MODAL ══════════════ -->
+        <template if:true={showModal}>
+            <div class="modal-overlay" onclick={handleOverlayClick}>
+                <div class="modal-card">
+                    <div class="modal-topstrip"></div>
+                    <div class="modal-inner">
+                        <div class="modal-eyebrow">Confirm Assignment</div>
+                        <div class="modal-title">
+                            Assign <span class="modal-unit-name">{selectedUnit.Name}</span>
+                        </div>
+
+                        <div class="modal-details-grid">
+                            <div class="modal-detail-cell">
+                                <div class="modal-detail-key">Project</div>
+                                <div class="modal-detail-val">{selectedProjectName}</div>
+                            </div>
+                            <div class="modal-detail-cell">
+                                <div class="modal-detail-key">Block</div>
+                                <div class="modal-detail-val">{selectedBlockName}</div>
+                            </div>
+                            <div class="modal-detail-cell">
+                                <div class="modal-detail-key">Floor</div>
+                                <div class="modal-detail-val">{selectedUnit.floorName}</div>
+                            </div>
+                            <div class="modal-detail-cell">
+                                <div class="modal-detail-key">Unit</div>
+                                <div class="modal-detail-val">{selectedUnit.Name}</div>
+                            </div>
+                            <div class="modal-detail-cell">
+                                <div class="modal-detail-key">Type</div>
+                                <div class="modal-detail-val">{selectedUnit.Unit_Type__c}</div>
+                            </div>
+                            <div class="modal-detail-cell">
+                                <div class="modal-detail-key">Facing</div>
+                                <div class="modal-detail-val">{selectedUnit.Facing__c}</div>
+                            </div>
+                            <div class="modal-detail-cell wide">
+                                <div class="modal-detail-key">Area</div>
+                                <div class="modal-detail-val">{selectedUnit.siteAreaDisplay}</div>
+                            </div>
+                            <!-- Dynamic cost label based on unit type -->
+                            <div class="modal-detail-cell cost-cell wide">
+                                <div class="modal-detail-key cost-key">{modalCostLabel}</div>
+                                <div class="modal-cost-val">{selectedUnit.costDisplay}</div>
+                            </div>
+                        </div>
+
+                        <div class="modal-actions">
+                            <button class="btn-cancel" onclick={closeModal}>Cancel</button>
+                            <button class="btn-confirm" onclick={confirmAssign}>
+                                Confirm Assignment &rarr;
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </template>
+
+        <!-- ══════════════ TOAST ══════════════ -->
+        <template if:true={showToast}>
+            <div class="toast">
+                <span class="toast-pip"></span>
+                <span class="toast-msg">{toastMsg}</span>
+            </div>
+        </template>
+
+    </div>
+</template>

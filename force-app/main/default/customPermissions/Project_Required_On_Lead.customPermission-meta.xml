@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomPermission xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Users with this permission (Sales Coordinators / Managers) can not save a new Lead without a Project. Integrations do not have it: their leads are kept and flagged Project Missing.</description>
+    <isLicensed>false</isLicensed>
+    <label>Project Required On Lead</label>
+</CustomPermission>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Reschedule_Date_In_Future</fullName>
+    <active>true</active>
+    <description>The re-scheduled date / time cannot be in the past.</description>
+    <errorConditionFormula>AND(
+    OR(ISNEW(), ISCHANGED(Re_scheduled_Date_Time__c)),
+    NOT(ISBLANK(Re_scheduled_Date_Time__c)),
+    Re_scheduled_Date_Time__c &lt; NOW()
+)</errorConditionFormula>
+    <errorDisplayField>Re_scheduled_Date_Time__c</errorDisplayField>
+    <errorMessage>The Re-scheduled Date &amp; Time must be in the future.</errorMessage>
+</ValidationRule>

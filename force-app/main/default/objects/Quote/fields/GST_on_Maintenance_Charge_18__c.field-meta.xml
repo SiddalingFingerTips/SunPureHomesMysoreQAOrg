@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>GST_on_Maintenance_Charge_18__c</fullName>
+    <formula>Unit__r.GST_on_Maintenance_Charge_18__c</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <inlineHelpText>VILLA: 18% GST on maintenance for 2 years (from the Unit).</inlineHelpText>
+    <label>GST on Maintenance Charge (18%)</label>
+    <precision>18</precision>
+    <required>false</required>
+    <scale>2</scale>
+    <trackHistory>false</trackHistory>
+    <type>Currency</type>
+</CustomField>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>GRE_Cannot_Change_Lead_Source</fullName>
+    <active>true</active>
+    <description>D-8 / D-23: a GRE (custom permission GRE_Reception) cannot change the Lead Source or Sub Source of an existing lead. New walk-ins get Lead Source = Walkin from GreReceptionService. Other users are not affected.</description>
+    <errorConditionFormula>AND(
+  NOT(ISNEW()),
+  $Permission.GRE_Reception,
+  OR(
+    ISCHANGED(LeadSource),
+    ISCHANGED(Lead_Sub_Source__c)
+  )
+)</errorConditionFormula>
+    <errorDisplayField>LeadSource</errorDisplayField>
+    <errorMessage>The Lead Source cannot be changed by a GRE. Please contact the CRM Admin.</errorMessage>
+</ValidationRule>

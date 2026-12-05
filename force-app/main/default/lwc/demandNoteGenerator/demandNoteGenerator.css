@@ -1,0 +1,161 @@
+.dng-wrapper {
+    position: relative;
+    padding: 1rem 1.25rem 0.5rem 1.25rem;
+    min-height: 200px;
+    font-family: 'Salesforce Sans', Arial, sans-serif;
+}
+
+/* ---------- Help text ---------- */
+.dng-help {
+    font-size: 0.8125rem;
+    color: #54698d;
+    margin-bottom: 0.875rem;
+    line-height: 1.4;
+}
+
+/* ---------- Summary tiles ---------- */
+.dng-summary {
+    display: flex;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.dng-tile {
+    flex: 1;
+    background: linear-gradient(135deg, #f3f6fb 0%, #eaf1fa 100%);
+    border: 1px solid #d8e0ec;
+    border-radius: 0.5rem;
+    padding: 0.625rem 0.875rem;
+    display: flex;
+    flex-direction: column;
+    transition: all 0.15s ease;
+}
+
+.dng-tile:hover {
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+    border-color: #b8c4d6;
+}
+
+.dng-tile-label {
+    font-size: 0.6875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #706e6b;
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+}
+
+.dng-tile-value {
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: #16325c;
+    line-height: 1.2;
+}
+
+.dng-tile-suffix {
+    font-size: 0.8125rem;
+    font-weight: 400;
+    color: #706e6b;
+}
+
+/* ---------- Datatable ---------- */
+.dng-table {
+    border: 1px solid #dddbda;
+    border-radius: 0.375rem;
+    overflow: hidden;
+    background: #fff;
+}
+
+.dng-table .slds-table {
+    border: none;
+}
+
+/* ---------- Pagination ---------- */
+.dng-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+    padding: 0.5rem;
+}
+
+.dng-page-info {
+    font-size: 0.8125rem;
+    color: #16325c;
+    font-weight: 600;
+    min-width: 180px;
+    text-align: center;
+}
+
+.dng-page-range {
+    font-weight: 400;
+    color: #706e6b;
+    margin-left: 0.25rem;
+}
+
+/* ---------- Footer ---------- */
+.dng-footer {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    padding: 1rem 1.25rem;
+    margin: 1rem -1.25rem -0.5rem -1.25rem;
+    border-top: 1px solid #dddbda;
+    background: #fafaf9;
+}
+
+/* ---------- Empty state ---------- */
+.dng-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2.5rem 1rem;
+    text-align: center;
+}
+
+.dng-empty-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #16325c;
+    margin-top: 0.875rem;
+    margin-bottom: 0.25rem;
+}
+
+.dng-empty-sub {
+    font-size: 0.8125rem;
+    color: #706e6b;
+}
+
+/* ---------- Loading overlay ---------- */
+.dng-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(255, 255, 255, 0.85);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    border-radius: 0.25rem;
+}
+
+.dng-overlay-box {
+    background: #fff;
+    border-radius: 0.5rem;
+    padding: 1.5rem 2rem;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 220px;
+    position: relative;
+}
+
+.dng-overlay-text {
+    font-size: 0.875rem;
+    color: #16325c;
+    font-weight: 600;
+    margin-top: 1.5rem;
+}

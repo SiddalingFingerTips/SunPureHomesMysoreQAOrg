@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Apartment_Basic_Value__c</fullName>
+    <description>[APARTMENT - FORMULA] Basic Value, but only when Project Type is Apartment; blank for plots and villas. All apartment price formulas read this instead of Basic Value, because on plots Basic Value is a rate per sq ft, not a price. The type comes from the unit Project Type, matched against Unit Price Setting (custom metadata).</description>
+    <formula>IF(TEXT(Project_Type__c) = $CustomMetadata.Unit_Price_Setting__mdt.Apartment.Property_Type__c, Basic_Value__c, NULL)</formula>
+    <inlineHelpText>APARTMENT (auto): Basic Value, only for apartments.</inlineHelpText>
+    <label>Apartment Basic Value</label>
+    <precision>18</precision>
+    <required>false</required>
+    <scale>2</scale>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Currency</type>
+</CustomField>

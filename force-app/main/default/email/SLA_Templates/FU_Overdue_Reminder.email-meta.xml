@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<EmailTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <available>true</available>
+    <description>BRD 4.2 - sent by Apex (setting in Lead SLA Setting).</description>
+    <encodingKey>UTF-8</encodingKey>
+    <name>Follow-Up - Overdue Reminder (Owner)</name>
+    <style>none</style>
+    <subject>Overdue follow-up: {!Follow_Up__c.Name}</subject>
+    <type>custom</type>
+    <uiType>Aloha</uiType>
+</EmailTemplate>

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Customer_Response__c</fullName>
+    <label>Customer Response</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>true</trackHistory>
+    <type>Picklist</type>
+    <valueSet>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>RnR</fullName>
+                <default>false</default>
+                <label>RnR</label>
+            </value>
+            <value>
+                <fullName>Follow-Up</fullName>
+                <default>false</default>
+                <label>Follow-Up</label>
+            </value>
+            <value>
+                <fullName>Interested In Site Visit</fullName>
+                <default>false</default>
+                <label>Interested In Site Visit</label>
+            </value>
+            <value>
+                <fullName>Interested in Revisit</fullName>
+                <default>false</default>
+                <label>Interested in Revisit</label>
+            </value>
+            <value>
+                <fullName>Not Interested</fullName>
+                <default>false</default>
+                <label>Not Interested</label>
+            </value>
+            <value>
+                <fullName>Invalid Lead</fullName>
+                <default>false</default>
+                <label>Invalid Lead</label>
+            </value>
+            <value>
+                <fullName>Direct Purchase</fullName>
+                <default>false</default>
+                <label>Direct Purchase</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

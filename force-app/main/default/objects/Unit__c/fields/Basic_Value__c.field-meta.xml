@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Basic_Value__c</fullName>
+    <description>[PLOT + APARTMENT - SHARED INPUT, DIFFERENT MEANING] Entered by hand. PLOT: base rate per sq ft (e.g. 4,200), used in Plot Rate/Sq Ft. APARTMENT: full basic price of the unit (e.g. 1,16,88,257), used through Apartment Basic Value. VILLA: not used - leave blank.</description>
+    <inlineHelpText>PLOT - ENTER: base rate per sq ft (e.g. 4,200). APARTMENT - ENTER: full basic price of the flat. VILLA: leave blank.</inlineHelpText>
+    <label>Basic Value</label>
+    <precision>18</precision>
+    <required>false</required>
+    <scale>2</scale>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Currency</type>
+</CustomField>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Lead_Date_Keys__c</fullName>
+    <description>Comma-separated payload keys that hold the time the customer enquired (first non-blank wins). ISO (2026-11-26T10:30:00Z / 2026-11-26 10:30:00, read as IST when no zone) or epoch seconds / milliseconds. Blank = Salesforce receipt time.</description>
+    <externalId>false</externalId>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <label>Lead Date Keys</label>
+    <length>255</length>
+    <required>false</required>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

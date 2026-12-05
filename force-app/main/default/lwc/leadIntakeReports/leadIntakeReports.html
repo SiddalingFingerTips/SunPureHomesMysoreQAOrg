@@ -1,0 +1,75 @@
+<template>
+    <div class="wrap">
+        <div class="head">
+            <div>
+                <div class="title">{titleText}</div>
+                <div class="hint">{labels.hint}</div>
+            </div>
+            <div class="filters">
+                <lightning-combobox class="period" label={labels.period} value={period} options={periodOptions}
+                                    onchange={handlePeriod}></lightning-combobox>
+                <template lwc:if={isCustom}>
+                    <lightning-input type="date" label={labels.from} value={fromDate} onchange={handleFrom} class="date"></lightning-input>
+                    <lightning-input type="date" label={labels.to} value={toDate} min={fromDate} onchange={handleTo} class="date"></lightning-input>
+                </template>
+            </div>
+        </div>
+        <template lwc:if={error}><p class="slds-text-color_error">{error}</p></template>
+        <template lwc:if={loading}><lightning-spinner size="small" alternative-text="Loading"></lightning-spinner></template>
+        <template for:each={groupList} for:item="g">
+            <div key={g.key} class="group">
+                <div class="group-title">{g.title}</div>
+                <div class="grid">
+                    <template for:each={g.sections} for:item="s">
+                        <div key={s.key} class="card">
+                            <div class="card-head">
+                                <span class="card-title">{s.title}
+                                    <template lwc:if={s.nowTag}><span class="now">{s.nowTag}</span></template>
+                                </span>
+                                <span class="total">{s.totalText}</span>
+                            </div>
+                            <template lwc:if={s.hasRows}>
+                                <template lwc:if={s.isKpi}>
+                                    <div class="kpis">
+                                        <template for:each={s.rows} for:item="r">
+                                            <div key={r.key} class="kpi">
+                                                <span class="kpi-n">{r.countText}</span>
+                                                <span class="kpi-l">{r.label}</span>
+                                            </div>
+                                        </template>
+                                    </div>
+                                </template>
+                                <template lwc:elseif={s.isDaily}>
+                                    <div class="cols">
+                                        <template for:each={s.rows} for:item="r">
+                                            <div key={r.key} class="col" title={r.label}>
+                                                <span class="col-n">{r.count}</span>
+                                                <span class="col-bar" style={r.colStyle}></span>
+                                            </div>
+                                        </template>
+                                    </div>
+                                </template>
+                                <template lwc:else>
+                                    <template for:each={s.rows} for:item="r">
+                                        <div key={r.key} class="row">
+                                            <template lwc:if={r.recordId}>
+                                                <a class="row-label" title={r.label} data-id={r.recordId} onclick={openRecord}>{r.label}</a>
+                                            </template>
+                                            <template lwc:else><span class="row-label" title={r.label}>{r.label}</span></template>
+                                            <span class="bar-wrap"><span class="bar" style={r.style}></span></span>
+                                            <span class="row-n">{r.countText}</span>
+                                        </div>
+                                    </template>
+                                </template>
+                            </template>
+                            <template lwc:else><div class="empty">{labels.noData}</div></template>
+                            <template lwc:if={s.reportId}>
+                                <a class="open" data-id={s.reportId} data-period={s.periodReport} onclick={openReport}>{labels.open}</a>
+                            </template>
+                        </div>
+                    </template>
+                </div>
+            </div>
+        </template>
+    </div>
+</template>

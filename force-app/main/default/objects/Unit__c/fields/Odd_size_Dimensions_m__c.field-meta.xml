@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Odd_size_Dimensions_m__c</fullName>
+    <description>[PLOT - INFO] Dimensions of an odd-shaped plot in metres. Not used in price formulas.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>PLOT: dimensions of an odd-shaped plot in metres (information only).</inlineHelpText>
+    <label>Odd size Dimensions (m)</label>
+    <precision>18</precision>
+    <required>false</required>
+    <scale>2</scale>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Number</type>
+    <unique>false</unique>
+</CustomField>

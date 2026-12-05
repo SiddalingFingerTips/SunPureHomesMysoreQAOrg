@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Rescheduled_Requires_Date_And_Reason</fullName>
+    <active>true</active>
+    <description>BRD 6.2: a rescheduled visit needs the new date / time and the reason.</description>
+    <errorConditionFormula>AND(
+    NOT(ISNEW()),
+    ISCHANGED(Status__c),
+    ISPICKVAL(Status__c, &quot;Rescheduled&quot;),
+    OR(
+        ISBLANK(Re_scheduled_Date_Time__c),
+        ISBLANK(Reason_for_Rescheduling__c)
+    )
+)</errorConditionFormula>
+    <errorMessage>Enter the Re-scheduled Date &amp; Time and the Reason for Rescheduling.</errorMessage>
+</ValidationRule>

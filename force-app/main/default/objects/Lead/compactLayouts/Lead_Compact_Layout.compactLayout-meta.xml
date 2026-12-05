@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CompactLayout xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Lead_Compact_Layout</fullName>
+    <fields>Name</fields>
+    <fields>Lead_Type_Badge__c</fields>
+    <fields>Rating_Badge__c</fields>
+    <fields>OwnerId</fields>
+    <fields>Created_On__c</fields>
+    <fields>Last_Activity_Date_Time__c</fields>
+    <fields>Phone</fields>
+    <fields>Email</fields>
+    <fields>Status</fields>
+    <fields>LeadSource</fields>
+    <label>Lead Compact Layout</label>
+</CompactLayout>

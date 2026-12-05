@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>GST_on_Construction_Cost_5__c</fullName>
+    <description>[VILLA - FORMULA] 5% GST on Basic Construction Price. Blank when there is no construction price (plots, apartments).</description>
+    <formula>Basic_Construction_Price__c * 0.05</formula>
+    <inlineHelpText>VILLA (auto): 5% of Basic Construction Price.</inlineHelpText>
+    <label>GST on Construction Cost (5%)</label>
+    <precision>18</precision>
+    <required>false</required>
+    <scale>2</scale>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Currency</type>
+</CustomField>

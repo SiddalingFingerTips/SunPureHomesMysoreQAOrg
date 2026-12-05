@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Next_Step_Assistance__c</fullName>
+    <description>Q8 of the Site Visit Feedback Form (siteVisitFeedbackForm).</description>
+    <inlineHelpText>What would help you take the next step towards purchasing with Sunpure Homes?</inlineHelpText>
+    <label>Next Step Assistance</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Detailed Pricing &amp; Payment Plan</fullName>
+                <default>false</default>
+                <label>Detailed Pricing &amp; Payment Plan</label>
+            </value>
+            <value>
+                <fullName>Home Loan Assistance</fullName>
+                <default>false</default>
+                <label>Home Loan Assistance</label>
+            </value>
+            <value>
+                <fullName>Second Site Visit</fullName>
+                <default>false</default>
+                <label>Second Site Visit</label>
+            </value>
+            <value>
+                <fullName>Family Site Visit</fullName>
+                <default>false</default>
+                <label>Family Site Visit</label>
+            </value>
+            <value>
+                <fullName>Floor Plans / Project Brochure</fullName>
+                <default>false</default>
+                <label>Floor Plans / Project Brochure</label>
+            </value>
+            <value>
+                <fullName>Special Offers / Price Discussion</fullName>
+                <default>false</default>
+                <label>Special Offers / Price Discussion</label>
+            </value>
+            <value>
+                <fullName>Follow-Up Call from Sales Manager</fullName>
+                <default>false</default>
+                <label>Follow-Up Call from Sales Manager</label>
+            </value>
+            <value>
+                <fullName>No Further Assistance Required</fullName>
+                <default>false</default>
+                <label>No Further Assistance Required</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Expected_Timeline_to_Book__c</fullName>
+    <description>Q5 of the Site Visit Feedback Form (siteVisitFeedbackForm).</description>
+    <inlineHelpText>How close are you to making a final decision? (Expected timeline to book)</inlineHelpText>
+    <label>Expected Timeline to Book</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Within this Week</fullName>
+                <default>false</default>
+                <label>Within This Week</label>
+            </value>
+            <value>
+                <fullName>Within 2-4 weeks</fullName>
+                <default>false</default>
+                <label>Within 2–4 Weeks</label>
+            </value>
+            <value>
+                <fullName>1-3 months</fullName>
+                <default>false</default>
+                <label>Within 1–3 Months</label>
+            </value>
+            <value>
+                <fullName>3-6 months</fullName>
+                <default>false</default>
+                <label>Within 3–6 Months</label>
+            </value>
+            <value>
+                <fullName>More than 6 months</fullName>
+                <default>false</default>
+                <label>More Than 6 Months</label>
+            </value>
+            <value>
+                <fullName>Still evaluating</fullName>
+                <default>false</default>
+                <label>Still Evaluating</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

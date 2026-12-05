@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<EmailTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>68.0</apiVersion>
+    <available>true</available>
+    <description>Notice to the Sales Head when a Sales Manager approves a Quote with Pre-Authorized Approval (approval given outside Salesforce). Values in [[...]] are filled by OpportunityQuoteQuickActionController. Template name set in Custom Label Quote_PreAuth_Notice_Template.</description>
+    <encodingKey>UTF-8</encodingKey>
+    <name>Quote Pre-Authorized Approval Notice</name>
+    <packageVersions>
+        <majorNumber>1</majorNumber>
+        <minorNumber>26</minorNumber>
+        <namespace>sf_chttr_apps</namespace>
+    </packageVersions>
+    <packageVersions>
+        <majorNumber>1</majorNumber>
+        <minorNumber>13</minorNumber>
+        <namespace>sfleadcaphfprod</namespace>
+    </packageVersions>
+    <style>none</style>
+    <subject>Pre-Authorized Discount Approved - Sunpure Homes</subject>
+    <type>visualforce</type>
+    <uiType>Aloha</uiType>
+</EmailTemplate>

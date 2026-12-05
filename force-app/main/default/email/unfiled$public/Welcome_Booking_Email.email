@@ -1,0 +1,20 @@
+Dear {!Booking__c.Full_Name__c},
+
+Greetings from {!Booking__c.Project__c}!
+
+We are delighted to inform you that your booking has been successfully confirmed. Thank you for choosing us.
+
+Here are your booking details:
+
+Booking ID: {!Booking__c.Name}
+Project Name: {!Booking__c.Project__c}
+Unit Number: {!Booking__c.Unit__c}
+
+Our team will stay in touch with you regarding the next steps and assist you throughout the process.
+
+If you have any questions or need further assistance, please feel free to reach out to us.
+
+Once again, thank you for your trust in us!
+
+Warm Regards,
+Customer Support Team

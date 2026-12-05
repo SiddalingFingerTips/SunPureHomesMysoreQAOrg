@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>TDS_Declaration_194IA__c</fullName>
+    <defaultValue>false</defaultValue>
+    <inlineHelpText>I / We agree to remit 1% TDS under Section 194-IA to the concerned authorities with each installment, if the Agreement value is 50 lakhs and above. I will be responsible for any penalty levied by the authorities in case of any delay in payment of the same</inlineHelpText>
+    <label>TDS Declaration 194IA</label>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>

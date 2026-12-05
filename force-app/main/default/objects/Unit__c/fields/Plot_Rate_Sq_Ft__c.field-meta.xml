@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Plot_Rate_Sq_Ft__c</fullName>
+    <description>[PLOT - FORMULA] Final rate per sq ft = Basic Value (base rate) + 12M Road + East Face + Corner + Park Face premiums. Calculated only when Project Type is Plot, otherwise blank. The type comes from the unit Project Type, matched against Unit Price Setting (custom metadata).</description>
+    <formula>IF(TEXT(Project_Type__c) = $CustomMetadata.Unit_Price_Setting__mdt.Plot.Property_Type__c, BLANKVALUE(Basic_Value__c, 0) + BLANKVALUE(X12M_Road_Price__c, 0) + BLANKVALUE(East_Face_Price__c, 0) + BLANKVALUE(Corner_Price__c, 0) + BLANKVALUE(Park_Face_Price__c, 0), NULL)</formula>
+    <inlineHelpText>PLOT (auto): Basic Value + East Face + Park Face + Corner + 12M Road prices.</inlineHelpText>
+    <label>Plot Rate/ Sq Ft</label>
+    <precision>18</precision>
+    <required>false</required>
+    <scale>2</scale>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Currency</type>
+</CustomField>

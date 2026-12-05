@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Channel_Partner_Name__c</fullName>
+    <description>Name of the individual broker, or of the firm / company.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Person name for an Individual; firm or company name otherwise.</inlineHelpText>
+    <label>Channel Partner Name</label>
+    <length>120</length>
+    <required>true</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

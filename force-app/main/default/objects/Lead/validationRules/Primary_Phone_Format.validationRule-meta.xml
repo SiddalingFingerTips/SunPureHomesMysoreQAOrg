@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Primary_Phone_Format</fullName>
+    <active>true</active>
+    <description>Mobile format by Country Code: India (91 or blank) 10 digits starting 6-9; other countries 6 to 14 digits.</description>
+    <errorConditionFormula>AND(
+    $Permission.Lead_Data_Entry_Rules,
+    OR(ISNEW(), ISCHANGED(Primary_Phone_No__c), ISCHANGED(Country_Code__c)),
+    NOT(ISBLANK(Primary_Phone_No__c)),
+    IF(
+        OR(ISBLANK(TEXT(Country_Code__c)), TEXT(Country_Code__c) = &quot;91&quot;),
+        /* India: 10-digit mobile starting 6-9, optional +91 / 91 / 0 */
+        NOT(REGEX(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(Primary_Phone_No__c, &quot; &quot;, &quot;&quot;), &quot;-&quot;, &quot;&quot;), &quot;(&quot;, &quot;&quot;), &quot;)&quot;, &quot;&quot;), &quot;.&quot;, &quot;&quot;), &quot;(\\+91|91|0)?[6-9][0-9]{9}&quot;)),
+        /* Other countries: 6 to 14 digits, optional leading + */
+        NOT(REGEX(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(Primary_Phone_No__c, &quot; &quot;, &quot;&quot;), &quot;-&quot;, &quot;&quot;), &quot;(&quot;, &quot;&quot;), &quot;)&quot;, &quot;&quot;), &quot;.&quot;, &quot;&quot;), &quot;\\+?[0-9]{6,14}&quot;))
+    )
+)</errorConditionFormula>
+    <errorDisplayField>Primary_Phone_No__c</errorDisplayField>
+    <errorMessage>Enter a valid mobile number: 10 digits for India (+91), 6 to 14 digits for other countries.</errorMessage>
+</ValidationRule>

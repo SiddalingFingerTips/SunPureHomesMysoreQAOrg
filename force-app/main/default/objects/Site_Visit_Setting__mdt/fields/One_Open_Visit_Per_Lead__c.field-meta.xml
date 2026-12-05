@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>One_Open_Visit_Per_Lead__c</fullName>
+    <defaultValue>true</defaultValue>
+    <description>On: a lead can have only one open site visit (Open Visit Statuses - Scheduled / Rescheduled, first visit or revisit). A new visit is refused while one is open; postpone (re-schedule) the open one instead. Cancelled / completed visits do not count.</description>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <label>One Open Visit Per Lead</label>
+    <type>Checkbox</type>
+</CustomField>

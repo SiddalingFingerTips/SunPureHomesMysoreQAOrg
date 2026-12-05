@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SLA_Next_Reminder__c</fullName>
+    <description>SLA: next unattended-lead reminder time (every 30 working minutes until the first call).</description>
+    <inlineHelpText>SLA: next unattended-lead reminder time (every 30 working minutes until the first call).</inlineHelpText>
+    <label>SLA Next Reminder</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>DateTime</type>
+</CustomField>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Project__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <description>Project this follow-up is about. Blank: taken from the Opportunity, else the Site Visit, else the Lead. A Lead with deals in several projects: the follow-up links to the Opportunity of this project.</description>
+    <inlineHelpText>Project this follow-up is about (filled from the Opportunity / Site Visit / Lead when left blank).</inlineHelpText>
+    <label>Project</label>
+    <referenceTo>Project__c</referenceTo>
+    <relationshipLabel>Follow Ups</relationshipLabel>
+    <relationshipName>Follow_Ups</relationshipName>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>

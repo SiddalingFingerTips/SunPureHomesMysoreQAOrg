@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Sales_Coordinator__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <description>Sales Co-ordinator of the Lead (credit). Set by RoundRobinService when the visit is created and kept in step when the Lead is reassigned.</description>
+    <label>Sales Coordinator</label>
+    <referenceTo>User</referenceTo>
+    <relationshipName>Site_Visits_Coordinated</relationshipName>
+    <required>false</required>
+    <trackHistory>true</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>

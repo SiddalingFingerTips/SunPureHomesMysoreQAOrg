@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>East_Face_Price__c</fullName>
+    <description>[PLOT - INPUT] Entered by hand, east-face premium per sq ft. Added in Plot Rate/Sq Ft.</description>
+    <inlineHelpText>PLOT - ENTER: east-face premium per sq ft. Added to the plot rate.</inlineHelpText>
+    <label>East Face Price</label>
+    <precision>18</precision>
+    <required>false</required>
+    <scale>2</scale>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Currency</type>
+</CustomField>

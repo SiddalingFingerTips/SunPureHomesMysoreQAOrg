@@ -1,0 +1,295 @@
+<aura:component implements="lightning:actionOverride,lightning:isUrlAddressable"
+                controller="LeadEnquiryService"
+                description="Custom New Lead form">
+    <!--
+        NewLeadForm
+        Replaces the standard "New" button on Lead (desktop and mobile).
+        Salesforce opens New overrides as a page, so the form draws the standard
+        popup (SLDS modal) itself and shows the Lead list the user came from
+        behind it, to look like the standard New window.
+        Uses lightning:recordEditForm for the fields (field security, picklist
+        values, dependent picklists, required checks). Name and mobiles are
+        lightning:input fields checked by the form itself (mobile rule by
+        Country Code); the Address is one lightning:inputAddress with the
+        Google address search (PIN rule for India only); Project is a
+        list filtered by Interested In
+        (NewLeadFormHelper.validateAll); Company is saved as N/A. Save goes through
+        LeadEnquiryService.saveFromForm: if the customer already exists, the
+        enquiry is added to the existing Lead instead of creating a new one.
+    -->
+
+    <aura:attribute name="isSaving" type="Boolean" default="false" />
+    <!-- Save error from the server (validation rule, required field, ...) -->
+    <aura:attribute name="errorMessage" type="String" />
+    <!-- List view shown behind the popup (the list the user came from) -->
+    <aura:attribute name="listName" type="String" default="AllOpenLeads" />
+    <aura:attribute name="contextReady" type="Boolean" default="false" />
+    <!-- Page to return to on Cancel / Close -->
+    <aura:attribute name="returnPageRef" type="Object" />
+
+    <!-- Fields checked by the form itself (NewLeadFormHelper.validateAll) -->
+    <aura:attribute name="firstName" type="String" />
+    <aura:attribute name="lastName" type="String" />
+    <aura:attribute name="primaryPhone" type="String" />
+    <aura:attribute name="secondaryPhone" type="String" />
+    <aura:attribute name="whatsApp" type="String" />
+    <aura:attribute name="sameAsPrimary" type="Boolean" default="true" />
+    <!-- Project list for the chosen Interested In (LeadEnquiryService.getProjectsForType) -->
+    <aura:attribute name="projectOptions" type="List" default="[]" />
+    <aura:attribute name="selectedProject" type="String" />
+    <aura:attribute name="projectPlaceholder" type="String" default="Select Interested In first" />
+    <aura:attribute name="postalCode" type="String" />
+    <!-- Address (lightning:inputAddress with the Google address search) -->
+    <aura:attribute name="street" type="String" />
+    <aura:attribute name="city" type="String" />
+    <aura:attribute name="state" type="String" />
+    <aura:attribute name="addressCountry" type="String" default="India" />
+    <!-- Country of the phone number and its Country Code (read-only, from the
+         Country_Code__c field dependency: LeadEnquiryService.getCountryCodes) -->
+    <aura:attribute name="country" type="String" default="India" />
+    <aura:attribute name="countryCodes" type="Object" />
+    <aura:attribute name="countryCode" type="String" />
+    <aura:attribute name="countryCodeLabel" type="String" />
+    <!-- Referral / Other is shown only for Lead Source Referral or Other -->
+    <aura:attribute name="showReferral" type="Boolean" default="false" />
+    <!-- Lead Source Channel Partner (Custom Label Lead_Source_Channel_Partner):
+         Channel Partner lookup (Active partners only, lookup filter) in place of Sub Source -->
+    <aura:attribute name="showChannelPartner" type="Boolean" default="false" />
+
+    <!-- Turned off and on again to rebuild the record form with empty fields -->
+    <aura:attribute name="formVisible" type="Boolean" default="true" />
+
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}" />
+    <!-- Salesforce reuses this page when New is clicked again: start a fresh form -->
+    <aura:handler name="change" value="{!v.pageReference}" action="{!c.doInit}" />
+
+    <lightning:navigation aura:id="navService" />
+
+    <!-- ===================== Background Lead list (desktop) ===================== -->
+    <aura:if isTrue="{!and(v.contextReady, $Browser.formFactor == 'DESKTOP')}">
+        <div class="background-list">
+            <lightning:listView objectApiName="Lead"
+                                listName="{!v.listName}"
+                                rows="25"
+                                showActionBar="false"
+                                enableInlineEdit="false"
+                                showRowLevelActions="false" />
+        </div>
+    </aura:if>
+
+    <section role="dialog" tabindex="-1" aria-modal="true" aria-labelledby="new-lead-heading"
+             class="slds-modal slds-fade-in-open slds-modal_medium">
+        <div class="slds-modal__container">
+
+            <!-- ===================== Header ===================== -->
+            <header class="slds-modal__header">
+                <lightning:buttonIcon iconName="utility:close"
+                                      variant="bare-inverse"
+                                      size="large"
+                                      alternativeText="Close"
+                                      title="Close"
+                                      class="slds-modal__close"
+                                      onclick="{!c.handleCancel}" />
+                <h2 id="new-lead-heading" class="slds-modal__title slds-hyphenate">New Lead</h2>
+            </header>
+
+            <aura:if isTrue="{!v.formVisible}">
+            <lightning:recordEditForm aura:id="leadForm"
+                                      objectApiName="Lead"
+                                      onsubmit="{!c.handleSubmit}">
+
+                <!-- ===================== Body ===================== -->
+                <div class="slds-modal__content slds-p-around_medium new-lead-body">
+
+                    <aura:if isTrue="{!v.isSaving}">
+                        <lightning:spinner alternativeText="Saving" size="medium" />
+                    </aura:if>
+
+                    <p class="slds-text-align_right slds-m-bottom_small">
+                        <abbr class="slds-required" title="required">*</abbr> = Required Information
+                    </p>
+
+                    <lightning:messages />
+
+                    <aura:if isTrue="{!not(empty(v.errorMessage))}">
+                        <div class="slds-notify slds-notify_alert slds-alert_error slds-m-bottom_small" role="alert">
+                            <h2>{!v.errorMessage}</h2>
+                        </div>
+                    </aura:if>
+
+                    <!-- Lead Information -->
+                    <div class="slds-section slds-is-open">
+                        <h3 class="slds-section__title slds-theme_shade">
+                            <span class="slds-truncate slds-p-horizontal_small">Lead Information</span>
+                        </h3>
+                        <div class="slds-section__content">
+                            <lightning:layout multipleRows="true">
+                                <lightning:layoutItem size="12" mediumDeviceSize="6" padding="horizontal-small">
+                                    <lightning:inputField fieldName="Salutation" />
+                                    <lightning:input aura:id="vfield" name="FirstName" label="First Name"
+                                                     value="{!v.firstName}" maxlength="40" />
+                                    <lightning:input aura:id="vfield" name="LastName" label="Last Name" required="true"
+                                                     value="{!v.lastName}" maxlength="80" />
+                                </lightning:layoutItem>
+                                <lightning:layoutItem size="12" mediumDeviceSize="6" padding="horizontal-small">
+                                    <!-- A new Lead always starts as New -->
+                                    <lightning:inputField fieldName="Status" value="New" disabled="true" />
+                                    <lightning:inputField fieldName="Rating" />
+                                </lightning:layoutItem>
+                            </lightning:layout>
+                        </div>
+                    </div>
+
+                    <!-- Contact Details -->
+                    <div class="slds-section slds-is-open">
+                        <h3 class="slds-section__title slds-theme_shade">
+                            <span class="slds-truncate slds-p-horizontal_small">Contact Details</span>
+                        </h3>
+                        <div class="slds-section__content">
+                            <lightning:layout multipleRows="true">
+                                <!-- Country of the phone number; the Country Code follows it and cannot be edited -->
+                                <lightning:layoutItem size="12" mediumDeviceSize="6" padding="horizontal-small">
+                                    <lightning:inputField aura:id="country" fieldName="Country__c" value="{!v.country}"
+                                                          onchange="{!c.handleCountryChange}" />
+                                </lightning:layoutItem>
+                                <lightning:layoutItem size="12" mediumDeviceSize="6" padding="horizontal-small">
+                                    <lightning:input name="Country_Code__c" label="Country Code"
+                                                     value="{!v.countryCodeLabel}" disabled="true" />
+                                </lightning:layoutItem>
+                                <lightning:layoutItem size="12" mediumDeviceSize="6" padding="horizontal-small">
+                                    <lightning:input aura:id="vfield" name="Primary_Phone_No__c" type="tel" label="Primary Mobile"
+                                                     required="true" value="{!v.primaryPhone}" maxlength="20"
+                                                     placeholder="98765 43210" onchange="{!c.handlePhoneInput}" />
+                                </lightning:layoutItem>
+                                <lightning:layoutItem size="12" mediumDeviceSize="6" padding="horizontal-small">
+                                    <lightning:input aura:id="vfield" name="Secondary_Phone_No__c" type="tel" label="Secondary Mobile"
+                                                     value="{!v.secondaryPhone}" maxlength="20" onchange="{!c.handlePhoneInput}" />
+                                </lightning:layoutItem>
+                                <lightning:layoutItem size="12" mediumDeviceSize="6" padding="horizontal-small">
+                                    <lightning:input aura:id="vfield" name="WhatsApp_Number__c" type="tel" label="WhatsApp Number"
+                                                     value="{!v.whatsApp}" maxlength="20" disabled="{!v.sameAsPrimary}"
+                                                     onchange="{!c.handlePhoneInput}" />
+                                    <lightning:input type="checkbox" label="Same as Primary Mobile" class="slds-m-top_xx-small"
+                                                     checked="{!v.sameAsPrimary}" onchange="{!c.handleSameAsPrimary}" />
+                                </lightning:layoutItem>
+                                <lightning:layoutItem size="12" mediumDeviceSize="6" padding="horizontal-small">
+                                    <lightning:inputField fieldName="Primary_Email_Id__c" />
+                                </lightning:layoutItem>
+                                <lightning:layoutItem size="12" mediumDeviceSize="6" padding="horizontal-small">
+                                    <lightning:inputField aura:id="secondaryEmail" fieldName="Seconday_Email_Id__c" />
+                                </lightning:layoutItem>
+                            </lightning:layout>
+                        </div>
+                    </div>
+
+                    <!-- Property Interest -->
+                    <div class="slds-section slds-is-open">
+                        <h3 class="slds-section__title slds-theme_shade">
+                            <span class="slds-truncate slds-p-horizontal_small">Property Interest</span>
+                        </h3>
+                        <div class="slds-section__content">
+                            <lightning:layout multipleRows="true">
+                                <lightning:layoutItem size="12" mediumDeviceSize="6" padding="horizontal-small">
+                                    <!-- Choose the property type first: the Project list depends on it -->
+                                    <lightning:inputField fieldName="Interested_In__c" required="true"
+                                                          onchange="{!c.handleInterestedInChange}" />
+                                </lightning:layoutItem>
+                                <lightning:layoutItem size="12" mediumDeviceSize="6" padding="horizontal-small">
+                                    <!-- Only projects whose Property Type matches Interested In -->
+                                    <lightning:combobox aura:id="vfield" name="Project__c" label="Project"
+                                                        required="true"
+                                                        value="{!v.selectedProject}"
+                                                        options="{!v.projectOptions}"
+                                                        disabled="{!empty(v.projectOptions)}"
+                                                        placeholder="{!v.projectPlaceholder}" />
+                                </lightning:layoutItem>
+                                <lightning:layoutItem size="12" mediumDeviceSize="6" padding="horizontal-small">
+                                    <lightning:inputField fieldName="Budget_Ranges__c" />
+                                </lightning:layoutItem>
+                            </lightning:layout>
+                        </div>
+                    </div>
+
+                    <!-- Lead Source -->
+                    <div class="slds-section slds-is-open">
+                        <h3 class="slds-section__title slds-theme_shade">
+                            <span class="slds-truncate slds-p-horizontal_small">Lead Source</span>
+                        </h3>
+                        <div class="slds-section__content">
+                            <lightning:layout multipleRows="true">
+                                <lightning:layoutItem size="12" mediumDeviceSize="6" padding="horizontal-small">
+                                    <lightning:inputField aura:id="leadSource" fieldName="LeadSource" required="true"
+                                                          onchange="{!c.handleSourceChange}" />
+                                </lightning:layoutItem>
+                                <!-- Channel Partner source: search and pick the partner (no Sub Source) -->
+                                <aura:if isTrue="{!v.showChannelPartner}">
+                                    <lightning:layoutItem size="12" mediumDeviceSize="6" padding="horizontal-small">
+                                        <lightning:inputField aura:id="channelPartner" fieldName="Channel_Partner__c" required="true" />
+                                    </lightning:layoutItem>
+                                    <aura:set attribute="else">
+                                        <lightning:layoutItem size="12" mediumDeviceSize="6" padding="horizontal-small">
+                                            <lightning:inputField fieldName="Lead_Sub_Source__c" />
+                                        </lightning:layoutItem>
+                                    </aura:set>
+                                </aura:if>
+                                <!-- Referral / Other: only for Lead Source Referral or Other -->
+                                <aura:if isTrue="{!v.showReferral}">
+                                    <lightning:layoutItem size="12" mediumDeviceSize="6" padding="horizontal-small">
+                                        <lightning:inputField fieldName="Referral_Name__c" required="true" />
+                                    </lightning:layoutItem>
+                                </aura:if>
+                                <lightning:layoutItem size="12" mediumDeviceSize="6" padding="horizontal-small">
+                                    <lightning:inputField fieldName="Campaign_Name__c" />
+                                </lightning:layoutItem>
+                            </lightning:layout>
+                        </div>
+                    </div>
+
+                    <!-- Address -->
+                    <div class="slds-section slds-is-open">
+                        <h3 class="slds-section__title slds-theme_shade">
+                            <span class="slds-truncate slds-p-horizontal_small">Address</span>
+                        </h3>
+                        <div class="slds-section__content">
+                            <lightning:layout multipleRows="true">
+                                <!-- Search Address (Google, via Salesforce Maps and Location Services) fills
+                                     Street, City, State, PIN Code and Country; every field stays editable. -->
+                                <lightning:layoutItem size="12" padding="horizontal-small">
+                                    <lightning:inputAddress aura:id="address"
+                                                            addressLabel="Address"
+                                                            addressLookupLabel="Search Address"
+                                                            streetLabel="Street / House"
+                                                            cityLabel="City"
+                                                            provinceLabel="State"
+                                                            postalCodeLabel="PIN Code"
+                                                            countryLabel="Country"
+                                                            street="{!v.street}"
+                                                            city="{!v.city}"
+                                                            province="{!v.state}"
+                                                            postalCode="{!v.postalCode}"
+                                                            country="{!v.addressCountry}"
+                                                            showAddressLookup="true"
+                                                            onchange="{!c.handleAddressChange}" />
+                                </lightning:layoutItem>
+                            </lightning:layout>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ===================== Footer ===================== -->
+                <footer class="slds-modal__footer">
+                    <lightning:button label="Cancel"
+                                      onclick="{!c.handleCancel}"
+                                      disabled="{!v.isSaving}" />
+                    <lightning:button label="Save"
+                                      type="submit"
+                                      onclick="{!c.handleSaveClick}"
+                                      variant="brand"
+                                      disabled="{!v.isSaving}" />
+                </footer>
+            </lightning:recordEditForm>
+            </aura:if>
+        </div>
+    </section>
+    <div class="slds-backdrop slds-backdrop_open"></div>
+</aura:component>

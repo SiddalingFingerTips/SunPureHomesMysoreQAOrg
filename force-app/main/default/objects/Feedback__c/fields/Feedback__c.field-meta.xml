@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Feedback__c</fullName>
+    <description>Q8 free text (Additional Feedback / Suggestions) of the Site Visit Feedback Form (siteVisitFeedbackForm).</description>
+    <inlineHelpText>Additional feedback or suggestions from the customer.</inlineHelpText>
+    <label>Additional Feedback / Suggestions</label>
+    <length>32768</length>
+    <trackTrending>false</trackTrending>
+    <type>LongTextArea</type>
+    <visibleLines>3</visibleLines>
+</CustomField>

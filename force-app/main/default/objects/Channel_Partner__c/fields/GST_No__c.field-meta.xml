@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>GST_No__c</fullName>
+    <description>GSTIN for the brokerage invoice. 15-character format checked when filled (validation rule).</description>
+    <externalId>false</externalId>
+    <inlineHelpText>15-character GSTIN, e.g. 29ABCDE1234F1Z5.</inlineHelpText>
+    <label>GST No.</label>
+    <length>15</length>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

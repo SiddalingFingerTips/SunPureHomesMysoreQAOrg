@@ -1,0 +1,227 @@
+<template>
+    <div class="calc-shell">
+        <template lwc:if={saving}>
+            <lightning-spinner alternative-text="Saving cancellation" size="small"></lightning-spinner>
+        </template>
+
+        <template lwc:if={loadError}>
+            <div class="slds-p-around_medium slds-text-color_error">{loadError}</div>
+        </template>
+
+        <template lwc:elseif={isLoaded}>
+            <div class="calc-body">
+                <!-- Financial summary -->
+                <div class="tile-grid">
+                    <div class="tile">
+                        <p class="tile-label">Booking</p>
+                        <p class="tile-value tile-value_text">{bookingName}</p>
+                    </div>
+                    <div class="tile">
+                        <p class="tile-label">Total Consideration Value</p>
+                        <p class="tile-value">{fTcv}</p>
+                    </div>
+                    <div class="tile">
+                        <p class="tile-label">Total Amount Paid</p>
+                        <p class="tile-value">{fPaid}</p>
+                    </div>
+                    <div class="tile tile_refund">
+                        <p class="tile-label">Refundable Amount</p>
+                        <p class="tile-value">{fRefundable}</p>
+                    </div>
+                </div>
+
+                <!-- Inventory details -->
+                <div class="inventory-strip">
+                    <div class="inv-grid">
+                        <div>
+                            <p class="tile-label">Project</p>
+                            <p class="inv-value">{projectName}</p>
+                        </div>
+                        <div>
+                            <p class="tile-label">Block / Wing / Tower</p>
+                            <p class="inv-value">{towerName}</p>
+                        </div>
+                        <div>
+                            <p class="tile-label">Floor</p>
+                            <p class="inv-value">{floorName}</p>
+                        </div>
+                        <div>
+                            <p class="tile-label">Unit</p>
+                            <p class="inv-value">{unitName}</p>
+                        </div>
+                        <div>
+                            <p class="tile-label">Agreement Date</p>
+                            <p class="inv-value">{fAgreementDate}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Computation table -->
+                <div class="table-wrap">
+                    <table class="calc-table">
+                        <thead>
+                            <tr>
+                                <th class="col-particular">Particulars</th>
+                                <th class="col-amount align-r">Amount</th>
+                                <th class="col-pct align-r">Rate&nbsp;%</th>
+                                <th class="col-waiver align-c">Waiver</th>
+                                <th class="col-final align-r">Final Deduction</th>
+                                <th class="col-action"><span class="slds-assistive-text">Actions</span></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Cancellation charge -->
+                            <tr class={cancellationRowClass}>
+                                <td class="col-particular">
+                                    <span class="row-title">Cancellation Charge</span>
+                                    <span class="row-help">on total consideration value</span>
+                                </td>
+                                <td class="col-amount">
+                                    <lightning-input type="number" variant="label-hidden"
+                                        label="Cancellation charge amount" formatter="currency"
+                                        step="0.01" min="0" value={cancellationAmount}
+                                        class="num-input" onchange={handleCancellationAmount}></lightning-input>
+                                </td>
+                                <td class="col-pct">
+                                    <lightning-input type="number" variant="label-hidden"
+                                        label="Cancellation percent" step="0.01" min="0" max="100"
+                                        value={cancellationPct} class="num-input"
+                                        onchange={handleCancellationPct}></lightning-input>
+                                </td>
+                                <td class="col-waiver align-c">
+                                    <lightning-input type="checkbox" variant="label-hidden"
+                                        label="Waive cancellation charge" checked={waiveCancellation}
+                                        onchange={handleWaiveCancellation}></lightning-input>
+                                </td>
+                                <td class="col-final align-r cell-final">{fCancellationFinal}</td>
+                                <td class="col-action"></td>
+                            </tr>
+
+                            <!-- GST -->
+                            <tr class={gstRowClass}>
+                                <td class="col-particular">
+                                    <span class="row-title">GST Adjustment</span>
+                                    <span class="row-help">on cancellation charge</span>
+                                </td>
+                                <td class="col-amount">
+                                    <lightning-input type="number" variant="label-hidden" label="GST amount"
+                                        formatter="currency" step="0.01" min="0" value={gstAmount}
+                                        class="num-input" onchange={handleGstAmount}></lightning-input>
+                                </td>
+                                <td class="col-pct">
+                                    <lightning-input type="number" variant="label-hidden" label="GST percent"
+                                        step="0.01" min="0" max="100" value={gstPct}
+                                        class="num-input" onchange={handleGstPct}></lightning-input>
+                                </td>
+                                <td class="col-waiver align-c">
+                                    <lightning-input type="checkbox" variant="label-hidden" label="Waive GST"
+                                        checked={waiveGst} onchange={handleWaiveGst}></lightning-input>
+                                </td>
+                                <td class="col-final align-r cell-final">{fGstFinal}</td>
+                                <td class="col-action"></td>
+                            </tr>
+
+                            <!-- Deduction rows: now shown regardless of agreement date -->
+                            <template for:each={extraRows} for:item="row">
+                                <tr key={row.id} class={row.rowClass}>
+                                    <td class="col-particular">
+                                        <lightning-input variant="label-hidden"
+                                            label="Deduction description" placeholder="Description"
+                                            value={row.label} max-length="80" data-id={row.id}
+                                            onchange={handleExtraLabel}></lightning-input>
+                                    </td>
+                                    <td class="col-amount">
+                                        <lightning-input type="number" variant="label-hidden"
+                                            label="Deduction amount" formatter="currency" step="0.01"
+                                            min="0" value={row.amount} class="num-input"
+                                            data-id={row.id}
+                                            onchange={handleExtraAmount}></lightning-input>
+                                    </td>
+                                    <td class="col-pct"></td>
+                                    <td class="col-waiver align-c">
+                                        <lightning-input type="checkbox" variant="label-hidden"
+                                            label="Waive deduction" checked={row.waived}
+                                            data-id={row.id}
+                                            onchange={handleExtraWaiver}></lightning-input>
+                                    </td>
+                                    <td class="col-final align-r cell-final">{row.formattedFinal}</td>
+                                    <td class="col-action align-c">
+                                        <lightning-button-icon icon-name="utility:delete" variant="bare"
+                                            size="small" alternative-title="Remove this deduction"
+                                            title="Remove" data-id={row.id}
+                                            onclick={handleDeleteRow}></lightning-button-icon>
+                                    </td>
+                                </tr>
+                            </template>
+
+                            <tr class="add-row">
+                                <td colspan="6">
+                                    <lightning-button variant="base" label="Add Deduction"
+                                        icon-name="utility:add" onclick={handleAddRow}></lightning-button>
+                                </td>
+                            </tr>
+
+                            <!-- Informational notice only, no longer hides the button/rows -->
+                            <template lwc:if={showNoAgreementNotice}>
+                                <tr class="notice-row">
+                                    <td colspan="6">
+                                        <lightning-icon icon-name="utility:info" size="xx-small"
+                                            class="slds-m-right_xx-small"></lightning-icon>
+                                        Agreement date is blank — please confirm these deductions still apply
+                                        before saving.
+                                    </td>
+                                </tr>
+                            </template>
+                        </tbody>
+                        <tfoot>
+                            <tr class="total-row">
+                                <td colspan="4">Total Cancellation Charges</td>
+                                <td class="align-r">{fTotalCharges}</td>
+                                <td></td>
+                            </tr>
+                            <tr class="refund-row">
+                                <td colspan="4">Refundable Amount</td>
+                                <td class="align-r">{fRefundable}</td>
+                                <td></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <template lwc:if={isCapped}>
+                    <div class="note-capped">
+                        <lightning-icon icon-name="utility:info" size="xx-small"
+                            class="slds-m-right_xx-small"></lightning-icon>
+                        Charges exceed the amount received by {fShortfall}. Refund is capped at ₹0.00 — no
+                        additional amount is recovered from the customer.
+                    </div>
+                </template>
+
+                <div class="remark-block">
+                    <lightning-textarea label="Finance Remark" value={financeRemark}
+                        required max-length="255" message-when-value-missing="Finance remark is required."
+                        placeholder="Reason for cancellation, waiver approval reference, refund mode."
+                        onchange={handleRemark} onblur={handleRemarkBlur}></lightning-textarea>
+                    <template lwc:if={remarkError}>
+                        <p class="remark-error">{remarkError}</p>
+                    </template>
+                </div>
+            </div>
+
+            <footer class="calc-footer">
+                <span class="footer-summary">
+                    Charges <strong>{fTotalCharges}</strong> · Refund <strong>{fRefundable}</strong>
+                </span>
+                <lightning-button label="Cancel" onclick={handleClose}></lightning-button>
+                <lightning-button variant="brand" label="Save Cancellation" disabled={saveDisabled}
+                    onclick={handleSave} class="slds-m-left_x-small"></lightning-button>
+            </footer>
+        </template>
+
+        <template lwc:else>
+            <div class="loading-pad">
+                <lightning-spinner alternative-text="Loading booking" size="small"></lightning-spinner>
+            </div>
+        </template>
+    </div>
+</template>

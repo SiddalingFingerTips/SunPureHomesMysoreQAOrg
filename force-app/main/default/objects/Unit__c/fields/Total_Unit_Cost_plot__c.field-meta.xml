@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Total_Unit_Cost_plot__c</fullName>
+    <description>[PLOT - FINAL PRICE] Basic Value of Plot + Maintenance Charges + Corpus (Rs.60). This is the plot&apos;s total price (used by quotes, Inventory Management via Unit Price Setting). Blank for villas and apartments.</description>
+    <formula>Basic_Value_of_Plot__c + Maintenance_Charges_plot__c +  Corpus_Rs_60_Per_Sq_ft_on_Plot_area__c</formula>
+    <inlineHelpText>PLOT - TOTAL PRICE (auto): Basic Value of Plot + Maintenance Charges + Corpus.</inlineHelpText>
+    <label>Total Unit Cost</label>
+    <precision>18</precision>
+    <required>false</required>
+    <scale>2</scale>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Currency</type>
+</CustomField>

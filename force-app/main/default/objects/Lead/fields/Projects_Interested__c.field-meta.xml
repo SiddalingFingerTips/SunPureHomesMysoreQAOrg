@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Projects_Interested__c</fullName>
+    <description>Every project the customer is dealing with, filled automatically from the Lead&apos;s Project (main), Related Sources, Opportunities (with their stage) and Site Visits.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>All projects this customer is looking at: the main project first, then the others with their deal stage. Filled automatically.</inlineHelpText>
+    <label>Projects Interested</label>
+    <length>255</length>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

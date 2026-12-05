@@ -1,0 +1,37 @@
+<template>
+    <article class="slds-card sv-status-path">
+        <div class="slds-card__body slds-card__body_inner slds-p-vertical_x-small">
+            <template lwc:if={errorMessage}>
+                <p class="slds-text-color_error slds-p-around_x-small">{errorMessage}</p>
+            </template>
+            <template lwc:elseif={hasSteps}>
+                <div class="slds-path">
+                    <div class="slds-grid slds-path__track">
+                        <div class="slds-grid slds-path__scroller-container">
+                            <div class="slds-path__scroller">
+                                <div class="slds-path__scroller_inner">
+                                    <ul class="slds-path__nav" role="listbox" aria-orientation="horizontal"
+                                        aria-label="Site Visit Status">
+                                        <template for:each={steps} for:item="step">
+                                            <li key={step.value} class={step.itemClass} role="presentation">
+                                                <a class="slds-path__link" role="option" tabindex="-1"
+                                                   aria-selected={step.ariaSelected} title={step.tooltip}>
+                                                    <span class="slds-path__stage">
+                                                        <lightning-icon icon-name="utility:check" size="x-small"
+                                                                        variant="inverse" alternative-text={step.label}>
+                                                        </lightning-icon>
+                                                    </span>
+                                                    <span class="slds-path__title">{step.title}</span>
+                                                </a>
+                                            </li>
+                                        </template>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </template>
+        </div>
+    </article>
+</template>

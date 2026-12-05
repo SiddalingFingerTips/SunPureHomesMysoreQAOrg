@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Total_TDS__c</fullName>
+    <description>[VILLA - FORMULA] TDS = 1% of Plot Cost + 2% of Basic Construction Price + 2% of Maintenance Charges (For 2yrs). Calculated only when Project Type is Villa, otherwise blank. The type comes from the unit Project Type, matched against Unit Price Setting (custom metadata).</description>
+    <externalId>false</externalId>
+    <formula>IF(TEXT(Project_Type__c) = $CustomMetadata.Unit_Price_Setting__mdt.Villa.Property_Type__c, (BLANKVALUE(Plot_Cost__c, 0) * 0.01) + (BLANKVALUE(Basic_Construction_Price__c, 0) * 0.02) + (BLANKVALUE(Maintenance_Charges_For_2yrs__c, 0) * 0.02), NULL)</formula>
+    <inlineHelpText>VILLA (auto): 1% of Plot Cost + 2% of Construction Price + 2% of Maintenance.</inlineHelpText>
+    <label>Total TDS</label>
+    <precision>18</precision>
+    <required>false</required>
+    <scale>2</scale>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Number</type>
+    <unique>false</unique>
+</CustomField>

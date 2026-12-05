@@ -1,0 +1,101 @@
+<template>
+    <div class="dng-wrapper">
+
+        <!-- Loading overlay -->
+        <template lwc:if={loading}>
+            <div class="dng-overlay">
+                <div class="dng-overlay-box">
+                    <lightning-spinner alternative-text="Working" size="medium"></lightning-spinner>
+                    <p class="dng-overlay-text">{loadingText}</p>
+                </div>
+            </div>
+        </template>
+
+        <!-- Empty state -->
+        <template lwc:if={noMilestones}>
+            <div class="dng-empty">
+                <lightning-icon icon-name="utility:success" alternative-text="Done" size="large" variant="success"></lightning-icon>
+                <h2 class="dng-empty-title">All milestones already shared</h2>
+                <p class="dng-empty-sub">There are no pending milestones for this booking.</p>
+            </div>
+        </template>
+
+        <!-- Main content -->
+        <template lwc:if={hasMilestones}>
+
+            <p class="dng-help">
+                Select the milestones to club into a single Demand Note. Already-shared milestones won't appear here.
+            </p>
+
+            <!-- Summary tiles -->
+            <div class="dng-summary">
+                <div class="dng-tile">
+                    <span class="dng-tile-label">Selected</span>
+                    <span class="dng-tile-value">{selectedCount} <span class="dng-tile-suffix">of {milestones.length}</span></span>
+                </div>
+                <div class="dng-tile">
+                    <span class="dng-tile-label">Total Amount</span>
+                    <span class="dng-tile-value">₹{selectedTotalFormatted}</span>
+                </div>
+                <div class="dng-tile">
+                    <span class="dng-tile-label">Earliest Due</span>
+                    <span class="dng-tile-value">{earliestDueFormatted}</span>
+                </div>
+            </div>
+
+            <!-- Datatable -->
+            <div class="dng-table">
+                <lightning-datatable
+                    key-field="id"
+                    data={pagedMilestones}
+                    columns={columns}
+                    selected-rows={selectedIds}
+                    onrowselection={handleRowSelection}>
+                </lightning-datatable>
+            </div>
+
+            <!-- Pagination -->
+            <template lwc:if={showPagination}>
+                <div class="dng-pagination">
+                    <lightning-button-icon
+                        icon-name="utility:chevronleft"
+                        variant="border-filled"
+                        alternative-text="Previous"
+                        disabled={isFirstPage}
+                        onclick={handlePrev}>
+                    </lightning-button-icon>
+                    <span class="dng-page-info">
+                        Page {currentPage} of {totalPages}
+                        <span class="dng-page-range">({rangeStart}–{rangeEnd} of {milestones.length})</span>
+                    </span>
+                    <lightning-button-icon
+                        icon-name="utility:chevronright"
+                        variant="border-filled"
+                        alternative-text="Next"
+                        disabled={isLastPage}
+                        onclick={handleNext}>
+                    </lightning-button-icon>
+                </div>
+            </template>
+
+        </template>
+
+        <!-- Footer -->
+        <div class="dng-footer">
+            <lightning-button
+                label="Cancel"
+                onclick={handleCancel}
+                disabled={loading}>
+            </lightning-button>
+            <lightning-button
+                variant="brand"
+                label="Generate &amp; Send Demand Note"
+                icon-name="utility:email"
+                disabled={isSendDisabled}
+                onclick={handleGenerate}
+                class="slds-m-left_x-small">
+            </lightning-button>
+        </div>
+
+    </div>
+</template>

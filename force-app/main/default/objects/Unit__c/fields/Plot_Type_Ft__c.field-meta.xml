@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Plot_Type_Ft__c</fullName>
+    <description>[PLOT - INFO] Plot size in feet (e.g. 30x40, Odd Site). Shown on the unit card in Inventory Management. Not used in price formulas.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>PLOT: plot size in feet, e.g. 30x40 (information only).</inlineHelpText>
+    <label>Plot Type (Ft)</label>
+    <length>100</length>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

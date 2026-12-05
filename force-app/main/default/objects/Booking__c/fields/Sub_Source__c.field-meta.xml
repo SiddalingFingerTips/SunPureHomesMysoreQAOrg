@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Sub_Source__c</fullName>
+    <label>Sub Source</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <controllingField>Source_of_Booking__c</controllingField>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Print Ads</fullName>
+                <default>false</default>
+                <label>Print Ads</label>
+            </value>
+            <value>
+                <fullName>Social Media</fullName>
+                <default>false</default>
+                <label>Social Media</label>
+            </value>
+            <value>
+                <fullName>Sunpure homes website</fullName>
+                <default>false</default>
+                <label>Sunpure homes website</label>
+            </value>
+            <value>
+                <fullName>Hoardings</fullName>
+                <default>false</default>
+                <label>Hoardings</label>
+            </value>
+            <value>
+                <fullName>Other Outdoor</fullName>
+                <default>false</default>
+                <label>Other Outdoor</label>
+            </value>
+            <value>
+                <fullName>Promotional SMS/e-mail</fullName>
+                <default>false</default>
+                <label>Promotional SMS/e-mail</label>
+            </value>
+            <value>
+                <fullName>Television</fullName>
+                <default>false</default>
+                <label>Television</label>
+            </value>
+            <value>
+                <fullName>Radio</fullName>
+                <default>false</default>
+                <label>Radio</label>
+            </value>
+            <value>
+                <fullName>Expo</fullName>
+                <default>false</default>
+                <label>Expo</label>
+            </value>
+            <value>
+                <fullName>Word of Mouth</fullName>
+                <default>false</default>
+                <label>Word of Mouth</label>
+            </value>
+            <value>
+                <fullName>Flute Board</fullName>
+                <default>false</default>
+                <label>Flute Board</label>
+            </value>
+            <value>
+                <fullName>Events / NRI Expo</fullName>
+                <default>false</default>
+                <label>Events / NRI Expo</label>
+            </value>
+            <value>
+                <fullName>Housing</fullName>
+                <default>false</default>
+                <label>Housing</label>
+            </value>
+            <value>
+                <fullName>99 Acres</fullName>
+                <default>false</default>
+                <label>99 Acres</label>
+            </value>
+            <value>
+                <fullName>Magic Bricks</fullName>
+                <default>false</default>
+                <label>Magic Bricks</label>
+            </value>
+            <value>
+                <fullName>Channel Partner</fullName>
+                <default>false</default>
+                <label>Channel Partner</label>
+            </value>
+            <value>
+                <fullName>Common Floor</fullName>
+                <default>false</default>
+                <label>Common Floor</label>
+            </value>
+            <value>
+                <fullName>Roof &amp; Floor</fullName>
+                <default>false</default>
+                <label>Roof &amp; Floor</label>
+            </value>
+        </valueSetDefinition>
+        <valueSettings>
+            <controllingFieldValue>General</controllingFieldValue>
+            <valueName>Print Ads</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>General</controllingFieldValue>
+            <valueName>Social Media</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>General</controllingFieldValue>
+            <valueName>Sunpure homes website</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>General</controllingFieldValue>
+            <valueName>Hoardings</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>General</controllingFieldValue>
+            <valueName>Other Outdoor</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>General</controllingFieldValue>
+            <valueName>Promotional SMS/e-mail</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>General</controllingFieldValue>
+            <valueName>Television</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>General</controllingFieldValue>
+            <valueName>Radio</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>General</controllingFieldValue>
+            <valueName>Expo</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>General</controllingFieldValue>
+            <valueName>Word of Mouth</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>General</controllingFieldValue>
+            <valueName>Flute Board</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>General</controllingFieldValue>
+            <valueName>Events / NRI Expo</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Property Portals</controllingFieldValue>
+            <valueName>Housing</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Property Portals</controllingFieldValue>
+            <valueName>99 Acres</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Property Portals</controllingFieldValue>
+            <valueName>Magic Bricks</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Property Portals</controllingFieldValue>
+            <valueName>Channel Partner</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Property Portals</controllingFieldValue>
+            <valueName>Common Floor</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Property Portals</controllingFieldValue>
+            <valueName>Roof &amp; Floor</valueName>
+        </valueSettings>
+    </valueSet>
+</CustomField>

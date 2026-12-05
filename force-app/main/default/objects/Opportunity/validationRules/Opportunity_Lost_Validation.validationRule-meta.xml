@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Opportunity_Lost_Validation</fullName>
+    <active>true</active>
+    <description>A lost Opportunity (closed and not won, any lost stage) needs the Lost/Unqualified Reason.</description>
+    <errorConditionFormula>AND(
+    IsClosed,
+    NOT(IsWon),
+    ISPICKVAL(Lost_Unqualified_Reason__c, &quot;&quot;)
+)</errorConditionFormula>
+    <errorDisplayField>Lost_Unqualified_Reason__c</errorDisplayField>
+    <errorMessage>Select the Lost/Unqualified Reason before closing the Opportunity as lost.</errorMessage>
+</ValidationRule>

@@ -1,0 +1,88 @@
+<aura:component implements="force:lightningQuickAction,force:hasRecordId"
+                controller="OpportunityQuoteQuickActionController"
+                access="global"
+                description="Generate Cost Sheet quick action on Quote">
+    <!--
+        GenerateCostSheet
+        Quick action on Quote (Quote.Generate_Cost_Sheet). Shows the cost sheet email, filled from the stored
+        template and editable, with View Cost Sheet to see the attached PDF (the cost sheet page of the Project's
+        Property Type, Unit_Price_Setting__mdt.Cost_Sheet_Page__c). Send Mail sends it to the Opportunity's
+        Customer Email (OpportunityQuoteQuickActionController.sendCostSheet); the email is logged in the
+        Quote's Activity. Button visibility is set on the page layout / record page.
+        All texts are Custom Labels (Quote_CostSheet_*).
+    -->
+
+    <aura:attribute name="sheet" type="Object" />
+    <aura:attribute name="htmlBody" type="String" />
+    <aura:attribute name="showSheet" type="Boolean" default="false" />
+    <aura:attribute name="loading" type="Boolean" default="true" />
+    <aura:attribute name="sending" type="Boolean" default="false" />
+    <aura:attribute name="errorMessage" type="String" />
+
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}" />
+
+    <!-- While this popup is open: own footer, no extra padding, no popup scrollbar; the window fits the screen. -->
+    <aura:html tag="style">
+        .slds-modal__container { width: 80% !important; max-width: 64rem !important; }
+        .modal-footer,
+        .slds-modal__footer,
+        .forceModalActionContainer--footerAction { display: none !important; }
+        .cuf-content { padding: 0 !important; }
+        .slds-modal__content.slds-p-around--medium { padding: 0 !important; }
+        .slds-modal__content { overflow-y: hidden !important; height: unset !important; max-height: unset !important; }
+        .modal-body, .cuf-scroller-outside, .cuf-scroller-content { overflow: hidden !important; }
+        .cs-editor .slds-rich-text-area__content { height: calc(100vh - 27rem) !important; min-height: 10rem !important; max-height: none !important; overflow-y: auto !important; }
+        .cs-editor .slds-rich-text-area__content p { margin: 0; }
+    </aura:html>
+
+    <div class="cs-root">
+        <div class="cs-body">
+            <aura:if isTrue="{!or(v.loading, v.sending)}">
+                <lightning:spinner alternativeText="{!$Label.c.Quote_CostSheet_Preview_Title}" size="medium" />
+            </aura:if>
+
+            <aura:if isTrue="{!not(empty(v.errorMessage))}">
+                <div class="slds-notify slds-notify_alert slds-alert_error cs-alert" role="alert">
+                    <h2>{!v.errorMessage}</h2>
+                </div>
+            </aura:if>
+
+            <aura:if isTrue="{!not(empty(v.sheet))}">
+                <!-- Email view: the editable message (rich text with toolbar), View Cost Sheet below it. -->
+                <div class="{!v.showSheet ? 'slds-hide' : 'cs-view'}">
+                    <div class="cs-editor">
+                        <lightning:inputRichText value="{!v.htmlBody}"
+                                                 label="{!$Label.c.Quote_CostSheet_Message}"
+                                                 labelVisible="false" />
+                    </div>
+                    <div class="cs-actions">
+                        <lightning:button label="{!$Label.c.Quote_CostSheet_View}"
+                                          iconName="utility:preview"
+                                          onclick="{!c.handleViewSheet}" />
+                        <div class="cs-file" title="{!v.sheet.fileName}">{!v.sheet.fileName}</div>
+                    </div>
+                </div>
+
+                <!-- Cost sheet view: the attached PDF in the browser PDF viewer. -->
+                <aura:if isTrue="{!v.showSheet}">
+                    <div class="cs-view">
+                        <iframe class="cs-preview" src="{!v.sheet.previewUrl}" title="{!$Label.c.Quote_CostSheet_Preview_Title}" />
+                        <div class="cs-actions">
+                            <lightning:button label="{!$Label.c.Quote_CostSheet_Back}"
+                                              iconName="utility:back"
+                                              onclick="{!c.handleBack}" />
+                        </div>
+                    </div>
+                </aura:if>
+            </aura:if>
+        </div>
+
+        <div class="cs-footer">
+            <lightning:button variant="brand"
+                              label="{!$Label.c.Quote_CostSheet_Send_Button}"
+                              onclick="{!c.handleSend}"
+                              disabled="{!or(v.loading, v.sending, empty(v.sheet))}" />
+            <lightning:button label="{!$Label.c.Quote_CostSheet_Cancel_Button}" onclick="{!c.handleCancel}" disabled="{!v.sending}" />
+        </div>
+    </div>
+</aura:component>

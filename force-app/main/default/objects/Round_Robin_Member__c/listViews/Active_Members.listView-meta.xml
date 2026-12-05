@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Active_Members</fullName>
+    <columns>NAME</columns>
+    <columns>Round_Robin__c</columns>
+    <columns>User__c</columns>
+    <columns>Last_Assigned_On__c</columns>
+    <filterScope>Everything</filterScope>
+    <filters>
+        <field>Active__c</field>
+        <operation>equals</operation>
+        <value>1</value>
+    </filters>
+    <label>Active Members</label>
+</ListView>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Checked_In_By__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <description>User who checked the customer in (QR scan or GRE manual check-in / walk-in). Set only by SiteVisitCheckInService. Attribution only - credit stays with the visit owner (Sales Manager).</description>
+    <label>Checked In By</label>
+    <referenceTo>User</referenceTo>
+    <relationshipName>Site_Visits_Checked_In</relationshipName>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>

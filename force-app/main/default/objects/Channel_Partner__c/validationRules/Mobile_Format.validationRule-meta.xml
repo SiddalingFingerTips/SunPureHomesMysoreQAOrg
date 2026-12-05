@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Mobile_Format</fullName>
+    <active>true</active>
+    <description>Same mobile rule as Lead.</description>
+    <errorConditionFormula>AND(
+    NOT(ISBLANK(Mobile__c)),
+    NOT(REGEX(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(Mobile__c, &quot; &quot;, &quot;&quot;), &quot;-&quot;, &quot;&quot;), &quot;(&quot;, &quot;&quot;), &quot;)&quot;, &quot;&quot;), &quot;.&quot;, &quot;&quot;), &quot;(\\+91|91|0)?[6-9][0-9]{9}&quot;))
+)</errorConditionFormula>
+    <errorDisplayField>Mobile__c</errorDisplayField>
+    <errorMessage>Enter a valid 10-digit Indian mobile number (optional +91).</errorMessage>
+</ValidationRule>

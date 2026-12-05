@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Check_In_Phone_Fields__c</fullName>
+    <description>Comma-separated Site Visit phone fields (API paths, e.g. Phone__c, Lead__r.Secondary_Phone_No__c) checked when a customer checks in with their mobile number.</description>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <label>Check-In Phone Fields</label>
+    <length>1000</length>
+    <type>LongTextArea</type>
+    <visibleLines>3</visibleLines>
+</CustomField>

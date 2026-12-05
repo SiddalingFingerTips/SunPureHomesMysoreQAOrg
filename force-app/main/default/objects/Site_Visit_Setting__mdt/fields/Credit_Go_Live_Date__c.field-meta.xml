@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Credit_Go_Live_Date__c</fullName>
+    <description>Date from which Lead / Site Visit credit is recorded. Dashboards use credit for records created on or after this date and the old owner-based attribution before it.</description>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <label>Credit Go-Live Date</label>
+    <required>false</required>
+    <type>Date</type>
+</CustomField>

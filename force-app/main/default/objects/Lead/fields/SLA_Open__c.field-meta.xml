@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SLA_Open__c</fullName>
+    <description>True when the lead is not converted and its status is not in Lead SLA Setting.Closed_Statuses__c. Used by SLA reports instead of hard-coded status filters.</description>
+    <formula>AND(NOT(IsConverted),
+    NOT(CONTAINS(&quot;,&quot; &amp; $CustomMetadata.Lead_SLA_Setting__mdt.Default.Closed_Statuses__c &amp; &quot;,&quot;, &quot;,&quot; &amp; TEXT(Status) &amp; &quot;,&quot;)))</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <inlineHelpText>Open for SLA (status not closed per Lead SLA Setting).</inlineHelpText>
+    <label>SLA Open</label>
+    <trackHistory>false</trackHistory>
+    <type>Checkbox</type>
+</CustomField>

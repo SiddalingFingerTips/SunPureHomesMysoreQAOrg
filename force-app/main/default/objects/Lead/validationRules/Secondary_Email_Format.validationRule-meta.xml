@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Secondary_Email_Format</fullName>
+    <active>true</active>
+    <description>Same check as Primary_Email_Format for the secondary email.</description>
+    <errorConditionFormula>AND(
+    $Permission.Lead_Data_Entry_Rules,
+    OR(ISNEW(), ISCHANGED(Seconday_Email_Id__c)),
+    NOT(ISBLANK(Seconday_Email_Id__c)),
+    OR(
+        /* name@domain with a real ending: .com .in .co.in .net .org .edu .gov .io .co .info .biz .me .ai .uk .us .ae .sg .au .ca .nz .de */
+        NOT(REGEX(LOWER(Seconday_Email_Id__c), &quot;[a-z0-9._%+-]+@([a-z0-9-]+\\.)+(com|in|net|org|edu|gov|io|co|info|biz|me|ai|uk|us|ae|sg|au|ca|nz|de)&quot;)),
+        /* common providers must be spelled exactly */
+        REGEX(LOWER(Seconday_Email_Id__c), &quot;.*@(gmial|gamil|gmal|gmai|gnail|gmaill|yaho|yahooo|yhoo|hotmial|hotmal|outlok|rediffmal)\\..*&quot;),
+        AND(CONTAINS(LOWER(Seconday_Email_Id__c), &quot;@gmail.&quot;), RIGHT(LOWER(Seconday_Email_Id__c), 10) &lt;&gt; &quot;@gmail.com&quot;),
+        AND(CONTAINS(LOWER(Seconday_Email_Id__c), &quot;@yahoo.&quot;), RIGHT(LOWER(Seconday_Email_Id__c), 10) &lt;&gt; &quot;@yahoo.com&quot;, RIGHT(LOWER(Seconday_Email_Id__c), 12) &lt;&gt; &quot;@yahoo.co.in&quot;, RIGHT(LOWER(Seconday_Email_Id__c), 9) &lt;&gt; &quot;@yahoo.in&quot;)
+    )
+)</errorConditionFormula>
+    <errorDisplayField>Seconday_Email_Id__c</errorDisplayField>
+    <errorMessage>Enter a valid email, for example name@gmail.com or name@company.com (check the spelling after @).</errorMessage>
+</ValidationRule>

@@ -1,0 +1,459 @@
+<apex:page controller="DemandNoteController" showHeader="false" sidebar="false"
+           standardStylesheets="false" applyBodyTag="false" applyHtmlTag="false"
+           contentType="text/html" renderAs="pdf">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+    <meta charset="UTF-8"></meta>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: Arial, sans-serif;
+            font-size: 10px;
+            color: #000;
+            background: #fff;
+        }
+
+        .header { text-align: center; margin-bottom: 10px; }
+        .header img { height: 50px; margin-bottom: 2px; }
+        .header .company-name {
+            font-size: 13px; font-weight: bold;
+            text-transform: uppercase; margin-top: 4px;
+        }
+        .header .address-line { font-size: 9px; margin-top: 2px; line-height: 1.6; }
+        .header .doc-title {
+            font-size: 12px; font-weight: bold;
+            text-decoration: underline; margin-top: 6px; letter-spacing: 1px;
+        }
+
+        .dark-header {
+            background-color: #595959; color: #fff;
+            font-weight: bold; font-size: 10px; padding: 4px 8px;
+        }
+
+        .main-table { width: 100%; border-collapse: collapse; border: 1.5px solid #000; }
+        .main-table td { border: 1px solid #000; vertical-align: top; font-size: 10px; }
+
+        .bill-content { padding: 6px 8px; width: 50%; }
+        .primary-name {
+            font-weight: bold; font-size: 11px;
+            text-transform: uppercase; display: block; margin-bottom: 5px;
+        }
+        .address-text { font-size: 10px; line-height: 1.6; }
+
+        .unit-content { padding: 0; width: 50%; }
+        .unit-kv { width: 100%; border-collapse: collapse; }
+        .unit-kv td {
+            border: none; padding: 3px 6px;
+            font-size: 10px; vertical-align: top;
+        }
+        .uk-label { width: 105px; white-space: nowrap; }
+        .uk-sep { width: 12px; text-align: center; white-space: nowrap; }
+
+        .info-td { padding: 4px 8px; font-size: 10px; }
+        .coapp-td { padding: 4px 8px; font-size: 10px; }
+
+        .part-table {
+            width: 100%; border-collapse: collapse;
+            border: 1.5px solid #000; border-top: none;
+        }
+        .part-table th {
+            background-color: #595959; color: #fff;
+            font-weight: bold; font-size: 10px;
+            padding: 4px 8px; border: 1px solid #000; text-align: left;
+        }
+        .amt-th { text-align: right; width: 130px; }
+        .part-table td {
+            border: 1px solid #000; padding: 4px 8px;
+            font-size: 10px; vertical-align: top;
+        }
+        .amt-col { text-align: right; width: 130px; }
+        .subtotal-row td { font-weight: bold; border-top: 1.5px solid #000; }
+        .words-row td { font-size: 10px; border-top: none; }
+
+        .bank-box { border: 1.5px solid #000; border-top: none; }
+        .bank-content { padding: 5px 8px; }
+        .bank-kv { width: 100%; border-collapse: collapse; }
+        .bank-kv td {
+            border: none; padding: 2px 3px;
+            font-size: 10px; vertical-align: top;
+        }
+        .bk-label { width: 130px; white-space: nowrap; }
+        .bk-sep { width: 12px; }
+
+        .terms-box { border: 1.5px solid #000; border-top: none; }
+        .terms-content { padding: 5px 8px; }
+        .terms-content ol { padding-left: 18px; font-size: 9.5px; }
+        .terms-content ol li { margin-bottom: 3px; line-height: 1.5; }
+
+        .bottom-table {
+            width: 100%; border-collapse: collapse;
+            border: 1.5px solid #000; border-top: none;
+        }
+        .bottom-table td {
+            border: 1px solid #000; padding: 0;
+            font-size: 10px; vertical-align: top;
+        }
+        .reg-content { padding: 5px 8px; }
+        .reg-kv { width: 100%; border-collapse: collapse; }
+        .reg-kv td {
+            border: none; padding: 2px 3px;
+            font-size: 10px; vertical-align: top;
+        }
+        .rk-label { width: 90px; white-space: nowrap; }
+        .rk-sep { width: 12px; }
+        .sig-content { padding: 5px 8px 10px 8px; text-align: center; }
+        .sig-spacer { height: 38px; }
+        .sig-line {
+            border-top: 1px solid #000; width: 70%;
+            margin: 0 auto 4px auto; height: 1px;
+            font-size: 0; line-height: 0;
+        }
+        table { page-break-inside: avoid; }
+        .auth-label { font-size: 10px; }
+        .bold { font-weight: bold; }
+    </style>
+</head>
+<body>
+<table style="width:100%; border:2px solid #000; border-collapse:collapse;">
+<tr>
+<td>
+<div class="page-wrapper" style="border:none;">
+
+    <!-- HEADER -->
+    <div class="header">
+        <img src="{!$Resource.SunpureLogo}" alt="Sunpure Homes"></img>
+        <div class="company-name">M K INFRA HOLDINGS PRIVATE LIMITED</div>
+        <div class="address-line">389, Kaveri Layout, M.B Road, Srirangapatna Mandya District, Karnataka</div>
+        <div class="address-line">Tel: +91-8236-252022, 252348 &#160;|&#160; Mobile: +91-9972275566, 8296658879 &#160;|&#160; Email: happy@sunpurehomes.com</div>
+        <div class="doc-title">DEMAND NOTE</div>
+    </div>
+
+    <!-- MAIN TABLE -->
+    <table class="main-table">
+
+        <tr>
+            <td style="width:50%; padding:0; border-right:1px solid #000;">
+                <div class="dark-header">BILL TO</div>
+            </td>
+            <td style="width:50%; padding:0;">
+                <div class="dark-header">UNIT DETAILS</div>
+            </td>
+        </tr>
+
+        <tr>
+            <!-- LEFT: Bill To -->
+            <td class="bill-content" style="border-right:1px solid #000;">
+                <span class="primary-name">
+                    <apex:outputText value="{!booking.Salutation__c}"/>&#160;<apex:outputText value="{!booking.Full_Name__c}"/>
+                </span>
+                <div class="address-text">
+                    <table style="border:none; border-collapse:collapse; width:100%;">
+                        <tr>
+                            <td style="border:none; padding:1px 0; font-size:10px;">
+                                <apex:outputText value="{!booking.Address_Line_1__c}"/>
+                            </td>
+                        </tr>
+                        <apex:outputPanel layout="none" rendered="{!NOT(ISBLANK(booking.Address_Line_2__c))}">
+                            <tr>
+                                <td style="border:none; padding:1px 0; font-size:10px;">
+                                    <apex:outputText value="{!booking.Address_Line_2__c}"/>
+                                </td>
+                            </tr>
+                        </apex:outputPanel>
+                        <apex:outputPanel layout="none" rendered="{!NOT(ISBLANK(booking.Address_Line_3__c))}">
+                            <tr>
+                                <td style="border:none; padding:1px 0; font-size:10px;">
+                                    <apex:outputText value="{!booking.Address_Line_3__c}"/>
+                                </td>
+                            </tr>
+                        </apex:outputPanel>
+                        <tr>
+                            <td style="border:none; padding:1px 0; font-size:10px;">
+                                <apex:outputText rendered="{!NOT(ISBLANK(booking.City_Town__c))}" value="{!booking.City_Town__c}"/>
+                                <apex:outputText rendered="{!NOT(ISBLANK(booking.State__c))}">,&#160;<apex:outputText value="{!booking.State__c}"/></apex:outputText>
+                                <apex:outputText rendered="{!NOT(ISBLANK(booking.PIN__c))}">&#160;&#8211;&#160;<apex:outputText value="{!booking.PIN__c}"/></apex:outputText>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </td>
+
+            <!-- RIGHT: Unit Details -->
+            <td class="unit-content">
+                <table class="unit-kv">
+                    <tr>
+                        <td class="uk-label">Demand Note</td>
+                        <td class="uk-sep">:</td>
+                        <td><apex:outputText value="{!booking.Booking_Form_No__c}"/></td>
+                    </tr>
+
+                    <!-- Date = today -->
+                    <tr>
+                        <td class="uk-label">Date</td>
+                        <td class="uk-sep">:</td>
+                        <td>
+                            <apex:outputText value="{0, date, dd.MM.yyyy}">
+                                <apex:param value="{!demandNoteDate}"/>
+                            </apex:outputText>
+                        </td>
+                    </tr>
+
+                    <!-- Due Date = earliest among selected milestones -->
+                    <tr>
+                        <td class="uk-label">Due Date</td>
+                        <td class="uk-sep">:</td>
+                        <td>
+                            <apex:outputText value="{0, date, dd.MM.yyyy}">
+                                <apex:param value="{!earliestDueDate}"/>
+                            </apex:outputText>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td colspan="3" style="height:4px; border:none; padding:0;"></td>
+                    </tr>
+
+                    <tr>
+                        <td class="uk-label">Unit No.</td>
+                        <td class="uk-sep">:</td>
+                        <td><apex:outputText value="{!booking.Unit__r.Name}"/></td>
+                    </tr>
+
+                    <tr>
+                        <td colspan="3" style="height:4px; border:none; padding:0;"></td>
+                    </tr>
+                    <tr>
+                        <td class="uk-label" style="vertical-align:top;">Location</td>
+                        <td class="uk-sep" style="vertical-align:top;">:</td>
+                        <td style="vertical-align:top;">
+                            <table style="border:none; border-collapse:collapse; width:100%;">
+                                <tr>
+                                    <td style="border:none; padding:0; font-size:10px;">
+                                        <apex:outputText value="{!booking.Project__r.Name}"/>
+                                    </td>
+                                </tr>
+                                <apex:outputPanel layout="none" rendered="{!NOT(ISBLANK(booking.Address_Line_1_Permanent__c))}">
+                                    <tr>
+                                        <td style="border:none; padding:0; font-size:10px;">
+                                            <apex:outputText value="{!booking.Address_Line_1_Permanent__c}"/>
+                                        </td>
+                                    </tr>
+                                </apex:outputPanel>
+                                <apex:outputPanel layout="none" rendered="{!NOT(ISBLANK(booking.Address_Line_2_Permanent__c))}">
+                                    <tr>
+                                        <td style="border:none; padding:0; font-size:10px;">
+                                            <apex:outputText value="{!booking.Address_Line_2_Permanent__c}"/>
+                                        </td>
+                                    </tr>
+                                </apex:outputPanel>
+                                <apex:outputPanel layout="none" rendered="{!NOT(ISBLANK(booking.Address_Line_3_Permanent__c))}">
+                                    <tr>
+                                        <td style="border:none; padding:0; font-size:10px;">
+                                            <apex:outputText value="{!booking.Address_Line_3_Permanent__c}"/>
+                                        </td>
+                                    </tr>
+                                </apex:outputPanel>
+                                <apex:outputPanel layout="none" rendered="{!NOT(ISBLANK(booking.District_Permanent__c))}">
+                                    <tr>
+                                        <td style="border:none; padding:0; font-size:10px;">
+                                            <apex:outputText value="{!booking.District_Permanent__c}"/>
+                                            <apex:outputText rendered="{!NOT(ISBLANK(booking.State_Permanent__c))}">,&#160;<apex:outputText value="{!booking.State_Permanent__c}"/></apex:outputText>
+                                        </td>
+                                    </tr>
+                                </apex:outputPanel>
+                            </table>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="uk-label">Place of Supply</td>
+                        <td class="uk-sep">:</td>
+                        <td>Karnataka</td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+
+        <!-- PHONE / GSTIN -->
+        <tr>
+            <td class="info-td" style="border-right:1px solid #000;">
+                <span class="bold">Phone:</span>&#160;<apex:outputText value="{!booking.Mobile_No_secondbookingform__c}"/>
+                &#160;&#160;&#160;&#160;
+                <span class="bold">GSTIN:</span>&#160;
+            </td>
+            <td class="info-td">
+                <span class="bold">Customer's Region:</span>&#160;Karnataka
+            </td>
+        </tr>
+
+        <!-- CO-APPLICANT -->
+        <tr>
+            <td colspan="2" class="coapp-td">
+                <span class="bold">Co-Applicants name:</span>&#160;&#160;
+                <apex:outputText value="{!booking.Salutation_secondbookingform__c}"/>&#160;<apex:outputText value="{!booking.Full_Name_secondbookingform__c}"/>
+            </td>
+        </tr>
+
+    </table>
+
+    <!-- PARTICULARS -->
+    <table class="part-table">
+        <thead>
+            <tr>
+                <th style="text-align:left;">Particulars</th>
+                <th class="amt-th">Amount</th>
+            </tr>
+        </thead>
+        <tbody>
+
+            <!-- Loop: one row per milestone, plus interest row when applicable -->
+            <apex:repeat value="{!milestones}" var="m">
+
+                <tr>
+                    <td>
+                        <apex:outputText value="{!m.Name}"/>
+                        <apex:outputPanel layout="none" rendered="{!m.Due_Date__c != null}">
+                            &#160;(Due:&#160;
+                            <apex:outputText value="{0, date, dd.MM.yyyy}">
+                                <apex:param value="{!m.Due_Date__c}"/>
+                            </apex:outputText>
+                            )
+                        </apex:outputPanel>
+                    </td>
+                    <td class="amt-col">
+                        <apex:outputText rendered="{!NOT(ISBLANK(m.Amount__c))}"
+                                         value="{0, number, ##,##,##0.00}">
+                            <apex:param value="{!m.Amount__c}"/>
+                        </apex:outputText>
+                        <apex:outputText rendered="{!ISBLANK(m.Amount__c)}" value="0.00"/>
+                    </td>
+                </tr>
+
+                <apex:outputPanel layout="none"
+                    rendered="{!AND(m.Amount_with_Interest__c != null,
+                                    m.Amount_with_Interest__c > 0)}">
+                    <tr>
+                        <td>Interest on Delayed Payment — <apex:outputText value="{!m.Name}"/></td>
+                        <td class="amt-col">
+                            <apex:outputText value="{0, number, ##,##,##0.00}">
+                                <apex:param value="{!m.Amount_with_Interest__c}"/>
+                            </apex:outputText>
+                        </td>
+                    </tr>
+                </apex:outputPanel>
+
+            </apex:repeat>
+
+        </tbody>
+        <tfoot>
+            <tr class="subtotal-row">
+                <td>Sub Total</td>
+                <td class="amt-col">
+                    <apex:outputText value="{0, number, ##,##,##0.00}">
+                        <apex:param value="{!subTotal}"/>
+                    </apex:outputText>
+                </td>
+            </tr>
+            <tr class="words-row">
+                <td colspan="2">
+                    <span class="bold">Amount in words:&#160;</span>
+                    <apex:outputText value="{!subTotalInWords}"/>
+                </td>
+            </tr>
+        </tfoot>
+    </table>
+
+    <!-- BANK DETAILS -->
+    <div class="bank-box">
+        <div class="dark-header">Bank details for RTGS/NEFT</div>
+        <div class="bank-content">
+            <table class="bank-kv">
+                <tr>
+                    <td class="bk-label">Name of the Bank</td>
+                    <td class="bk-sep">:</td>
+                    <td><apex:outputText value="{!booking.Project__r.Name_of_the_Bank__c}"/></td>
+                </tr>
+                <tr>
+                    <td class="bk-label">Branch</td>
+                    <td class="bk-sep">:</td>
+                    <td><apex:outputText value="{!booking.Project__r.Branch_Address__c}"/></td>
+                </tr>
+                <tr>
+                    <td class="bk-label">Account No</td>
+                    <td class="bk-sep">:</td>
+                    <td><apex:outputText value="{!booking.Project__r.Account_Number__c}"/></td>
+                </tr>
+                <tr>
+                    <td class="bk-label">IFSC Code</td>
+                    <td class="bk-sep">:</td>
+                    <td><apex:outputText value="{!booking.Project__r.IFSC_Code__c}"/></td>
+                </tr>
+            </table>
+        </div>
+    </div>
+
+    <!-- TERMS -->
+    <div class="terms-box">
+        <div class="dark-header">General Terms and conditions:</div>
+        <div class="terms-content">
+            <ol>
+                <li>This is interim demand towards installment due.</li>
+                <li>Cheque / DD favoring (MK INFRA HOLDING PVT LTD COLLECTION DESIGNATED ACCOUNT FOR V4) for the above said amount needs to be paid on or before the due date <apex:outputText value="{0, date, dd.MM.yyyy}"><apex:param value="{!earliestDueDate}"/></apex:outputText>. <strong>Please mention your Unit Number and Project Name on the reverse of the Cheque/DD.</strong></li>
+                <li>For online transfers, it is mandatory to mention your <u>Unit No</u> and <u>Project name</u> in the <u>remark's</u> column, also share the transaction details with your respective CRM executive once the transfer is initiated.</li>
+                <li>Kindly clear all the previous outstanding immediately to avoid further interest being charged.</li>
+                <li>Interest as per agreed terms will be charged on all outstanding amounts.</li>
+                <li>The courts at Mysuru shall have exclusive jurisdiction for any dispute.</li>
+            </ol>
+        </div>
+    </div>
+
+    <!-- REGISTRATION + SIGNATURE -->
+    <table class="bottom-table">
+        <tr>
+            <td style="width:55%; padding:0; border-right:1px solid #000; vertical-align:top;">
+                <div class="dark-header">Our Registration Number</div>
+                <div class="reg-content">
+                    <table class="reg-kv">
+                        <tr>
+                            <td class="rk-label">PAN No</td>
+                            <td class="rk-sep">:</td>
+                            <td>AAICM5191R</td>
+                        </tr>
+                        <tr>
+                            <td class="rk-label">GST Regn. No.</td>
+                            <td class="rk-sep">:</td>
+                            <td>29AAICM5191R1ZH</td>
+                        </tr>
+                        <tr>
+                            <td class="rk-label">CIN</td>
+                            <td class="rk-sep">:</td>
+                            <td>U70102KA2011PTC058444</td>
+                        </tr>
+                        <tr>
+                            <td class="rk-label">RERA Reg. No</td>
+                            <td class="rk-sep">:</td>
+                            <td>
+                                <apex:outputText value="{!IF(ISBLANK(booking.Project__r.RERA__c),'--',booking.Project__r.RERA__c)}"/>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </td>
+            <td style="width:45%; padding:0; vertical-align:top;">
+                <div class="dark-header">For M K INFRA HOLDINGS PRIVATE LIMITED</div>
+                <div class="sig-content">
+                    <div class="sig-spacer">&#160;</div>
+                    <div class="sig-line">&#160;</div>
+                    <div class="auth-label">AUTHORIZED SIGNATORY</div>
+                </div>
+            </td>
+        </tr>
+    </table>
+
+</div>
+</td>
+</tr>
+</table>
+</body>
+</html>
+</apex:page>

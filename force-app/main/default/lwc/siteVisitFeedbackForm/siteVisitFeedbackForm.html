@@ -1,0 +1,177 @@
+<template>
+    <div class="page">
+        <header class="brand-header">
+            <img class="logo" src={logoUrl} alt="Sunpure Homes" />
+            <div class="tagline">{label.TAGLINE}</div>
+        </header>
+
+        <main class="main">
+            <!-- Loading -->
+            <template lwc:if={isLoading}>
+                <section class="card skeleton" aria-busy="true">
+                    <div class="sk sk-title"></div>
+                    <div class="sk sk-line"></div>
+                    <div class="sk sk-line short"></div>
+                    <div class="sk sk-block"></div>
+                    <p class="hint center">{label.LOADING}</p>
+                </section>
+            </template>
+
+            <!-- Link not valid -->
+            <template lwc:elseif={isNotAvailable}>
+                <section class="card status" role="status">
+                    <div class="status-icon warn" aria-hidden="true">!</div>
+                    <h2>{label.INVALID_TITLE}</h2>
+                    <p>{label.INVALID_TEXT}</p>
+                </section>
+            </template>
+
+            <!-- Already answered -->
+            <template lwc:elseif={isSubmitted}>
+                <section class="card status" role="status">
+                    <div class="tick small" aria-hidden="true">
+                        <svg viewBox="0 0 52 52"><circle class="tick-circle" cx="26" cy="26" r="24" /><path class="tick-mark" d="M15 27l7 7 15-16" /></svg>
+                    </div>
+                    <h2>{label.ALREADY_TITLE}</h2>
+                    <p>{label.ALREADY_TEXT}</p>
+                </section>
+            </template>
+
+            <!-- Thank you -->
+            <template lwc:elseif={isDone}>
+                <section class="card status thanks" role="status">
+                    <div class="tick" aria-hidden="true">
+                        <svg viewBox="0 0 52 52"><circle class="tick-circle" cx="26" cy="26" r="24" /><path class="tick-mark" d="M15 27l7 7 15-16" /></svg>
+                    </div>
+                    <h2>{label.THANKS_TITLE}</h2>
+                    <p class="motto">{label.THANKS_MOTTO}</p>
+                    <p>{label.THANKS_TEXT}</p>
+                </section>
+            </template>
+
+            <!-- Form -->
+            <template lwc:elseif={isOpen}>
+                <section class="hero">
+                    <div class="eyebrow">{label.EYEBROW}</div>
+                    <h1>{label.TITLE}</h1>
+                    <p>{label.INTRO}</p>
+                    <div class="chip">{label.DURATION}</div>
+                </section>
+
+                <section class="card tracker" aria-live="polite">
+                    <div class="meta">
+                        <span>{label.TRACKER}</span>
+                        <span class="count">{answeredText}</span>
+                    </div>
+                    <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax={questionTotal} aria-valuenow={progressValue}>
+                        <span style={progressStyle}></span>
+                    </div>
+                </section>
+
+                <!-- Visitor Details -->
+                <section class="card question" data-anchor="visitor">
+                    <div class="eyebrow">{label.VISIT_INFO}</div>
+                    <h2>{label.VISITOR_DETAILS}</h2>
+                    <div class="fields">
+                        <label class="field full">
+                            <span>{label.NAME} <abbr title="required">*</abbr></span>
+                            <input class={nameClass} type="text" data-key="name" value={visitor.name} maxlength="255" autocomplete="name" onchange={handleVisitorChange} oninput={handleVisitorChange} />
+                            <template lwc:if={nameError}><span class="field-error">{nameError}</span></template>
+                        </label>
+                        <label class="field">
+                            <span>{label.PHONE} <abbr title="required">*</abbr></span>
+                            <input class={phoneClass} type="tel" data-key="phone" value={visitor.phone} maxlength="40" autocomplete="tel" onchange={handleVisitorChange} oninput={handleVisitorChange} />
+                            <template lwc:if={phoneError}><span class="field-error">{phoneError}</span></template>
+                        </label>
+                        <label class="field">
+                            <span>{label.EMAIL}</span>
+                            <input class={emailClass} type="email" data-key="email" value={visitor.email} maxlength="80" autocomplete="email" onchange={handleVisitorChange} oninput={handleVisitorChange} />
+                            <template lwc:if={emailError}><span class="field-error">{emailError}</span></template>
+                        </label>
+                        <div class="field">
+                            <span>{label.VISIT_DATE}</span>
+                            <p class="fixed-value visit-date">{visitDateText}</p>
+                        </div>
+                        <div class="field">
+                            <span>{label.PROJECT}</span>
+                            <p class="fixed-value project-name">{projectText}</p>
+                        </div>
+                        <div class="field full">
+                            <span>{label.SALES_EXECUTIVE}</span>
+                            <p class="fixed-value sales-manager">{salesManagerText}</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Q1 - Q8 -->
+                <template for:each={questions} for:item="q">
+                    <section key={q.id} class={q.cardClass} data-anchor={q.id}>
+                        <div class="eyebrow">{q.eyebrow}</div>
+                        <h2 id={q.headingId}>{q.text}</h2>
+                        <div class="hint">{q.hint}</div>
+                        <div class={q.optionsClass} role={q.groupRole} aria-labelledby={q.headingId}>
+                            <template for:each={q.options} for:item="opt">
+                                <div key={opt.key} class={opt.className} role={opt.role} aria-checked={opt.checked} tabindex={opt.tabindex} data-field={opt.field} data-value={opt.value} data-multi={opt.multi} onclick={handleOptionClick} onkeydown={handleOptionKey}>
+                                    <span class="dot" aria-hidden="true"></span>
+                                    <span class="option-text">{opt.label}</span>
+                                </div>
+                            </template>
+                        </div>
+
+                        <template lwc:if={q.hasSub}>
+                            <h3 id={q.sub.headingId} class="sub-question">{q.sub.text}</h3>
+                            <div class="options inline" role="radiogroup" aria-labelledby={q.sub.headingId}>
+                                <template for:each={q.sub.options} for:item="opt">
+                                    <div key={opt.key} class={opt.className} role={opt.role} aria-checked={opt.checked} tabindex={opt.tabindex} data-field={opt.field} data-value={opt.value} data-multi={opt.multi} onclick={handleOptionClick} onkeydown={handleOptionKey}>
+                                        <span class="dot" aria-hidden="true"></span>
+                                        <span class="option-text">{opt.label}</span>
+                                    </div>
+                                </template>
+                            </div>
+                        </template>
+
+                        <template lwc:if={q.error}>
+                            <div class="error" role="alert">{q.error}</div>
+                        </template>
+
+                        <template lwc:if={q.hasText}>
+                            <label class="field">
+                                <span>{q.textLabel}</span>
+                                <textarea class="input" data-field={q.textField} placeholder={q.textPlaceholder} maxlength="32000" value={q.textValue} onchange={handleTextChange} oninput={handleTextChange}></textarea>
+                            </label>
+                        </template>
+                    </section>
+                </template>
+
+                <!-- Actions -->
+                <section class="card actions-card">
+                    <template lwc:if={confirmingClear}>
+                        <div class="confirm" role="alertdialog" aria-label={label.CLEAR_CONFIRM}>
+                            <span>{label.CLEAR_CONFIRM}</span>
+                            <div class="confirm-buttons">
+                                <button type="button" class="btn" onclick={cancelClear}>{label.CANCEL}</button>
+                                <button type="button" class="btn danger" onclick={confirmClear}>{label.CLEAR_YES}</button>
+                            </div>
+                        </div>
+                    </template>
+                    <template lwc:if={formError}>
+                        <div class="error form-error" role="alert">{formError}</div>
+                    </template>
+                    <div class="actions">
+                        <button type="button" class="btn" onclick={askClear} disabled={saving}>{label.CLEAR}</button>
+                        <button type="button" class="btn primary" onclick={handleSubmit} disabled={saving}>
+                            <template lwc:if={saving}><span class="spinner" aria-hidden="true"></span></template>
+                            <span>{submitLabel}</span>
+                        </button>
+                    </div>
+                    <p class="hint center">{label.CLOSING}</p>
+                </section>
+            </template>
+
+            <footer class="foot">
+                {label.FOOTER_CITY}<br />
+                <a href="https://www.sunpurehomes.com" target="_blank" rel="noopener">{label.WEBSITE}</a>
+            </footer>
+        </main>
+    </div>
+</template>

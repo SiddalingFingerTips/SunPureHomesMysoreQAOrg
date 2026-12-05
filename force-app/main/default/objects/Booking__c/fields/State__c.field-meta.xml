@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>State__c</fullName>
+    <label>State</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>JAMMU AND KASHMIR</fullName>
+                <default>false</default>
+                <label>JAMMU AND KASHMIR</label>
+            </value>
+            <value>
+                <fullName>HIMACHAL PRADESH</fullName>
+                <default>false</default>
+                <label>HIMACHAL PRADESH</label>
+            </value>
+            <value>
+                <fullName>PUNJAB</fullName>
+                <default>false</default>
+                <label>PUNJAB</label>
+            </value>
+            <value>
+                <fullName>CHANDIGARH</fullName>
+                <default>false</default>
+                <label>CHANDIGARH</label>
+            </value>
+            <value>
+                <fullName>UTTARAKHAND</fullName>
+                <default>false</default>
+                <label>UTTARAKHAND</label>
+            </value>
+            <value>
+                <fullName>HARYANA</fullName>
+                <default>false</default>
+                <label>HARYANA</label>
+            </value>
+            <value>
+                <fullName>DELHI</fullName>
+                <default>false</default>
+                <label>DELHI</label>
+            </value>
+            <value>
+                <fullName>RAJASTHAN</fullName>
+                <default>false</default>
+                <label>RAJASTHAN</label>
+            </value>
+            <value>
+                <fullName>UTTAR PRADESH</fullName>
+                <default>false</default>
+                <label>UTTAR PRADESH</label>
+            </value>
+            <value>
+                <fullName>BIHAR</fullName>
+                <default>false</default>
+                <label>BIHAR</label>
+            </value>
+            <value>
+                <fullName>SIKKIM</fullName>
+                <default>false</default>
+                <label>SIKKIM</label>
+            </value>
+            <value>
+                <fullName>ARUNACHAL PRADESH</fullName>
+                <default>false</default>
+                <label>ARUNACHAL PRADESH</label>
+            </value>
+            <value>
+                <fullName>NAGALAND</fullName>
+                <default>false</default>
+                <label>NAGALAND</label>
+            </value>
+            <value>
+                <fullName>MANIPUR</fullName>
+                <default>false</default>
+                <label>MANIPUR</label>
+            </value>
+            <value>
+                <fullName>MIZORAM</fullName>
+                <default>false</default>
+                <label>MIZORAM</label>
+            </value>
+            <value>
+                <fullName>TRIPURA</fullName>
+                <default>false</default>
+                <label>TRIPURA</label>
+            </value>
+            <value>
+                <fullName>MEGHALAYA</fullName>
+                <default>false</default>
+                <label>MEGHALAYA</label>
+            </value>
+            <value>
+                <fullName>ASSAM</fullName>
+                <default>false</default>
+                <label>ASSAM</label>
+            </value>
+            <value>
+                <fullName>WEST BENGAL</fullName>
+                <default>false</default>
+                <label>WEST BENGAL</label>
+            </value>
+            <value>
+                <fullName>JHARKHAND</fullName>
+                <default>false</default>
+                <label>JHARKHAND</label>
+            </value>
+            <value>
+                <fullName>ODISHA</fullName>
+                <default>false</default>
+                <label>ODISHA</label>
+            </value>
+            <value>
+                <fullName>CHATTISGARH</fullName>
+                <default>false</default>
+                <label>CHATTISGARH</label>
+            </value>
+            <value>
+                <fullName>MADHYA PRADESH</fullName>
+                <default>false</default>
+                <label>MADHYA PRADESH</label>
+            </value>
+            <value>
+                <fullName>GUJARAT</fullName>
+                <default>false</default>
+                <label>GUJARAT</label>
+            </value>
+            <value>
+                <fullName>DADRA,NHAVL,DAMN,DIU</fullName>
+                <default>false</default>
+                <label>DADRA,NHAVL,DAMN,DIU</label>
+            </value>
+            <value>
+                <fullName>MAHARASHTRA</fullName>
+                <default>false</default>
+                <label>MAHARASHTRA</label>
+            </value>
+            <value>
+                <fullName>KARNATAKA</fullName>
+                <default>false</default>
+                <label>Karnataka</label>
+            </value>
+            <value>
+                <fullName>GOA</fullName>
+                <default>false</default>
+                <label>GOA</label>
+            </value>
+            <value>
+                <fullName>LAKSHADWEEP</fullName>
+                <default>false</default>
+                <label>LAKSHADWEEP</label>
+            </value>
+            <value>
+                <fullName>KERALA</fullName>
+                <default>false</default>
+                <label>KERALA</label>
+            </value>
+            <value>
+                <fullName>TAMIL NADU</fullName>
+                <default>false</default>
+                <label>TAMIL NADU</label>
+            </value>
+            <value>
+                <fullName>PUDUCHERRY</fullName>
+                <default>false</default>
+                <label>PUDUCHERRY</label>
+            </value>
+            <value>
+                <fullName>ANDAMAN AND NICOBAR</fullName>
+                <default>false</default>
+                <label>ANDAMAN AND NICOBAR</label>
+            </value>
+            <value>
+                <fullName>TELANGANA</fullName>
+                <default>false</default>
+                <label>TELANGANA</label>
+            </value>
+            <value>
+                <fullName>ANDHRA PRADESH</fullName>
+                <default>false</default>
+                <label>ANDHRA PRADESH</label>
+            </value>
+            <value>
+                <fullName>LADAKH</fullName>
+                <default>false</default>
+                <label>LADAKH</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

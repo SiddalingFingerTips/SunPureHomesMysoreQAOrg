@@ -1,0 +1,39 @@
+/* Lead list shown behind the popup */
+.THIS.background-list,
+.THIS .background-list {
+    height: calc(100vh - 7rem);
+    background: #ffffff;
+}
+
+/* Scrollable form body inside the popup, like the standard New window */
+.THIS .new-lead-body {
+    position: relative;
+    max-height: calc(100vh - 14rem);
+    overflow-y: auto;
+}
+
+.THIS .slds-section {
+    margin-bottom: 1rem;
+}
+
+.THIS .slds-section__title {
+    border-radius: 0.25rem;
+    font-weight: 700;
+}
+
+.THIS .slds-section__content {
+    padding-top: 0.5rem;
+}
+
+/* Mobile: popup fills the screen */
+@media (max-width: 48em) {
+    .THIS .slds-modal__container {
+        width: 100%;
+        max-width: 100%;
+        padding: 0;
+    }
+
+    .THIS .new-lead-body {
+        max-height: calc(100vh - 9rem);
+    }
+}

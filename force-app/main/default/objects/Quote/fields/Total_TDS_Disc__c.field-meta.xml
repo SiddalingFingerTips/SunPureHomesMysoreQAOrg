@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Total_TDS_Disc__c</fullName>
+    <formula>IF(
+    ISPICKVAL(Unit__r.Project_Type__c, &quot;Villa&quot;),
+    TDS_U_S_194_C_on_Construction_Cost_2__c,
+    0
+)
++
+TDS_U_S_194_C_on_Maintenance_Cost_2__c
++
+TDS_U_S_194_IA_on_Unit_Sale_1__c</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <inlineHelpText>Total TDS the buyer deducts and pays to the Government = TDS 194-IA + TDS 194-C on maintenance + (Villa) TDS 194-C on construction.</inlineHelpText>
+    <label>Total TDS</label>
+    <precision>18</precision>
+    <required>false</required>
+    <scale>2</scale>
+    <trackHistory>false</trackHistory>
+    <type>Currency</type>
+</CustomField>

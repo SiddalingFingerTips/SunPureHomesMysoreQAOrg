@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Expected_Closure__c</fullName>
+    <description>BRD 6.3: expected closure after the visit (same values as Opportunity Expected Closure Time). Required to complete the visit.</description>
+    <label>Expected Closure</label>
+    <required>false</required>
+    <trackHistory>true</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Within 7 days</fullName>
+                <default>false</default>
+                <label>Within 7 days</label>
+            </value>
+            <value>
+                <fullName>Within 15-20 days</fullName>
+                <default>false</default>
+                <label>Within 15-20 days</label>
+            </value>
+            <value>
+                <fullName>More Than 30 days</fullName>
+                <default>false</default>
+                <label>More Than 30 days</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

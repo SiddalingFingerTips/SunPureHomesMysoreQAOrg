@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Base_Field__c</fullName>
+    <description>Quote field(s) the Percent is taken of, e.g. Unit_Cost_After_Discount__c or Unit__r.Plot_Cost__c. Balance stage: comma list of the fields that make the Part total.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Quote field the percent is taken of (e.g. Unit_Cost_After_Discount__c, Unit__r.Plot_Cost__c). Balance stage: comma list of fields making the total.</inlineHelpText>
+    <label>Base Field</label>
+    <length>255</length>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

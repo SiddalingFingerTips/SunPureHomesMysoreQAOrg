@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>East_Face__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>[PLOT - INFO] Tick when the plot faces east. Information only; the premium amount goes in East Face Price.</description>
+    <inlineHelpText>PLOT: tick if east facing (information only - enter the amount in East Face Price).</inlineHelpText>
+    <label>East Face</label>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>

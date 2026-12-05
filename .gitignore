@@ -46,3 +46,12 @@ $RECYCLE.BIN/
 **/__pycache__/
 **/.venv/
 **/venv/
+
+# Credentials - kept out of git (the QA org holds the real values)
+force-app/main/default/customMetadata/Gallabox_Setting.Default.md-meta.xml
+force-app/main/default/customMetadata/Leegality_Setting.Production.md-meta.xml
+force-app/main/default/customMetadata/SAP_Credential.*.md-meta.xml
+force-app/main/default/customMetadata/Mcube.APIkey.md-meta.xml
+# These two files contain plain API keys (Website_API_Key / AajNeeth_API_Key labels, MCUBE key literal)
+force-app/main/default/labels/CustomLabels.labels-meta.xml
+force-app/main/default/classes/mCubeController.cls

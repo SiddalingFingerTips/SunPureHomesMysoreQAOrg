@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<QuickAction xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Preview the project cost sheet of this Quote and email it as PDF to the customer.</description>
+    <height>700</height>
+    <label>Generate Cost Sheet</label>
+    <lightningComponent>GenerateCostSheet</lightningComponent>
+    <optionsCreateFeedItem>false</optionsCreateFeedItem>
+    <type>LightningComponent</type>
+    <width>-100</width>
+</QuickAction>

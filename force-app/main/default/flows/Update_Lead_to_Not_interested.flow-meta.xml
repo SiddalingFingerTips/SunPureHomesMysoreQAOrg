@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>66.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <decisions>
+        <name>Decision_On_lead</name>
+        <label>Decision On lead</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
+        <rules>
+            <name>Is_Related_To_Lead</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.WhoId</leftValueReference>
+                <operator>StartsWith</operator>
+                <rightValue>
+                    <stringValue>00Q</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Update_the_related_lead</targetReference>
+            </connector>
+            <label>Is Related To Lead?</label>
+        </rules>
+    </decisions>
+    <environments>Default</environments>
+    <formulas>
+        <description>Task reason (old values) as the Lead Lost/Unqualified Reason (Lost_Unqualified_Reasons value set). No match = blank.</description>
+        <name>LostReasonFromTask</name>
+        <dataType>String</dataType>
+        <expression>CASE(TEXT({!$Record.Reason_for_Not_Intrested__c}),
+    &quot;Budget Issue&quot;, &quot;Budget issues&quot;,
+    &quot;Location Mismatch&quot;, &quot;Location mismatch&quot;,
+    &quot;Already Purchased&quot;, &quot;Already purchased with competitors&quot;,
+    &quot;Plan Drop&quot;, &quot;Plan dropped&quot;,
+    &quot;Just Exploring&quot;, &quot;Just exploring&quot;,
+    &quot;Requirement Mismatch&quot;, &quot;Requirement mismatch&quot;,
+    &quot;Language Barrier&quot;, &quot;Language barrier&quot;,
+    &quot;Lead Doesn&apos;t Recall Enquiry&quot;, &quot;Lead does not recall the enquiry&quot;,
+    &quot;Not enquired(Lead form filled)&quot;, &quot;Did not enquire&quot;,
+    &quot;Not Enquired&quot;, &quot;Did not enquire&quot;,
+    &quot;Declined Without Discussion&quot;, &quot;Declined without discussion&quot;,
+    &quot;No Response&quot;, &quot;No response after multiple attempts&quot;,
+    &quot;Duplicate Lead&quot;, &quot;Duplicate lead&quot;,
+    &quot;&quot;)</expression>
+    </formulas>
+    <interviewLabel>Update Lead to Not interested {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Update Lead to Not interested</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordUpdates>
+        <name>Update_the_related_lead</name>
+        <label>Update the related lead</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.WhoId</elementReference>
+            </value>
+        </filters>
+        <inputAssignments>
+            <field>Lost_Unqualified_Reason__c</field>
+            <value>
+                <elementReference>LostReasonFromTask</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Not_Interested_Reason__c</field>
+            <value>
+                <elementReference>$Record.Remarks__c</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Status</field>
+            <value>
+                <stringValue>Not interested</stringValue>
+            </value>
+        </inputAssignments>
+        <object>Lead</object>
+    </recordUpdates>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Decision_On_lead</targetReference>
+        </connector>
+        <doesRequireRecordChangedToMeetCriteria>true</doesRequireRecordChangedToMeetCriteria>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Sub_Status__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Not Interested</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>WhoId</field>
+            <operator>IsNull</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </filters>
+        <object>Task</object>
+        <recordTriggerType>Update</recordTriggerType>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    <status>Draft</status>
+</Flow>

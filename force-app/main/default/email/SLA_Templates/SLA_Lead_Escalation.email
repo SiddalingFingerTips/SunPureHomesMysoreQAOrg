@@ -1,0 +1,24 @@
+<table width="100%" cellpadding="0" cellspacing="0" style="background:#f4f5f7;padding:24px 0;font-family:Arial,Helvetica,sans-serif;">
+<tr><td align="center">
+<table width="600" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border-radius:10px;overflow:hidden;border:1px solid #e3e3e3;">
+<tr><td style="background:#1f2a44;padding:16px 24px;color:#d4a72c;font-size:18px;font-weight:bold;letter-spacing:1px;">SUNPURE HOMES <span style="color:#ffffff;font-weight:normal;font-size:13px;">&nbsp;|&nbsp; CRM Alert</span></td></tr>
+<tr><td style="background:#ba0517;padding:14px 24px;color:#ffffff;">
+<span style="display:inline-block;background:rgba(255,255,255,0.25);border-radius:12px;padding:2px 10px;font-size:11px;font-weight:bold;text-transform:uppercase;">SLA escalation</span>
+<div style="font-size:20px;font-weight:bold;margin-top:6px;">First call SLA breached</div></td></tr>
+<tr><td style="padding:20px 24px 8px 24px;color:#333333;font-size:14px;line-height:20px;">Hello,<br/><br/>The lead below is <b>still not called</b> after the escalation time. Please follow up with <b>{!Lead.OwnerFullName}</b>.</td></tr>
+<tr><td style="padding:8px 24px;">
+<table width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #eeeeee;border-radius:6px;font-size:13px;">
+<tr><td style="padding:8px 12px;color:#6b6b6b;width:42%;border-bottom:1px solid #eeeeee;">Lead</td><td style="padding:8px 12px;color:#1f2a44;font-weight:600;border-bottom:1px solid #eeeeee;">{!Lead.Name}</td></tr>
+<tr><td style="padding:8px 12px;color:#6b6b6b;width:42%;border-bottom:1px solid #eeeeee;">Phone</td><td style="padding:8px 12px;color:#1f2a44;font-weight:600;border-bottom:1px solid #eeeeee;">{!Lead.Phone}</td></tr>
+<tr><td style="padding:8px 12px;color:#6b6b6b;width:42%;border-bottom:1px solid #eeeeee;">Lead Source</td><td style="padding:8px 12px;color:#1f2a44;font-weight:600;border-bottom:1px solid #eeeeee;">{!Lead.LeadSource}</td></tr>
+<tr><td style="padding:8px 12px;color:#6b6b6b;width:42%;border-bottom:1px solid #eeeeee;">Project</td><td style="padding:8px 12px;color:#1f2a44;font-weight:600;border-bottom:1px solid #eeeeee;">{!Lead.Project_Name__c}</td></tr>
+<tr><td style="padding:8px 12px;color:#6b6b6b;width:42%;border-bottom:1px solid #eeeeee;">Lead Owner</td><td style="padding:8px 12px;color:#1f2a44;font-weight:600;border-bottom:1px solid #eeeeee;">{!Lead.OwnerFullName}</td></tr>
+<tr><td style="padding:8px 12px;color:#6b6b6b;width:42%;border-bottom:1px solid #eeeeee;">Assigned On</td><td style="padding:8px 12px;color:#1f2a44;font-weight:600;border-bottom:1px solid #eeeeee;">{!Lead.Assigned_Date_Time__c}</td></tr>
+<tr><td style="padding:8px 12px;color:#6b6b6b;width:42%;border-bottom:1px solid #eeeeee;">First Call Due By</td><td style="padding:8px 12px;color:#1f2a44;font-weight:600;border-bottom:1px solid #eeeeee;">{!Lead.SLA_Due__c}</td></tr>
+<tr><td style="padding:8px 12px;color:#6b6b6b;width:42%;border-bottom:1px solid #eeeeee;">Reminders Sent</td><td style="padding:8px 12px;color:#1f2a44;font-weight:600;border-bottom:1px solid #eeeeee;">{!Lead.SLA_Reminder_Count__c}</td></tr>
+</table></td></tr>
+<tr><td align="center" style="padding:20px 24px;">
+<a href="{!Lead.Link}" style="background:#ba0517;color:#ffffff;text-decoration:none;padding:12px 28px;border-radius:6px;font-weight:bold;font-size:14px;display:inline-block;">Open Lead</a></td></tr>
+<tr><td style="padding:0 24px 20px 24px;color:#6b6b6b;font-size:12px;line-height:18px;">Escalation is a notification only - the lead owner has <b>not</b> been changed. Reassign the lead only through the authorised process if required.</td></tr>
+<tr><td style="background:#f4f5f7;padding:12px 24px;color:#9a9a9a;font-size:11px;text-align:center;">Automated SLA alert from Sunpure Homes CRM (Salesforce). Please do not reply to this email.</td></tr>
+</table></td></tr></table>

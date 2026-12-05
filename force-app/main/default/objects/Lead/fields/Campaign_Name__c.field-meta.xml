@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Campaign_Name__c</fullName>
+    <label>Campaign Name</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Picklist</type>
+    <valueSet>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Sunpure Curve Jan Offer</fullName>
+                <default>false</default>
+                <label>Sunpure Curve Jan Offer</label>
+            </value>
+            <value>
+                <fullName>Rare Earth Phase 2</fullName>
+                <default>false</default>
+                <label>Rare Earth Phase 2</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

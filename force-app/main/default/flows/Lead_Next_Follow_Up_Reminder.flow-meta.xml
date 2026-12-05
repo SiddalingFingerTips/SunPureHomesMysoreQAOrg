@@ -1,0 +1,432 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <actionCalls>
+        <description>Bell / mobile notification to the Lead Owner; tapping it opens the Lead.</description>
+        <name>Send_Reminder</name>
+        <label>Send Reminder to Lead Owner</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <actionName>customNotificationAction</actionName>
+        <actionType>customNotificationAction</actionType>
+        <faultConnector>
+            <targetReference>Log_Reminder_Error</targetReference>
+        </faultConnector>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>customNotifTypeId</name>
+            <value>
+                <elementReference>Get_Notification_Type.Id</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>recipientIds</name>
+            <value>
+                <elementReference>ownerRecipients</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>title</name>
+            <value>
+                <elementReference>ReminderTitle</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>body</name>
+            <value>
+                <elementReference>reminderBody</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>targetId</name>
+            <value>
+                <elementReference>Get_Lead.Id</elementReference>
+            </value>
+        </inputParameters>
+        <nameSegment>customNotificationAction</nameSegment>
+        <offset>0</offset>
+    </actionCalls>
+    <apiVersion>66.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <assignments>
+        <name>Body_With_Description</name>
+        <label>Body with Description</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>reminderBody</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>ReminderBodyWithDescription</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>ownerRecipients</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <elementReference>Get_Owner.Id</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Send_Reminder</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <name>Body_Without_Description</name>
+        <label>Body without Description</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>reminderBody</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>ReminderBodyNoDescription</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>ownerRecipients</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <elementReference>Get_Owner.Id</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Send_Reminder</targetReference>
+        </connector>
+    </assignments>
+    <decisions>
+        <name>Has_Description</name>
+        <label>Has Description?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Body_Without_Description</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No description</defaultConnectorLabel>
+        <rules>
+            <name>Description_Present</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Lead.Customer_Response_Description__c</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Body_With_Description</targetReference>
+            </connector>
+            <label>Description present</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Remind only for an open, unconverted Lead whose Next Follow-Up Date is due now, owned by an active user, when no Follow-Up record exists at that time (that one already notifies through Follow_Up_Reminder_Flow).</description>
+        <name>Send_Lead_Reminder</name>
+        <label>Send Lead Reminder?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>Skip</defaultConnectorLabel>
+        <rules>
+            <name>Reminder_Due</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Setting.Active__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Get_Lead.IsConverted</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>IsClosedStatus</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>IsDueNow</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Get_Matching_Follow_Up</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Get_Owner</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Get_Notification_Type</targetReference>
+            </connector>
+            <label>Reminder due</label>
+        </rules>
+    </decisions>
+    <description>Lead Next Follow-Up Date set directly on the Lead (no Follow-Up record): bell to the Lead Owner at that date/time with the Customer Response and its Description. Skipped when a Follow-Up exists at the same time (Follow_Up_Reminder_Flow notifies for it). Settings: Lead SLA Setting (Active, Closed Statuses, Notification Type). Creates no records.</description>
+    <environments>Default</environments>
+    <formulas>
+        <description>True when the Lead Status is one of the Lead SLA Setting Closed Statuses (comma-separated).</description>
+        <name>IsClosedStatus</name>
+        <dataType>Boolean</dataType>
+        <expression>CONTAINS(&quot;,&quot; &amp; SUBSTITUTE({!Get_Setting.Closed_Statuses__c}, &quot; &quot;, &quot;&quot;) &amp; &quot;,&quot;, &quot;,&quot; &amp; SUBSTITUTE(TEXT({!Get_Lead.Status}), &quot; &quot;, &quot;&quot;) &amp; &quot;,&quot;)</expression>
+    </formulas>
+    <formulas>
+        <description>The Lead&apos;s current Next Follow-Up Date has been reached (guards against an early run).</description>
+        <name>IsDueNow</name>
+        <dataType>Boolean</dataType>
+        <expression>NOT(ISBLANK({!Get_Lead.Next_Follow_Up_Date__c})) &amp;&amp; {!Get_Lead.Next_Follow_Up_Date__c} &lt;= NOW()</expression>
+    </formulas>
+    <formulas>
+        <description>&quot;Mobile: 98xxxxxxxx. &quot; or nothing when the Lead has no primary phone.</description>
+        <name>MobileText</name>
+        <dataType>String</dataType>
+        <expression>IF(ISBLANK({!Get_Lead.Primary_Phone_No__c}), &quot;&quot;, &quot;Mobile: &quot; &amp; {!Get_Lead.Primary_Phone_No__c} &amp; &quot;. &quot;)</expression>
+    </formulas>
+    <formulas>
+        <description>&quot;RnR: &quot; before the description, or nothing when there is no Customer Response.</description>
+        <name>ResponsePrefix</name>
+        <dataType>String</dataType>
+        <expression>IF(ISBLANK(TEXT({!Get_Lead.Customer_Response__c})), &quot;&quot;, TEXT({!Get_Lead.Customer_Response__c}) &amp; &quot;: &quot;)</expression>
+    </formulas>
+    <formulas>
+        <description>&quot;RnR. &quot; when there is no description, or nothing when there is no Customer Response.</description>
+        <name>ResponseSentence</name>
+        <dataType>String</dataType>
+        <expression>IF(ISBLANK(TEXT({!Get_Lead.Customer_Response__c})), &quot;&quot;, TEXT({!Get_Lead.Customer_Response__c}) &amp; &quot;. &quot;)</expression>
+    </formulas>
+    <interviewLabel>Lead Next Follow-Up Reminder {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Lead Next Follow-Up Reminder</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordCreates>
+        <description>The reminder could not be sent: log it in Integration Log.</description>
+        <name>Log_Reminder_Error</name>
+        <label>Log Reminder Error</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <inputAssignments>
+            <field>Apex_Class__c</field>
+            <value>
+                <stringValue>Flow: Lead_Next_Follow_Up_Reminder</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Error_Message__c</field>
+            <value>
+                <elementReference>$Flow.FaultMessage</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Status_Code__c</field>
+            <value>
+                <stringValue>NOTIFICATION</stringValue>
+            </value>
+        </inputAssignments>
+        <object>Integration_Log__c</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordCreates>
+    <recordLookups>
+        <description>The Lead as it is now (date, status, owner may have changed since it was saved).</description>
+        <name>Get_Lead</name>
+        <label>Get Lead (current values)</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Get_Setting</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Lead</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>A Follow-Up of this Lead at the same date/time: it already notifies through Follow_Up_Reminder_Flow.</description>
+        <name>Get_Matching_Follow_Up</name>
+        <label>Get Follow-Up at the same time</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Send_Lead_Reminder</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Lead__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Get_Lead.Id</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>Scheduled_Date__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Get_Lead.Next_Follow_Up_Date__c</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Follow_Up__c</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>Notification type named in Lead SLA Setting Notification Type.</description>
+        <name>Get_Notification_Type</name>
+        <label>Get Notification Type</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Has_Description</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Get_Setting.Notification_Type__c</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>CustomNotificationType</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>The Lead Owner when it is an active user (a queue or an inactive user gets no reminder).</description>
+        <name>Get_Owner</name>
+        <label>Get Active Owner</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Get_Matching_Follow_Up</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Get_Lead.OwnerId</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>IsActive</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>User</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <name>Get_Setting</name>
+        <label>Get Lead SLA Setting</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Get_Owner</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Default</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Lead_SLA_Setting__mdt</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <doesRequireRecordChangedToMeetCriteria>true</doesRequireRecordChangedToMeetCriteria>
+        <filterFormula>NOT(ISBLANK({!$Record.Next_Follow_Up_Date__c})) &amp;&amp; {!$Record.Next_Follow_Up_Date__c} &gt; NOW()</filterFormula>
+        <object>Lead</object>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <scheduledPaths>
+            <name>At_Next_Follow_Up_Date</name>
+            <connector>
+                <targetReference>Get_Lead</targetReference>
+            </connector>
+            <label>At Next Follow-Up Date</label>
+            <offsetNumber>0</offsetNumber>
+            <offsetUnit>Minutes</offsetUnit>
+            <recordField>Next_Follow_Up_Date__c</recordField>
+            <timeSource>RecordField</timeSource>
+        </scheduledPaths>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    <status>Active</status>
+    <textTemplates>
+        <name>ReminderBodyNoDescription</name>
+        <isViewedAsPlainText>true</isViewedAsPlainText>
+        <text>{!ResponseSentence}{!MobileText}Please call the customer and update the response.</text>
+    </textTemplates>
+    <textTemplates>
+        <name>ReminderBodyWithDescription</name>
+        <isViewedAsPlainText>true</isViewedAsPlainText>
+        <text>{!ResponsePrefix}{!Get_Lead.Customer_Response_Description__c}. {!MobileText}Please call the customer and update the response.</text>
+    </textTemplates>
+    <textTemplates>
+        <name>ReminderTitle</name>
+        <isViewedAsPlainText>true</isViewedAsPlainText>
+        <text>Follow-up Due: {!Get_Lead.Name}</text>
+    </textTemplates>
+    <variables>
+        <name>ownerRecipients</name>
+        <dataType>String</dataType>
+        <isCollection>true</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>reminderBody</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+</Flow>

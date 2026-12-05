@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+    <label>194IA_RES_PAN</label>
+    <protected>false</protected>
+    <values>
+        <field>Tax_Code__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Tax_Type__c</field>
+        <value xsi:nil="true"/>
+    </values>
+</CustomMetadata>

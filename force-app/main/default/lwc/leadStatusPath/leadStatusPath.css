@@ -1,0 +1,33 @@
+:host {
+    display: block;
+}
+
+.lead-status-path {
+    position: relative;
+}
+
+.slds-path__link {
+    cursor: pointer;
+}
+
+/* Read-only (no edit right / converted lead): steps are not clickable */
+.lead-status-path .read-only .slds-path__link {
+    cursor: default;
+}
+
+/* Completed steps show the stage name instead of the check mark */
+.slds-path__item.slds-is-complete .slds-path__stage {
+    display: none;
+}
+.slds-path__item.slds-is-complete .slds-path__title,
+.slds-path__item.slds-is-complete:hover .slds-path__title {
+    transform: none;
+    opacity: 1;
+    visibility: visible;
+}
+
+/* "Opportunity created: <name>" in place of the button */
+.opportunity-link {
+    white-space: nowrap;
+    padding-left: 0.75rem;
+}

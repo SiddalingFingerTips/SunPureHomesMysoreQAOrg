@@ -1,0 +1,43 @@
+<messaging:emailTemplate subject="Your Cost Sheet - {!relatedTo.Project__r.Name}{!IF(ISBLANK(relatedTo.Unit__r.Name), '', ' - Unit ' + relatedTo.Unit__r.Name)}"
+                         relatedToType="Quote">
+<messaging:htmlEmailBody >
+<html>
+<body style="font-family:Arial, Helvetica, sans-serif; font-size:14px; line-height:1.5; color:#2b2620;">
+<p>Dear {!relatedTo.Opportunity.Name},</p>
+<p><br/></p>
+<p>Greetings from Sunpure Homes.</p>
+<p><br/></p>
+<p>Thank you for your interest in <b>{!relatedTo.Project__r.Name}</b>. As discussed, please find attached the cost sheet {!IF(ISBLANK(relatedTo.Unit__r.Name), '', 'for Unit ' + relatedTo.Unit__r.Name + ' ')}(Quote Reference: {!relatedTo.QuoteNumber}), which provides the complete price break-up, the applicable taxes and the payment schedule for your selected home.</p>
+<p><br/></p>
+<apex:outputPanel layout="none" rendered="{!NOT(ISBLANK(relatedTo.ExpirationDate))}"><p>Please note that the prices are valid until <b><apex:outputText value="{0,date,dd MMM yyyy}"><apex:param value="{!relatedTo.ExpirationDate}" /></apex:outputText></b> and are subject to the availability of the unit. Stamp duty, registration and legal charges are payable separately, as detailed in the cost sheet.</p>
+<p><br/></p></apex:outputPanel>
+<p>Should you require any clarification, or wish to schedule a site visit or reserve this home, please feel free to contact me. I will be glad to assist you.</p>
+<p>We look forward to welcoming you to the Sunpure family.</p>
+<p><br/></p>
+<p><b>Warm regards</b>,</p>
+<p><b>{!UPPER(relatedTo.Opportunity.Owner.Name)}</b></p>
+<p>{!IF(ISBLANK(relatedTo.Opportunity.Owner.Title), '', relatedTo.Opportunity.Owner.Title + ', ')}Sunpure Homes</p>
+<apex:outputPanel layout="none" rendered="{!NOT(ISBLANK(BLANKVALUE(relatedTo.Opportunity.Owner.MobilePhone, relatedTo.Opportunity.Owner.Phone)))}"><p>Mobile: {!BLANKVALUE(relatedTo.Opportunity.Owner.MobilePhone, relatedTo.Opportunity.Owner.Phone)}</p></apex:outputPanel>
+<p>E-mail: <a href="mailto:{!relatedTo.Opportunity.Owner.Email}">{!relatedTo.Opportunity.Owner.Email}</a></p>
+</body>
+</html>
+</messaging:htmlEmailBody>
+<messaging:plainTextEmailBody >
+Dear {!relatedTo.Opportunity.Name},
+
+Greetings from Sunpure Homes.
+
+Thank you for your interest in {!relatedTo.Project__r.Name}. As discussed, please find attached the cost sheet {!IF(ISBLANK(relatedTo.Unit__r.Name), '', 'for Unit ' + relatedTo.Unit__r.Name + ' ')}(Quote Reference: {!relatedTo.QuoteNumber}), which provides the complete price break-up, the applicable taxes and the payment schedule for your selected home.
+
+Please note that the prices are valid until <apex:outputText value="{0,date,dd MMM yyyy}"><apex:param value="{!relatedTo.ExpirationDate}" /></apex:outputText> and are subject to the availability of the unit. Stamp duty, registration and legal charges are payable separately, as detailed in the cost sheet.
+
+Should you require any clarification, or wish to schedule a site visit or reserve this home, please feel free to contact me. I will be glad to assist you.
+We look forward to welcoming you to the Sunpure family.
+
+Warm regards,
+{!UPPER(relatedTo.Opportunity.Owner.Name)}
+{!IF(ISBLANK(relatedTo.Opportunity.Owner.Title), '', relatedTo.Opportunity.Owner.Title + ', ')}Sunpure Homes
+Mobile: {!BLANKVALUE(relatedTo.Opportunity.Owner.MobilePhone, relatedTo.Opportunity.Owner.Phone)}
+E-mail: {!relatedTo.Opportunity.Owner.Email}
+</messaging:plainTextEmailBody>
+</messaging:emailTemplate>

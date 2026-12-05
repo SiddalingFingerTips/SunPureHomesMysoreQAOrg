@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<EmailTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <available>true</available>
+    <description>Site Visit QR pass sent from the Site Visit QR Code card (Send QR Code). Template name set in Site Visit Setting.QR_Pass_Template__c.</description>
+    <encodingKey>UTF-8</encodingKey>
+    <name>SV QR Pass</name>
+    <style>none</style>
+    <subject>Your Site Visit Pass - {!Site_Visit__c.Project__c}</subject>
+    <textOnly>Dear {!Site_Visit__c.Customer_Name__c},
+
+Here is your QR visit pass for your site visit with Sunpure Homes on {!Site_Visit__c.Scheduled_Date_Time__c} ({!Site_Visit__c.Project__c}).
+Open your visit pass: {!Site_Visit__c.QR_Code_Image_URL__c}
+
+Please show this QR code to our Sales Manager at the end of your visit.
+
+Warm Regards,
+Sunpure Homes Team</textOnly>
+    <type>custom</type>
+    <uiType>Aloha</uiType>
+</EmailTemplate>

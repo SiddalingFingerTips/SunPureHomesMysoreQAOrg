@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Brokerage_Range</fullName>
+    <active>true</active>
+    <description>Brokerage between 0 and 10 %.</description>
+    <errorConditionFormula>AND(
+    NOT(ISBLANK(Brokerage_Percent__c)),
+    OR(Brokerage_Percent__c &lt; 0, Brokerage_Percent__c &gt; 0.10)
+)</errorConditionFormula>
+    <errorDisplayField>Brokerage_Percent__c</errorDisplayField>
+    <errorMessage>Brokerage % must be between 0 and 10.</errorMessage>
+</ValidationRule>

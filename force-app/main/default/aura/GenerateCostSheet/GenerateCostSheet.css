@@ -1,0 +1,60 @@
+/* Body sized to the screen: no popup scrollbar; only the email text and the PDF scroll inside. */
+.THIS .cs-body {
+    position: relative;
+    height: calc(100vh - 16rem);
+    min-height: 20rem;
+    padding: 1rem 1rem 0.75rem;
+    overflow: hidden;
+}
+
+.THIS .cs-alert {
+    flex: none;
+    margin-bottom: 0.75rem;
+    border-radius: 0.25rem;
+}
+
+.THIS .cs-view {
+    display: flex;
+    flex-direction: column;
+}
+
+/* View Cost Sheet / Back to Email, centred below the email or the PDF */
+.THIS .cs-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    padding-top: 0.75rem;
+}
+
+.THIS .cs-file {
+    max-width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 0.75rem;
+    color: #706e6b;
+}
+
+.THIS .cs-preview {
+    display: block;
+    width: 100%;
+    height: calc(100vh - 21rem);
+    min-height: 14rem;
+    border: 1px solid #c9c9c9;
+    border-radius: 0.25rem;
+    background: #ffffff;
+}
+
+/* One footer with Send Mail / Cancel, styled like the standard popup footer */
+.THIS .cs-footer {
+    padding: 0.75rem 1rem;
+    text-align: right;
+    background: #f3f3f3;
+    border-top: 2px solid #c9c9c9;
+    border-radius: 0 0 0.25rem 0.25rem;
+}
+
+.THIS .cs-footer .slds-button + .slds-button {
+    margin-left: 0.5rem;
+}

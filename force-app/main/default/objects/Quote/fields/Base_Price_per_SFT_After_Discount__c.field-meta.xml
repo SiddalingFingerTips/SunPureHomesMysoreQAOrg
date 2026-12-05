@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Base_Price_per_SFT_After_Discount__c</fullName>
+    <formula>IF(
+ISPICKVAL(Status, &apos;Approved&apos;),
+if(Discount_Price__c &gt; 0,
+Base_Price_per_SFT__c - Discount_Price__c,
+Base_Price_per_SFT__c - (Base_Price_per_SFT__c * Discount_Percent__c)
+),
+
+IF(
+ISPICKVAL(Status, &apos;Rejected&apos;),
+Base_Price_per_SFT__c,
+IF(
+PreviousPicklistValue__c= &apos;Approved&apos;,
+if(Discount_Price__c &gt; 0,
+Base_Price_per_SFT__c - Discount_Price__c,
+Base_Price_per_SFT__c - (Base_Price_per_SFT__c * Discount_Percent__c)
+), IF(
+PreviousPicklistValue__c= &apos;Rejected&apos;,
+Base_Price_per_SFT__c,
+Base_Price_per_SFT__c
+)
+)
+)
+)</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <label>Base Price per SFT After Discount</label>
+    <precision>18</precision>
+    <required>false</required>
+    <scale>0</scale>
+    <trackHistory>false</trackHistory>
+    <type>Currency</type>
+</CustomField>

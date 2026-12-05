@@ -1,0 +1,39 @@
+<template>
+    <article class="slds-card qr-card">
+        <h2 class="qr-title">{labels.title}</h2>
+        <template lwc:if={loading}>
+            <div class="qr-spinner"><lightning-spinner alternative-text={labels.title} size="small"></lightning-spinner></div>
+        </template>
+        <template lwc:if={error}><p class="notice closed" role="alert">{error}</p></template>
+
+        <template lwc:if={isActive}>
+            <div class="qr-frame">
+                <img class="qr-image" src={pass.imageUrl} alt={labels.title} />
+            </div>
+            <p class="qr-caption">{labels.caption}</p>
+        </template>
+        <template lwc:if={showNotice}>
+            <p class={noticeClass} role="status">{pass.message}</p>
+            <template lwc:if={isPending}>
+                <div class="qr-actions qr-gap">
+                    <lightning-button variant="brand" label={labels.generate} icon-name="utility:magicwand"
+                        onclick={generate} disabled={generating}></lightning-button>
+                    <lightning-button label={labels.refresh} icon-name="utility:refresh" onclick={load} disabled={generating}></lightning-button>
+                </div>
+            </template>
+        </template>
+
+        <template lwc:if={isActive}>
+            <div class="qr-actions">
+                <button class="pill pill-email" onclick={sendEmail} disabled={sendDisabled}>
+                    <lightning-icon icon-name="utility:email" size="x-small" variant="inverse"></lightning-icon>
+                    <span>{labels.sendEmail}</span>
+                </button>
+                <button class="pill pill-whatsapp" onclick={sendWhatsApp}>
+                    <lightning-icon icon-name="utility:chat" size="x-small" variant="inverse"></lightning-icon>
+                    <span>{labels.sendWhatsApp}</span>
+                </button>
+            </div>
+        </template>
+    </article>
+</template>

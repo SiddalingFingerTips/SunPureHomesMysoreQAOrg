@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<EmailTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <available>true</available>
+    <description>Booking milestone payment reminder sent 7 days before due date</description>
+    <encodingKey>UTF-8</encodingKey>
+    <name>Payment Reminder - 7 Days</name>
+    <style>none</style>
+    <subject>Payment Reminder – Your payment is due in 7 Days</subject>
+    <textOnly>Dear {!Booking_Milestone__c.Booking__r.Name},
+
+This is a friendly reminder that your upcoming payment milestone is due in 7 days.
+
+Please ensure the payment is made before the due date to avoid any delays.
+
+Thank you,
+{!Organization.Name}</textOnly>
+    <type>custom</type>
+    <uiType>Aloha</uiType>
+</EmailTemplate>

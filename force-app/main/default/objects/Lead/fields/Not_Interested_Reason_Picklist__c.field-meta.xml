@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Not_Interested_Reason_Picklist__c</fullName>
+    <description>Not in use. Replaced by Lost_Unqualified_Reason__c (Lost/Unqualified Reason). Kept only for old data and reports.</description>
+    <label>Not Interested Reason (Not in use)</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Budget Issue</fullName>
+                <default>false</default>
+                <label>Budget Issue</label>
+            </value>
+            <value>
+                <fullName>Location Mismatch</fullName>
+                <default>false</default>
+                <label>Location Mismatch</label>
+            </value>
+            <value>
+                <fullName>Already Purchased</fullName>
+                <default>false</default>
+                <label>Already Purchased</label>
+            </value>
+            <value>
+                <fullName>Plan Drop</fullName>
+                <default>false</default>
+                <label>Plan Drop</label>
+            </value>
+            <value>
+                <fullName>Just Exploring</fullName>
+                <default>false</default>
+                <label>Just Exploring</label>
+            </value>
+            <value>
+                <fullName>Requirement Mismatch</fullName>
+                <default>false</default>
+                <label>Requirement Mismatch</label>
+            </value>
+            <value>
+                <fullName>Not Enquired</fullName>
+                <default>false</default>
+                <label>Not Enquired</label>
+            </value>
+            <value>
+                <fullName>Language Barrier</fullName>
+                <default>false</default>
+                <label>Language Barrier</label>
+            </value>
+            <value>
+                <fullName>Lead Doesn&apos;t Recall Enquiry</fullName>
+                <default>false</default>
+                <label>Lead Doesn&apos;t Recall Enquiry</label>
+            </value>
+            <value>
+                <fullName>Declined Without Discussion</fullName>
+                <default>false</default>
+                <label>Declined Without Discussion</label>
+            </value>
+            <value>
+                <fullName>No Response</fullName>
+                <default>false</default>
+                <label>No Response</label>
+            </value>
+            <value>
+                <fullName>Duplicate Lead</fullName>
+                <default>false</default>
+                <label>Duplicate Lead</label>
+            </value>
+            <value>
+                <fullName>Other</fullName>
+                <default>false</default>
+                <label>Other</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

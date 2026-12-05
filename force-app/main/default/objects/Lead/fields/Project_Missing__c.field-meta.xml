@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Project_Missing__c</fullName>
+    <description>True when the lead has no Project (e.g. a channel sent none / an unknown project): the coordinator must set it.</description>
+    <formula>ISBLANK(Project__c)</formula>
+    <label>Project Missing</label>
+    <trackHistory>false</trackHistory>
+    <type>Checkbox</type>
+</CustomField>

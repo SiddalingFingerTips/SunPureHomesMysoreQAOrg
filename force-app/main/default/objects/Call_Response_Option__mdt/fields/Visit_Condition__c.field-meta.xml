@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Visit_Condition__c</fullName>
+    <description>When the option is offered: Open Visit = only while the lead has an open site visit (e.g. Site Visit Postponed - re-schedules it, a new date is required); No Open Visit = only when the lead has no open visit (e.g. Interested in Revisit - creates the revisit); blank = always.</description>
+    <externalId>false</externalId>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <inlineHelpText>Open Visit / No Open Visit / blank (always).</inlineHelpText>
+    <label>Visit Condition</label>
+    <length>40</length>
+    <required>false</required>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

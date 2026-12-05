@@ -1,0 +1,223 @@
+<template>
+  <lightning-quick-action-panel header="Create Quote">
+    <template if:true={loading}>
+      <lightning-spinner alternative-text="Loading" size="medium"></lightning-spinner>
+    </template>
+
+    <lightning-progress-indicator current-step={stepValue} type="path" class="slds-m-bottom_medium">
+      <lightning-progress-step label="Unit &amp; Price" value="1"></lightning-progress-step>
+      <lightning-progress-step label="Payment Schedule" value="2"></lightning-progress-step>
+      <lightning-progress-step label="Preview" value="3"></lightning-progress-step>
+    </lightning-progress-indicator>
+
+    <template if:true={errorMessage}>
+      <div class="slds-notify slds-notify_alert slds-alert_error slds-m-bottom_small" role="alert">
+        {errorMessage}
+      </div>
+    </template>
+
+    <template if:true={ready}>
+      <!-- context strip -->
+      <div class="ctx">
+        <lightning-icon icon-name="standard:opportunity" size="small" class="slds-m-right_small"></lightning-icon>
+        <div>
+          <div class="ctx__title">{context.opportunityName}</div>
+          <div class="ctx__sub">{context.projectName} <span class="dot">•</span> {context.propertyType}</div>
+        </div>
+      </div>
+
+      <!-- STEP 1: project, unit, price, discount -->
+      <template if:true={isUnitStep}>
+        <div class="slds-grid slds-gutters_small slds-wrap slds-m-bottom_small">
+          <div class="slds-col slds-size_1-of-1 slds-m-bottom_x-small">
+            <lightning-combobox
+              label={label.PROJECT_LABEL}
+              placeholder={label.PROJECT_PLACEHOLDER}
+              options={projects}
+              value={projectId}
+              onchange={handleProjectChange}
+              required
+            ></lightning-combobox>
+          </div>
+          <template if:true={showBlock}>
+            <div class="slds-col slds-size_1-of-2">
+              <lightning-combobox
+                label={label.BLOCK_LABEL}
+                placeholder={label.BLOCK_PLACEHOLDER}
+                options={context.blocks}
+                value={blockId}
+                onchange={handleBlockChange}
+                required
+              ></lightning-combobox>
+              <template if:true={noBlocks}>
+                <p class="slds-text-color_error slds-m-top_xx-small">{label.NO_BLOCKS}</p>
+              </template>
+            </div>
+          </template>
+          <template if:true={showUnit}>
+            <div class="slds-col slds-size_1-of-2">
+              <lightning-combobox
+                label={label.UNIT_LABEL}
+                placeholder={label.UNIT_PLACEHOLDER}
+                options={units}
+                value={unitId}
+                onchange={handleUnitChange}
+                disabled={unitDisabled}
+                required
+              ></lightning-combobox>
+              <template if:true={noUnits}>
+                <p class="slds-text-color_error slds-m-top_xx-small">{label.NO_UNITS}</p>
+              </template>
+            </div>
+          </template>
+        </div>
+
+        <template if:true={preview}>
+          <div class="card">
+            <div class="card__head">
+              <div>
+                <div class="eyebrow">Unit</div>
+                <div class="unit-no">{unitName}</div>
+              </div>
+              <div class="badges">
+                <template for:each={unitBadges} for:item="b">
+                  <span key={b.key} class="badge">{b.label}</span>
+                </template>
+              </div>
+            </div>
+
+            <div class="tiles">
+              <template for:each={heroTiles} for:item="t">
+                <div key={t.key} class="tile">
+                  <div class="tile__label">{t.label}</div>
+                  <div class="tile__value">{t.value}</div>
+                </div>
+              </template>
+            </div>
+
+            <div class="details">
+              <template for:each={detailRows} for:item="d">
+                <div key={d.key} class="details__row">
+                  <span class="details__label">{d.label}</span>
+                  <span class="details__value">{d.value}</span>
+                </div>
+              </template>
+            </div>
+
+            <div class="total">
+              <span>{totalLabel}</span>
+              <span class="total__value">{totalFormatted}</span>
+            </div>
+          </div>
+
+          <template if:false={preview.priceAvailable}>
+            <div class="slds-text-color_error slds-m-top_small" role="alert">{label.NO_PRICE}</div>
+          </template>
+
+          <template if:true={preview.priceAvailable}>
+            <div class="card discount">
+              <div class="slds-grid slds-grid_vertical-align-end slds-gutters_small">
+                <div class="slds-col slds-size_1-of-2">
+                  <lightning-input
+                    type="number"
+                    formatter="currency"
+                    step="1"
+                    min="0"
+                    label={label.DISCOUNT_LABEL}
+                    value={discount}
+                    onchange={handleDiscountChange}
+                  ></lightning-input>
+                </div>
+                <template if:true={hasDiscount}>
+                  <div class="slds-col slds-size_1-of-2 discount__result">
+                    <div class="eyebrow">You save {savingFormatted}</div>
+                    <div class="discount__price">{discountedPrice}</div>
+                  </div>
+                </template>
+              </div>
+            </div>
+          </template>
+        </template>
+      </template>
+
+      <!-- STEP 2: payment plan + schedule -->
+      <template if:true={isScheduleStep}>
+        <template if:true={noPlans}>
+          <p class="slds-text-color_error slds-m-bottom_small">{label.NO_PLAN}</p>
+        </template>
+        <div class="slds-grid slds-gutters_small slds-m-bottom_small">
+          <div class="slds-col slds-size_1-of-2">
+            <lightning-combobox
+              label={label.PLAN_LABEL}
+              options={plans}
+              value={planId}
+              onchange={handlePlanChange}
+              required
+            ></lightning-combobox>
+          </div>
+          <template if:true={schedule}>
+            <div class="slds-col slds-size_1-of-2 plan-total">
+              <div class="eyebrow">Total payable</div>
+              <div class="plan-total__value">{scheduleTotal}</div>
+            </div>
+          </template>
+        </div>
+
+        <template if:true={approvalNote}>
+          <div class="slds-notify slds-notify_alert slds-alert_warning slds-m-bottom_small" role="alert">
+            {approvalNote}
+          </div>
+        </template>
+
+        <template if:true={schedule}>
+          <template for:each={scheduleGroups} for:item="g">
+            <div key={g.key} class="card sched">
+              <div class="sched__head">
+                <span>{g.title}</span>
+                <span>{g.subtotal}</span>
+              </div>
+              <template for:each={g.rows} for:item="r">
+                <div key={r.key} class="sched__row">
+                  <span class="sched__no">{r.sNo}</span>
+                  <div class="sched__main">
+                    <div class="sched__name">{r.name}</div>
+                    <div class="bar"><div class="bar__fill" style={r.barStyle}></div></div>
+                  </div>
+                  <span class="pill">{r.percent}</span>
+                  <span class="sched__amt">{r.amount}</span>
+                </div>
+              </template>
+            </div>
+          </template>
+        </template>
+      </template>
+
+      <!-- STEP 3: cost sheet preview -->
+      <template if:true={isPreviewStep}>
+        <template if:true={previewUrl}>
+          <iframe class="preview" src={previewUrl} title="Cost Sheet"></iframe>
+        </template>
+      </template>
+    </template>
+
+    <div slot="footer">
+      <lightning-button label="Cancel" onclick={handleCancel} class="slds-m-right_small"></lightning-button>
+      <template if:true={isUnitStep}>
+        <lightning-button label="Next" variant="brand" icon-name="utility:chevronright" icon-position="right"
+          onclick={handleNext} disabled={disableNext}></lightning-button>
+      </template>
+      <template if:true={isScheduleStep}>
+        <lightning-button label="Previous" icon-name="utility:chevronleft" onclick={handlePrevious}
+          class="slds-m-right_small"></lightning-button>
+        <lightning-button label="Preview" variant="brand" icon-name="utility:preview" onclick={handleSave}
+          disabled={disableSave}></lightning-button>
+      </template>
+      <template if:true={isPreviewStep}>
+        <lightning-button label="Back" icon-name="utility:chevronleft" onclick={handleBack}
+          class="slds-m-right_small"></lightning-button>
+        <lightning-button label="Create Quote" variant="brand" icon-name="utility:check" onclick={handleFinish}
+          disabled={loading}></lightning-button>
+      </template>
+    </div>
+  </lightning-quick-action-panel>
+</template>

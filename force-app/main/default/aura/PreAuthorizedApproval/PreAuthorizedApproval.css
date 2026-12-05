@@ -1,0 +1,92 @@
+/* Scrollable body, like the other custom windows */
+.THIS .preauth-body {
+    position: relative;
+    min-height: 8rem;
+    max-height: calc(100vh - 14rem);
+    overflow-y: auto;
+}
+
+.THIS .preauth-muted {
+    color: #706e6b;
+}
+
+/* One summary line: Quote · Unit · Discount · Waiting for, with the status chip */
+.THIS .preauth-summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+    padding: 0.625rem 0.75rem;
+    border: 1px solid #e5e5e5;
+    border-radius: 0.5rem;
+    background: #fafaf9;
+}
+
+.THIS .preauth-summary__text {
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.THIS .preauth-amount {
+    color: #b45309;
+    font-weight: 700;
+}
+
+.THIS .preauth-chip {
+    white-space: nowrap;
+    padding: 0.125rem 0.625rem;
+    border-radius: 1rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    background: #ecebea;
+    color: #3e3e3c;
+}
+
+.THIS .preauth-chip_review {
+    background: #fef1d7;
+    color: #8c4b02;
+}
+
+/* Uploaded proof files */
+.THIS .preauth-files {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    margin-top: 0.5rem;
+}
+
+/* Help text close to the upload box */
+.THIS .preauth-help {
+    margin-top: 0.125rem;
+}
+
+/* Remarks: about three lines */
+.THIS .preauth-remarks textarea {
+    min-height: 3.5rem;
+}
+
+/* One footer with Cancel / Approve Quote, styled like the standard popup footer */
+.THIS .preauth-footer {
+    padding: 0.75rem 1rem;
+    text-align: right;
+    background: #f3f3f3;
+    border-top: 2px solid #c9c9c9;
+    border-radius: 0 0 0.25rem 0.25rem;
+}
+
+.THIS .preauth-footer .slds-button + .slds-button {
+    margin-left: 0.5rem;
+}
+
+/* Phone: summary wraps, chip goes under the text */
+@media (max-width: 48em) {
+    .THIS .preauth-body {
+        max-height: calc(100vh - 10rem);
+    }
+
+    .THIS .preauth-summary {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}

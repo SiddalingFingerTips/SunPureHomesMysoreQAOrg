@@ -1,0 +1,29 @@
+<p>Dear {!Booking_Milestone__c.Name},</p>
+
+<p>This is a friendly reminder that your upcoming payment milestone is due in <b>7 days</b>.</p>
+
+<table width="100%" cellpadding="8" cellspacing="0" border="1" style="border-collapse:collapse;font-size:14px;">
+  <tr>
+    <td><b>Milestone Name</b></td>
+    <td>{!Booking_Milestone__c.Name}</td>
+  </tr>
+  <tr>
+    <td><b>Due Date</b></td>
+    <td>{!Booking_Milestone__c.Due_Date__c}</td>
+  </tr>
+  <tr>
+    <td><b>Amount</b></td>
+    <td>{!Booking_Milestone__c.Amount__c}</td>
+  </tr>
+  <tr>
+    <td><b>Pending Amount</b></td>
+    <td>{!Booking_Milestone__c.Pending_Amount__c}</td>
+  </tr>
+  <tr>
+    <td><b>Payment Status</b></td>
+    <td>{!Booking_Milestone__c.Payment_Status__c}</td>
+  </tr>
+</table>
+
+<p>Please ensure the payment is made before the due date to avoid any delays.</p>
+<p>Thank you,<br/>{!Organization.Name}</p>

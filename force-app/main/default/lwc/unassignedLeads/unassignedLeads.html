@@ -1,0 +1,28 @@
+<template>
+    <template lwc:if={state.canReassign}>
+        <article class="slds-card">
+            <div class="wrap">
+                <div class="head">
+                    <h2 class="title">{labels.title}</h2>
+                    <span class="count">{countText}</span>
+                </div>
+
+                <template lwc:if={hasLeads}>
+                    <div class="bar">
+                        <lightning-combobox class="picker" label={labels.coordinator} placeholder={labels.choose}
+                            value={coordinatorId} options={coordinatorOptions} onchange={handleCoordinator}></lightning-combobox>
+                        <lightning-button variant="brand" label={reassignLabel} onclick={handleReassign}
+                            disabled={cannotReassign}></lightning-button>
+                    </div>
+                    <div class="table">
+                        <lightning-datatable key-field="id" data={rows} columns={columns}
+                            selected-rows={selectedIds} onrowselection={handleSelection}></lightning-datatable>
+                    </div>
+                </template>
+                <template lwc:else>
+                    <p class="empty">{labels.empty}</p>
+                </template>
+            </div>
+        </article>
+    </template>
+</template>

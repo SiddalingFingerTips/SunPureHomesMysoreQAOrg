@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Total_Value_ex_Registration_stamp_duty__c</fullName>
+    <description>[APARTMENT - FINAL PRICE] Total Value with GST + Total Maintenance Charges for 2yrs + Corpus. This is the apartment&apos;s total price (used by apartment quotes, Inventory Management via Unit Price Setting). Blank for plots and villas.</description>
+    <formula>Total_Value_with_GST__c + BLANKVALUE(Total_Maintenance_Charges_for_2yrs_Apt__c, 0) + BLANKVALUE(Corpus__c, 0)</formula>
+    <inlineHelpText>APARTMENT - TOTAL PRICE (auto): Total Value with GST + Total Maintenance + Corpus.</inlineHelpText>
+    <label>Total Value ex Registration &amp; stamp duty</label>
+    <precision>18</precision>
+    <required>false</required>
+    <scale>2</scale>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Currency</type>
+</CustomField>

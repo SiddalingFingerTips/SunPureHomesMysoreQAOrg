@@ -1,0 +1,78 @@
+<aura:component controller="mCubeController"
+                implements="force:appHostable,flexipage:availableForAllPageTypes,flexipage:availableForRecordHome,force:hasRecordId,force:lightningQuickAction"
+                access="global">
+
+    <aura:attribute name="recordId" type="Id"/>
+    <aura:attribute name="options" type="List" default="[]"/>
+    <aura:attribute name="isOpen" type="Boolean" default="false"/>
+    <aura:attribute name="isLoading" type="Boolean" default="true"/>
+    <aura:attribute name="hasNumbers" type="Boolean" default="false"/>
+    <aura:attribute name="selectionLabel" type="String" default="Select number(s)"/>
+
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}"/>
+
+    <div class="slds-p-around_medium">
+        <aura:if isTrue="{!v.isLoading}">
+            <lightning:spinner alternativeText="Loading" size="small"/>
+        </aura:if>
+
+        <aura:if isTrue="{!and(!v.isLoading, !v.hasNumbers)}">
+            <p class="slds-text-color_error">No phone numbers found on this record.</p>
+        </aura:if>
+
+        <aura:if isTrue="{!and(!v.isLoading, v.hasNumbers)}">
+            <div class="slds-form-element">
+                <label class="slds-form-element__label slds-text-title_bold">Select number(s) to call</label>
+                <div class="slds-form-element__control">
+                    <div class="{! 'slds-combobox slds-dropdown-trigger slds-dropdown-trigger_click ' + (v.isOpen ? 'slds-is-open' : '') }"
+                         style="position:relative;">
+                        <div onclick="{!c.toggleOpen}"
+                             style="position:relative; display:flex; align-items:center; cursor:pointer;
+                                    border:1px solid #c9c9c9; border-radius:0.25rem; background:#ffffff;
+                                    height:2rem; padding:0 2rem 0 0.75rem;">
+                            <span style="flex:1; font-size:0.8125rem; color:#080707; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                                {!v.selectionLabel}
+                            </span>
+                            <span style="position:absolute; right:0.5rem; top:50%; transform:translateY(-50%);">
+                                <lightning:icon iconName="utility:down" size="xx-small"/>
+                            </span>
+                        </div>
+
+                        <aura:if isTrue="{!v.isOpen}">
+                            <div style="position:absolute; top:100%; left:0; right:0; z-index:9999;
+                                        background:#ffffff; border:1px solid #c9c9c9; border-radius:0.25rem;
+                                        box-shadow:0 2px 3px 0 rgba(0,0,0,0.16);
+                                        max-height:12rem; overflow-y:auto; margin-top:2px;">
+                                <ul class="slds-listbox slds-listbox_vertical" role="listbox">
+                                    <aura:iteration items="{!v.options}" var="opt" indexVar="i">
+                                        <li class="slds-listbox__item" role="presentation"
+                                            data-idx="{!i}" onclick="{!c.toggleItem}"
+                                            style="cursor:pointer;">
+                                            <div class="{! 'slds-media slds-listbox__option slds-listbox__option_plain slds-media_small ' + (opt.selected ? 'slds-is-selected' : '') }"
+                                                 role="option">
+                                                <span class="slds-media__figure slds-listbox__option-icon"
+                                                      style="min-width:1.25rem;">
+                                                    <aura:if isTrue="{!opt.selected}">
+                                                        <lightning:icon iconName="utility:check" size="x-small"/>
+                                                    </aura:if>
+                                                </span>
+                                                <span class="slds-media__body">
+                                                    <span class="slds-truncate">{!opt.label}</span>
+                                                </span>
+                                            </div>
+                                        </li>
+                                    </aura:iteration>
+                                </ul>
+                            </div>
+                        </aura:if>
+                    </div>
+                </div>
+            </div>
+
+            <div class="slds-border_top slds-m-top_medium slds-p-top_medium slds-text-align_right">
+                <lightning:button label="Cancel" onclick="{!c.cancel}"/>
+                <lightning:button variant="brand" label="Call" onclick="{!c.callSelected}"/>
+            </div>
+        </aura:if>
+    </div>
+</aura:component>

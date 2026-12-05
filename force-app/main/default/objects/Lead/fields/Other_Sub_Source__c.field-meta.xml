@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Other_Sub_Source__c</fullName>
+    <description>Typed sub source when Lead Sub Source = Others (shown on the Lead page only then).</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Lead Sub Source is Others: type where this lead came from.</inlineHelpText>
+    <label>Other Sub Source</label>
+    <length>255</length>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

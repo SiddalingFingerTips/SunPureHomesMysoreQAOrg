@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomPermission xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Allows correcting Lead / Site Visit credit through Correct Credit (reason required, logged). System Administrators only.</description>
+    <isLicensed>false</isLicensed>
+    <label>Credit Correction</label>
+</CustomPermission>

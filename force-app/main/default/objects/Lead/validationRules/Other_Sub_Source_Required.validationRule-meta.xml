@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Other_Sub_Source_Required</fullName>
+    <active>true</active>
+    <description>Staff entry: Others needs the typed sub source.</description>
+    <errorConditionFormula>AND(
+    $Permission.Lead_Data_Entry_Rules,
+    ISPICKVAL(Lead_Sub_Source__c, &quot;Others&quot;),
+    ISBLANK(TRIM(Other_Sub_Source__c))
+)</errorConditionFormula>
+    <errorDisplayField>Other_Sub_Source__c</errorDisplayField>
+    <errorMessage>Lead Sub Source is Others: type the sub source in Other Sub Source.</errorMessage>
+</ValidationRule>

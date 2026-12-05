@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Lead_Credit_To__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <description>Who gets the achievement credit for this lead: the first Sales Co-ordinator after all assignment automation, or the Sales Manager for an on-site direct walk-in. Never changes with ownership. Set only by SalesCreditService (Apex); changed only through Correct Credit by users with the Credit_Correction permission, with a reason.</description>
+    <label>Lead Credit To</label>
+    <referenceTo>User</referenceTo>
+    <relationshipName>Lead_Credits</relationshipName>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Lookup</type>
+</CustomField>

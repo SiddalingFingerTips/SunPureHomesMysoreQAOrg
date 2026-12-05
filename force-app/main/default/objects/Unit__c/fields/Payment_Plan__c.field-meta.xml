@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Payment_Plan__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <description>[ALL TYPES] Unit&apos;s own Payment Plan when its stages differ from the project&apos;s (e.g. cost sheet Excel % per unit). Create Quote picks it automatically; empty = the project&apos;s plan.</description>
+    <inlineHelpText>Only when this unit has its own payment stages. Empty = the project&apos;s Standard Payment Plan is used in Create Quote.</inlineHelpText>
+    <label>Payment Plan</label>
+    <lookupFilter>
+        <active>true</active>
+        <errorMessage>Choose a Payment Plan of this unit&apos;s project.</errorMessage>
+        <filterItems>
+            <field>Payment_Plan__c.Project__c</field>
+            <operation>equals</operation>
+            <valueField>$Source.Project_Lookup__c</valueField>
+        </filterItems>
+        <isOptional>false</isOptional>
+    </lookupFilter>
+    <referenceTo>Payment_Plan__c</referenceTo>
+    <relationshipLabel>Units</relationshipLabel>
+    <relationshipName>Units</relationshipName>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>

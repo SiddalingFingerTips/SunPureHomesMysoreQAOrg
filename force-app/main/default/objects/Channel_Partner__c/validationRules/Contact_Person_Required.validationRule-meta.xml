@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Contact_Person_Required</fullName>
+    <active>true</active>
+    <description>Firm and Company partners need a Contact Person.</description>
+    <errorConditionFormula>AND(
+    OR(ISPICKVAL(Channel_Partner_Type__c, &quot;Firm&quot;), ISPICKVAL(Channel_Partner_Type__c, &quot;Company&quot;)),
+    ISBLANK(Contact_Person__c)
+)</errorConditionFormula>
+    <errorDisplayField>Contact_Person__c</errorDisplayField>
+    <errorMessage>Enter the Contact Person for a Firm or Company.</errorMessage>
+</ValidationRule>

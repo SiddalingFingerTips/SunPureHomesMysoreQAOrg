@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>66.0</apiVersion>
+    <isExposed>false</isExposed>
+    <masterLabel>Lead to Opportunity Window</masterLabel>
+    <description>Window opened from the Lead path on the qualified status: Lead details and a pre-filled New Opportunity form (Field Set Opportunity.Lead_Qualification).</description>
+</LightningComponentBundle>

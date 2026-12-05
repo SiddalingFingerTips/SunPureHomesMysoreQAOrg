@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Basic_Value_of_Plot__c</fullName>
+    <description>[PLOT - FORMULA] Plot price before charges = Area (Sqft) x Plot Rate/Sq Ft. Part of Total Unit Cost.</description>
+    <formula>Area_Sqft__c *  Plot_Rate_Sq_Ft__c</formula>
+    <inlineHelpText>PLOT (auto): Area (Sqft) x Plot Rate/Sq Ft.</inlineHelpText>
+    <label>Basic Value of Plot</label>
+    <precision>18</precision>
+    <required>false</required>
+    <scale>2</scale>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Currency</type>
+</CustomField>

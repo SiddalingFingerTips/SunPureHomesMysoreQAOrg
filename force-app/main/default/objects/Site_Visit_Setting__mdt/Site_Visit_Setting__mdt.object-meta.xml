@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>BRD 6 Site Visit settings (record: Default): notifications, email templates, scheduling rule, customer reminder timings.</description>
+    <label>Site Visit Setting</label>
+    <pluralLabel>Site Visit Settings</pluralLabel>
+    <visibility>Public</visibility>
+</CustomObject>

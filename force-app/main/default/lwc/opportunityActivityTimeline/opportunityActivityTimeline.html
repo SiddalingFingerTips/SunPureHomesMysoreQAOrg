@@ -1,0 +1,62 @@
+<template>
+    <article class="slds-card">
+        <div class="slds-card__header slds-grid">
+            <header class="slds-media slds-media_center slds-has-flexi-truncate">
+                <div class="slds-media__figure">
+                    <lightning-icon icon-name="standard:timeline" size="small"></lightning-icon>
+                </div>
+                <div class="slds-media__body">
+                    <h2 class="slds-card__header-title">{titleText}</h2>
+                </div>
+                <div class="slds-no-flex">
+                    <lightning-button-icon icon-name="utility:refresh" alternative-text={labels.refresh}
+                                           title={labels.refresh} onclick={load}></lightning-button-icon>
+                </div>
+            </header>
+        </div>
+        <div class="slds-card__body slds-card__body_inner">
+            <lightning-radio-group type="button" name="oatFilter" options={filterOptions}
+                                   value={filter} onchange={handleFilter} variant="label-hidden">
+            </lightning-radio-group>
+
+            <template lwc:if={isLoading}>
+                <div class="slds-is-relative slds-p-around_large"><lightning-spinner size="small"></lightning-spinner></div>
+            </template>
+            <template lwc:elseif={errorMessage}>
+                <p class="slds-text-color_error slds-p-top_small">{errorMessage}</p>
+            </template>
+            <template lwc:elseif={hasNothing}>
+                <p class="slds-text-color_weak slds-p-top_small">{labels.none}</p>
+            </template>
+            <template lwc:else>
+                <template for:each={sections} for:item="sec">
+                    <div key={sec.key}>
+                        <div class="oat-section">{sec.title}</div>
+                        <template for:each={sec.items} for:item="it">
+                            <div key={it.id} class="oat-row">
+                                <div class="slds-grid slds-grid_vertical-align-start">
+                                    <div class="slds-m-right_small">
+                                        <lightning-icon icon-name={it.icon} size="small" alternative-text={it.kind}></lightning-icon>
+                                    </div>
+                                    <div class="slds-col slds-grow">
+                                        <div class="slds-grid">
+                                            <a class="oat-subject slds-col" data-id={it.id} onclick={openRecord}>{it.subject}</a>
+                                            <span class={it.dateClass}>{it.dateText}</span>
+                                        </div>
+                                        <div class="slds-text-body_small slds-text-color_weak">{it.meta}</div>
+                                        <template lwc:if={it.description}>
+                                            <template lwc:if={it.expanded}>
+                                                <div class="oat-desc slds-text-body_small">{it.description}</div>
+                                            </template>
+                                            <a class="slds-text-body_small" data-id={it.id} onclick={toggle}>{it.toggleText}</a>
+                                        </template>
+                                    </div>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </template>
+            </template>
+        </div>
+    </article>
+</template>

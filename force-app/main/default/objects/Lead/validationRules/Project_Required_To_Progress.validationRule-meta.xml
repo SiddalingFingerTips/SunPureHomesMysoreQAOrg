@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Project_Required_To_Progress</fullName>
+    <active>true</active>
+    <description>BRD 3.2: a lead without Project can stay in the statuses listed in Custom Label Lead_Project_Optional_Statuses (New, Contacted, Unqualified, Lost) but can not move further until the Project is set.</description>
+    <errorConditionFormula>AND(
+    ISCHANGED(Status),
+    ISBLANK(Project__c),
+    NOT(CONTAINS(&apos;,&apos; &amp; $Label.Lead_Project_Optional_Statuses &amp; &apos;,&apos;, &apos;,&apos; &amp; TEXT(Status) &amp; &apos;,&apos;))
+)</errorConditionFormula>
+    <errorDisplayField>Project__c</errorDisplayField>
+    <errorMessage>Set the Project the customer is interested in before moving the lead forward.</errorMessage>
+</ValidationRule>

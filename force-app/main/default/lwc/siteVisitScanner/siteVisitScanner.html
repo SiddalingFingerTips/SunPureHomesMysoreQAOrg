@@ -1,0 +1,426 @@
+<template>
+    <div class="console">
+        <!-- ============ Header (same as the GRE Reception Console) ============ -->
+        <div class="panel header">
+            <div class="header__title">
+                <div class="brand-tile" aria-hidden="true">
+                    <lightning-icon icon-name="utility:scan" size="small" variant="inverse"></lightning-icon>
+                </div>
+                <div class="header__text">
+                    <h1 class="title">{labels.title}</h1>
+                    <p class="subtitle">{labels.subtitle}</p>
+                </div>
+            </div>
+            <div class="header__right">
+                <!-- Project: click to see the projects, type to narrow the list -->
+                <div class="pp header__project">
+                    <label class="slds-form-element__label" for="pp-input">{fieldLabels.project}</label>
+                    <div class="pp-box">
+                        <input id="pp-input" class="slds-input pp-input" type="text" autocomplete="off"
+                            role="combobox" aria-expanded={projectOpen} aria-autocomplete="list"
+                            placeholder={labels.searchProjects} value={projectSearch}
+                            onfocus={openProjects} onclick={openProjects} oninput={handleProjectSearch} onblur={closeProjects} />
+                        <template lwc:if={projectId}>
+                            <button class="pp-clear" onclick={clearProject} aria-label={labels.clear} title={labels.clear}>×</button>
+                        </template>
+                        <template lwc:else>
+                            <lightning-icon class="pp-caret" icon-name="utility:down" size="xx-small" alternative-text=""></lightning-icon>
+                        </template>
+                    </div>
+                    <template lwc:if={projectOpen}>
+                        <ul class="pp-list" role="listbox">
+                            <template for:each={filteredProjects} for:item="p">
+                                <li key={p.id} role="option" class={p.cls} data-id={p.id} data-name={p.name} onmousedown={pickProject}>{p.name}</li>
+                            </template>
+                            <template lwc:if={noProjectMatch}><li class="pp-empty">{labels.empty}</li></template>
+                        </ul>
+                    </template>
+                </div>
+                <div class="header__tools">
+                    <div class="date-chip">
+                        <lightning-icon icon-name="utility:event" size="x-small" alternative-text=""></lightning-icon>
+                        <lightning-formatted-date-time value={todayDate} month="short" day="numeric" year="numeric"></lightning-formatted-date-time>
+                    </div>
+                    <button class="icon-btn refresh-btn" onclick={reload} disabled={loading} aria-label={labels.refresh} title={labels.refresh}>
+                        <lightning-icon icon-name="utility:refresh" size="x-small" alternative-text=""></lightning-icon>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============ Summary cards (quick filters) ============ -->
+        <div class="kpis">
+            <button class={todayTileClass} data-quick="today" onclick={quickFilter} aria-pressed={isTodayView}>
+                <span class="kpi__icon kpi__icon_blue"><lightning-icon icon-name="utility:groups" size="small" alternative-text=""></lightning-icon></span>
+                <span><span class="kpi__l">{labels.today}</span><span class="kpi__n kpi__n_blue tile-value">{counts.today}</span></span>
+            </button>
+            <button class={upcomingTileClass} data-quick="upcoming" onclick={quickFilter}>
+                <span class="kpi__icon kpi__icon_purple"><lightning-icon icon-name="utility:event" size="small" alternative-text=""></lightning-icon></span>
+                <span><span class="kpi__l">{labels.upcoming}</span><span class="kpi__n kpi__n_purple tile-value">{counts.upcoming}</span></span>
+            </button>
+            <button class={completedTileClass} data-quick="completedToday" onclick={quickFilter}>
+                <span class="kpi__icon kpi__icon_green"><lightning-icon icon-name="utility:success" size="small" alternative-text=""></lightning-icon></span>
+                <span><span class="kpi__l">{labels.completedToday}</span><span class="kpi__n kpi__n_green tile-value">{counts.completedToday}</span></span>
+            </button>
+            <button class={pendingTileClass} data-quick="outcomePending" onclick={quickFilter}>
+                <span class="kpi__icon kpi__icon_pink"><lightning-icon icon-name="utility:edit_form" size="small" alternative-text=""></lightning-icon></span>
+                <span><span class="kpi__l">{labels.outcomePending}</span><span class="kpi__n kpi__n_pink tile-value">{counts.outcomePending}</span></span>
+            </button>
+        </div>
+
+        <!-- ============ Search (GRE layout): search + Search, then Filters + Scan QR ============ -->
+        <div class="panel search-panel">
+            <div class="search">
+                <div class="search__box">
+                    <div class="search__field">
+                        <lightning-icon icon-name="utility:search" size="x-small" class="search__icon" alternative-text=""></lightning-icon>
+                        <input class="search__input" type="search" aria-label={labels.search}
+                            placeholder={labels.search} value={searchTerm} oninput={handleSearch} onkeyup={handleSearchKey} />
+                    </div>
+                    <button class="btn btn_primary search-btn" onclick={runSearch} disabled={loading}>{labels.searchButton}</button>
+                </div>
+                <div class="search__divider" aria-hidden="true"></div>
+                <div class="search__actions">
+                    <button class={filterButtonClass} onclick={toggleFilters} aria-expanded={showFilters}>
+                        <lightning-icon icon-name="utility:filterList" size="x-small" alternative-text=""></lightning-icon>
+                        <span>{labels.filters}</span>
+                        <template lwc:if={activeFilterCount}><span class="count-badge">{activeFilterCount}</span></template>
+                    </button>
+                    <button class="btn btn_outline scan-cta" onclick={startScan} disabled={requestInFlight}>
+                        <lightning-icon icon-name="utility:scan" size="x-small" alternative-text=""></lightning-icon>
+                        <span>{labels.scanButton}</span>
+                    </button>
+                </div>
+            </div>
+
+            <template lwc:if={showFilters}>
+                <div class="filters">
+                    <lightning-combobox label={fieldLabels.status} options={statusOptions}
+                        value={statusFilter} onchange={handleStatus}></lightning-combobox>
+                    <lightning-combobox class="range" label={labels.dateRange} options={rangeOptions}
+                        value={dateRange} onchange={handleRange}></lightning-combobox>
+                    <template lwc:if={isCustomRange}>
+                        <lightning-input class="range-from" type="date" label={labels.from} value={fromDate} onchange={handleFrom}></lightning-input>
+                        <lightning-input class="range-to" type="date" label={labels.to} value={toDate} onchange={handleTo}></lightning-input>
+                    </template>
+                </div>
+            </template>
+            <template lwc:if={hasChips}>
+                <div class="chips">
+                    <template for:each={filterChips} for:item="c">
+                        <span key={c.key} class="chip">{c.label}
+                            <button class="chip-x" data-key={c.key} onclick={removeChip} aria-label={labels.clear}>×</button>
+                        </span>
+                    </template>
+                    <button class="link-btn" onclick={clearFilters}>{labels.clearFilters}</button>
+                </div>
+            </template>
+        </div>
+
+        <!-- ============ Site visits ============ -->
+        <div class="panel visits">
+            <div class="visits__head">
+                <div class="visits__title">
+                    <div class="kpi__icon kpi__icon_purple kpi__icon_sm"><lightning-icon icon-name="utility:event" size="x-small" alternative-text=""></lightning-icon></div>
+                    <h2 class="section-title">{listTitle}</h2>
+                </div>
+                <div class="pills" role="group" aria-label={labels.filters}>
+                    <template for:each={pillButtons} for:item="f">
+                        <button key={f.value} class={f.pillClass} data-quick={f.value} aria-pressed={f.pressed} onclick={quickFilter}>{f.text}</button>
+                    </template>
+                </div>
+                <a href="#" class="view-all" onclick={handleViewAll}>{labels.viewAll} <lightning-icon icon-name="utility:forward" size="xx-small" alternative-text=""></lightning-icon></a>
+            </div>
+
+            <template lwc:if={listError}><div class="banner banner-error" role="alert">{listError}</div></template>
+
+            <!-- first load only; later refreshes keep the rows (no jump to the top) -->
+            <template lwc:if={showSkeleton}>
+                <div class="skeleton">
+                    <template for:each={skeletonRows} for:item="s">
+                        <div key={s} class="sk-row"><span class="sk sk-avatar"></span><span class="sk sk-line"></span><span class="sk sk-line short"></span><span class="sk sk-pill"></span></div>
+                    </template>
+                </div>
+            </template>
+
+            <template lwc:if={showEmpty}>
+                <div class="empty-list">
+                    <p class="muted">{labels.empty}</p>
+                    <template lwc:if={hasChips}><button class="link-btn" onclick={clearFilters}>{labels.clearFilters}</button></template>
+                </div>
+            </template>
+
+            <template lwc:if={hasRows}>
+                <div class={listBodyClass}>
+                    <!-- desktop / tablet: table -->
+                    <div class="table-wrap">
+                        <table class="table" aria-label={listTitle}>
+                            <thead>
+                                <tr>
+                                    <th scope="col">{fieldLabels.name}</th>
+                                    <th scope="col">{fieldLabels.customer}</th>
+                                    <th scope="col">{fieldLabels.phone}</th>
+                                    <th scope="col">{fieldLabels.scheduled}</th>
+                                    <th scope="col">{fieldLabels.visitType}</th>
+                                    <th scope="col">{fieldLabels.project}</th>
+                                    <template lwc:if={viewAll}><th scope="col">{labels.owner}</th></template>
+                                    <th scope="col">{fieldLabels.status}</th>
+                                    <th scope="col">{labels.action}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <template for:each={rows} for:item="r">
+                                    <tr key={r.id} class="row">
+                                        <td><a class="link visit-link" href="#" data-id={r.id} onclick={openRecord}>{r.name}</a></td>
+                                        <td>
+                                            <div class="person">
+                                                <span class={r.avatarClass} aria-hidden="true">{r.initials}</span>
+                                                <span class="person__name cell-wrap">{r.customer}</span>
+                                            </div>
+                                        </td>
+                                        <td>{r.phone}</td>
+                                        <td>
+                                            <span class="time time_stack"><lightning-icon icon-name="utility:event" size="xx-small" alternative-text=""></lightning-icon>
+                                                <span class="time__lines">
+                                                    <lightning-formatted-date-time value={r.scheduled} day="2-digit" month="short"></lightning-formatted-date-time>
+                                                    <lightning-formatted-date-time class="muted xsmall" value={r.scheduled} hour="2-digit" minute="2-digit"></lightning-formatted-date-time>
+                                                </span></span>
+                                        </td>
+                                        <td><template lwc:if={r.visitType}><span class="type-chip">{r.visitType}</span></template></td>
+                                        <td><span class="cell-wrap">{r.project}</span></td>
+                                        <template lwc:if={viewAll}><td><span class="cell-wrap">{r.ownerName}</span></td></template>
+                                        <td>
+                                            <span class={r.statusClass}>
+                                                <template lwc:if={r.isCompletedStatus}><lightning-icon icon-name="utility:success" size="xx-small" alternative-text=""></lightning-icon></template>{r.status}
+                                            </span>
+                                            <!-- completed time under the status (GRE style), instead of its own column -->
+                                            <div class="muted xsmall status-sub completed-sub">
+                                                <template lwc:if={r.completedAt}><lightning-formatted-date-time value={r.completedAt} day="2-digit" month="short" hour="2-digit" minute="2-digit"></lightning-formatted-date-time></template>
+                                                <template lwc:else><span class="pending">{labels.pending}</span></template>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <template lwc:if={r.outcomePending}>
+                                                <button class={r.outcomeClass} data-id={r.id} onclick={openOutcome}>
+                                                    <span class="outcome-icon"><lightning-icon icon-name="utility:edit" size="xx-small"></lightning-icon></span><span>{labels.outcomeButton}</span>
+                                                </button>
+                                            </template>
+                                            <template lwc:else>
+                                                <button class="btn btn_view btn_sm view-btn" data-id={r.id} onclick={openRecord} title={r.viewTitle}>
+                                                    <template lwc:if={r.outcomeRecorded}><span class="recorded-tick"><lightning-icon icon-name="utility:check" size="xx-small" alternative-text={labels.outcomeRecorded}></lightning-icon></span></template>{labels.view}
+                                                </button>
+                                            </template>
+                                        </td>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- phone: cards (GRE visit-card) -->
+                    <div class="cards">
+                        <template for:each={rows} for:item="r">
+                            <div key={r.id} class="visit-card">
+                                <div class="visit-card__top">
+                                    <span class={r.avatarClass} aria-hidden="true">{r.initials}</span>
+                                    <div class="visit-card__who">
+                                        <a href="#" class="person__name" data-id={r.id} onclick={openRecord}>{r.customerLabel}</a>
+                                        <a href="#" class="link xsmall" data-id={r.id} onclick={openRecord}>{r.name}</a>
+                                    </div>
+                                    <span class={r.statusClass}>
+                                        <template lwc:if={r.isCompletedStatus}><lightning-icon icon-name="utility:success" size="xx-small" alternative-text=""></lightning-icon></template>{r.status}
+                                    </span>
+                                </div>
+                                <div class="visit-card__grid">
+                                    <span class="time"><lightning-icon icon-name="utility:event" size="xx-small" alternative-text=""></lightning-icon>
+                                        <lightning-formatted-date-time value={r.scheduled} day="2-digit" month="short" hour="2-digit" minute="2-digit"></lightning-formatted-date-time></span>
+                                    <span><template lwc:if={r.visitType}><span class="type-chip">{r.visitType}</span></template></span>
+                                    <template lwc:if={r.phone}><a class="link call-link" href={r.phoneHref}>{r.phone}</a></template>
+                                    <span class="muted">{r.project}</span>
+                                    <template lwc:if={viewAll}><span class="visit-card__sm"><span class="muted">{labels.owner}: </span>{r.ownerName}</span></template>
+                                    <span class="visit-card__sm"><span class="muted">{labels.completedAt}: </span>
+                                        <template lwc:if={r.completedAt}><lightning-formatted-date-time value={r.completedAt} day="2-digit" month="short" hour="2-digit" minute="2-digit"></lightning-formatted-date-time></template>
+                                        <template lwc:else>{labels.pending}</template>
+                                    </span>
+                                </div>
+                                <template lwc:if={r.outcomePending}>
+                                    <button class={r.outcomeBlockClass} data-id={r.id} onclick={openOutcome}>
+                                        <span class="outcome-icon"><lightning-icon icon-name="utility:edit" size="xx-small"></lightning-icon></span><span>{labels.outcomeButton}</span>
+                                    </button>
+                                </template>
+                                <template lwc:else>
+                                    <button class="btn btn_view btn_sm btn_block" data-id={r.id} onclick={openRecord}>
+                                        <template lwc:if={r.outcomeRecorded}><span class="recorded-tick"><lightning-icon icon-name="utility:check" size="xx-small" alternative-text={labels.outcomeRecorded}></lightning-icon></span></template>{labels.view}
+                                    </button>
+                                </template>
+                            </div>
+                        </template>
+                    </div>
+
+                    <div class="pager">
+                        <span class="muted small">{showingText} · {pageLabel}</span>
+                        <div class="pager__btns">
+                            <button class="btn btn_outline btn_sm" onclick={previousPage} disabled={prevDisabled}>{labels.previous}</button>
+                            <button class="btn btn_outline btn_sm" onclick={nextPage} disabled={nextDisabled}>{labels.next}</button>
+                        </div>
+                    </div>
+                </div>
+            </template>
+        </div>
+    </div>
+
+    <!-- Camera scanner -->
+    <template lwc:if={scannerOpen}>
+        <section role="dialog" aria-modal="true" aria-label={labels.cameraTitle} class="slds-modal slds-fade-in-open scan-modal" data-pin="scan">
+            <div class="slds-modal__container scan-container">
+                <div class="scan-sheet">
+                    <div class="scan-head">
+                        <button class="ghost-btn" onclick={closeScanner} aria-label={labels.close}>
+                            <lightning-icon icon-name="utility:back" size="x-small" variant="inverse"></lightning-icon></button>
+                        <h2>{labels.cameraTitle}</h2>
+                        <button class="ghost-btn" onclick={closeScanner} aria-label={labels.close}>
+                            <lightning-icon icon-name="utility:close" size="x-small" variant="inverse"></lightning-icon></button>
+                    </div>
+                    <div class={viewportClass}>
+                        <video lwc:ref="video" class={videoClass} muted autoplay playsinline></video>
+                        <div class="window">
+                            <span class="corner tl"></span><span class="corner tr"></span>
+                            <span class="corner bl"></span><span class="corner br"></span>
+                            <span class={laserClass}></span>
+                        </div>
+                        <template lwc:if={requestInFlight}>
+                            <div class="verifying"><lightning-spinner size="small" variant="inverse" alternative-text={labels.processing}></lightning-spinner></div>
+                        </template>
+                        <canvas lwc:ref="canvas" class="hidden-canvas"></canvas>
+                    </div>
+                    <template lwc:if={requestInFlight}>
+                        <p class="scan-status"><span class="status-chip">{labels.processing}</span></p>
+                    </template>
+                    <template lwc:else>
+                        <p class="scan-status">{labels.align}</p>
+                    </template>
+                    <template lwc:if={cameraError}>
+                        <div class="cam-error" role="alert">
+                            <lightning-icon icon-name="utility:video_off" size="small" variant="inverse"></lightning-icon>
+                            <p>{cameraError}</p>
+                            <button class="ghost-pill" onclick={retryCamera}>{labels.tryAgain}</button>
+                        </div>
+                    </template>
+                    <div class="scan-actions">
+                        <button class="round" onclick={chooseFile} aria-label={labels.upload}>
+                            <span class="round-icon"><lightning-icon icon-name="utility:image" size="small" variant="inverse"></lightning-icon></span><span>{labels.upload}</span>
+                        </button>
+                        <template lwc:if={torchSupported}>
+                            <button class="round" onclick={toggleTorch} aria-label={labels.torch}>
+                                <span class="round-icon"><lightning-icon icon-name="utility:light_bulb" size="small" variant="inverse"></lightning-icon></span><span>{labels.torch}</span>
+                            </button>
+                        </template>
+                        <button class="round" onclick={flipCamera} aria-label={labels.flip}>
+                            <span class="round-icon"><lightning-icon icon-name="utility:rotate" size="small" variant="inverse"></lightning-icon></span><span>{labels.flip}</span>
+                        </button>
+                    </div>
+                    <input lwc:ref="file" type="file" accept="image/*" class="file" onchange={handleFile} />
+                </div>
+            </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open backdrop-soft" data-pin="scan"></div>
+    </template>
+
+    <!-- ============ Right-side drawer (same as GRE): scan result and Outcome form ============ -->
+    <template lwc:if={drawerOpen}>
+        <div class={overlayClass} role="presentation" data-pin="drawer" onclick={handleOverlay}></div>
+        <section class={drawerClass} data-pin="drawer" role="dialog" aria-modal="true" aria-labelledby="sv-drawer-title" tabindex="-1" onkeydown={handleDrawerKey}>
+            <header class="drawer__header">
+                <div class={drawerIconClass} aria-hidden="true">
+                    <lightning-icon icon-name={drawerIcon} size="small" alternative-text=""></lightning-icon>
+                </div>
+                <div class="drawer__heading">
+                    <h2 id="sv-drawer-title" class="drawer__title">{drawerTitle}</h2>
+                    <template lwc:if={drawerSubtitle}><p class="drawer__sub">{drawerSubtitle}</p></template>
+                </div>
+                <button class="icon-btn icon-btn_ghost drawer__close pop-x" title={labels.close} aria-label={labels.close} onclick={closeDrawer} disabled={submitting}>
+                    <lightning-icon icon-name="utility:close" size="x-small" alternative-text=""></lightning-icon>
+                </button>
+            </header>
+
+            <!-- Scan result: green tick "Site Visit Completed" (or the reason it was not completed) -->
+            <template lwc:if={showResult}>
+                <div class="drawer__body">
+                    <template lwc:if={isCompleted}>
+                        <div class="section success">
+                            <svg class="tick" viewBox="0 0 52 52" aria-hidden="true">
+                                <circle class="tick-circle" cx="26" cy="26" r="24" fill="none"></circle>
+                                <path class="tick-check" fill="none" d="M14 27 l8 8 l16 -17"></path>
+                            </svg>
+                            <p class="success-title">{labels.visitCompleted}</p>
+                            <p class="success-time"><lightning-formatted-date-time value={result.visit.completedAt} day="2-digit" month="short" year="numeric" hour="2-digit" minute="2-digit"></lightning-formatted-date-time></p>
+                        </div>
+                    </template>
+                    <template lwc:else>
+                        <div class={resultHeroClass}>
+                            <span class="hero-badge"><lightning-icon icon-name={resultIcon} size="small" variant="inverse"></lightning-icon></span>
+                            <div class="hero-text"><p class="hero-p">{result.message}</p></div>
+                        </div>
+                    </template>
+                    <template lwc:if={result.visit}>
+                        <div class="section">
+                            <div class="section-label">{labels.visit}</div>
+                            <dl class="kv">
+                                <dt>{fieldLabels.name}</dt><dd><a href="#" class="link" data-id={result.visit.id} onclick={openRecord}>{result.visit.name}</a></dd>
+                                <dt>{fieldLabels.customer}</dt><dd>{result.visit.customer}</dd>
+                                <dt>{fieldLabels.phone}</dt><dd><lightning-formatted-phone value={result.visit.phone}></lightning-formatted-phone></dd>
+                                <dt>{fieldLabels.email}</dt><dd class="email"><lightning-formatted-email value={result.visit.email}></lightning-formatted-email></dd>
+                                <dt>{labels.owner}</dt><dd>{result.visit.ownerName}</dd>
+                                <dt>{fieldLabels.project}</dt><dd>{result.visit.project}</dd>
+                                <dt>{fieldLabels.scheduled}</dt><dd><lightning-formatted-date-time value={result.visit.scheduled} day="2-digit" month="short" year="numeric" hour="2-digit" minute="2-digit"></lightning-formatted-date-time></dd>
+                                <dt>{fieldLabels.status}</dt><dd><span class={result.visit.statusClass}>{result.visit.status}</span></dd>
+                            </dl>
+                        </div>
+                    </template>
+                </div>
+                <footer class="drawer__footer pop-foot">
+                    <template lwc:if={resultCanAddOutcome}>
+                        <button class="btn btn_outline btn-ghost" onclick={addOutcomeFromResult}>{labels.addOutcome}</button>
+                    </template>
+                    <button class="btn btn_primary btn-primary" onclick={closeResult}>{labels.done}</button>
+                </footer>
+            </template>
+
+            <!-- Outcome (entered later): field set Scanner_Completion; Completed Date & Time read-only -->
+            <template lwc:if={showForm}>
+                <div class="drawer__body">
+                    <template lwc:if={formError}><div class="banner banner-error" role="alert">{formError}</div></template>
+                    <div class="section summary">
+                        <div class="summary-top">
+                            <span class="avatar avatar_indigo">{outcomeVisit.initials}</span>
+                            <div class="summary-name">
+                                <p class="strong">{outcomeVisit.customer}</p>
+                                <p class="muted">{outcomeVisit.project} · <a href="#" class="link" data-id={outcomeVisit.id} onclick={openRecord}>{outcomeVisit.name}</a></p>
+                            </div>
+                        </div>
+                        <dl class="kv kv-tight">
+                            <dt>{fieldLabels.completedDate}</dt>
+                            <dd><lightning-formatted-date-time value={outcomeVisit.completedAt} day="2-digit" month="short" year="numeric" hour="2-digit" minute="2-digit"></lightning-formatted-date-time></dd>
+                        </dl>
+                    </div>
+                    <!-- no record-id: the outcome inputs start empty (existing values are not loaded into them) -->
+                    <div class="section">
+                        <lightning-record-edit-form object-api-name="Site_Visit__c" onload={clearFormInputs}>
+                            <template for:each={completionFields} for:item="f">
+                                <div key={f.name} class="form-cell">
+                                    <lightning-input-field field-name={f.name} required={f.required} variant="label-stacked"></lightning-input-field>
+                                </div>
+                            </template>
+                        </lightning-record-edit-form>
+                    </div>
+                </div>
+                <footer class="drawer__footer pop-foot">
+                    <button class="btn btn_outline btn-ghost" onclick={cancelForm} disabled={submitting}>{labels.cancel}</button>
+                    <button class="btn btn_primary btn-primary" onclick={submitForm} disabled={submitting}>
+                        <template lwc:if={submitting}><span class="btn-spin"></span></template>{submitLabel}
+                    </button>
+                </footer>
+            </template>
+        </section>
+    </template>
+</template>

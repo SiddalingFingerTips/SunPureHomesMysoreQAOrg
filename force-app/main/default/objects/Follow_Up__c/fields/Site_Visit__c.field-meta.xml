@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Site_Visit__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <description>Completed site visit this follow-up was created from (BRD 4.2 #7).</description>
+    <inlineHelpText>Filled automatically from the lead. Blank means no site visit has been scheduled for the lead yet; when a visit is created later, all this lead&apos;s follow-ups, including completed and cancelled ones, are linked to it.</inlineHelpText>
+    <label>Site Visit</label>
+    <referenceTo>Site_Visit__c</referenceTo>
+    <relationshipLabel>Follow-Ups</relationshipLabel>
+    <relationshipName>Follow_Ups</relationshipName>
+    <required>false</required>
+    <trackHistory>true</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>

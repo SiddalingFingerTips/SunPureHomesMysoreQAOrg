@@ -1,0 +1,36 @@
+<template>
+    <lightning-quick-action-panel header="Correct Credit">
+        <template lwc:if={loading}>
+            <lightning-spinner alternative-text="Loading" size="small"></lightning-spinner>
+        </template>
+        <template lwc:if={notAllowed}>
+            <div class="slds-notify slds-notify_alert slds-alert_warning" role="alert">{labels.notAllowed}</div>
+        </template>
+        <template lwc:if={showForm}>
+            <dl class="slds-dl_horizontal slds-m-bottom_small">
+                <dt class="slds-dl_horizontal__label">{info.objectLabel}</dt>
+                <dd class="slds-dl_horizontal__detail">{info.recordName}</dd>
+                <dt class="slds-dl_horizontal__label">Current credit</dt>
+                <dd class="slds-dl_horizontal__detail">{currentCredit}</dd>
+                <dt class="slds-dl_horizontal__label">Current reason</dt>
+                <dd class="slds-dl_horizontal__detail">{currentReason}</dd>
+            </dl>
+            <template lwc:if={error}>
+                <div class="slds-notify slds-notify_alert slds-alert_error slds-m-bottom_small" role="alert">{error}</div>
+            </template>
+            <lightning-record-picker label="Credit to" object-api-name="User" required
+                filter={activeUsers} onchange={handleUser}></lightning-record-picker>
+            <lightning-combobox class="slds-m-top_small" label="Credit role" required options={roleOptions}
+                value={role} onchange={handleRole}></lightning-combobox>
+            <lightning-textarea class="slds-m-top_small" label="Reason for the correction" required max-length="255"
+                value={reason} onchange={handleReason}></lightning-textarea>
+            <p class="slds-text-body_small slds-text-color_weak slds-m-top_x-small">The change and the reason are written to the credit audit log.</p>
+        </template>
+        <div slot="footer">
+            <lightning-button label="Cancel" onclick={close} disabled={saving}></lightning-button>
+            <template lwc:if={showForm}>
+                <lightning-button class="slds-m-left_x-small" variant="brand" label="Save" onclick={save} disabled={saving}></lightning-button>
+            </template>
+        </div>
+    </lightning-quick-action-panel>
+</template>

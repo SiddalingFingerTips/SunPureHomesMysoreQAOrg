@@ -1,0 +1,140 @@
+<template>
+    <lightning-quick-action-panel header={labels.title}>
+        <template lwc:if={isLoading}>
+            <div class="center"><lightning-spinner size="small" alternative-text={loadingText}></lightning-spinner>
+                <p class="slds-m-top_xx-large">{loadingText}</p></div>
+        </template>
+
+        <!-- step 1: call and update, or only update -->
+        <template lwc:if={isChoose}>
+            <p class="choose-title">{choiceLabels.choose}</p>
+            <template lwc:if={hasManyNumbers}>
+                <div class="card">
+                    <lightning-radio-group label={labels.pickNumber} options={numbers} value={selectedNumber}
+                                           onchange={handleNumber} required></lightning-radio-group>
+                </div>
+            </template>
+            <div class="tiles">
+                <button class="tile tile-call" onclick={handleCall} disabled={busy}>
+                    <lightning-icon icon-name="utility:call" size="small" variant="inverse" class="tile-icon"></lightning-icon>
+                    <span class="tile-title">{choiceLabels.callAndUpdate}</span>
+                    <span class="tile-help">{choiceLabels.callHelp}</span>
+                </button>
+                <button class="tile tile-update" onclick={handleUpdateOnly} disabled={busy}>
+                    <lightning-icon icon-name="utility:edit" size="small" class="tile-icon"></lightning-icon>
+                    <span class="tile-title">{choiceLabels.updateOnly}</span>
+                    <span class="tile-help">{choiceLabels.updateHelp}</span>
+                </button>
+            </div>
+        </template>
+
+        <!-- step 2: the outcome -->
+        <template lwc:if={isOutcome}>
+            <!-- call bar -->
+            <template lwc:if={selectedNumber}>
+                <div class="callbar">
+                    <lightning-icon icon-name="utility:phone_portrait" size="x-small" class="callbar-icon"></lightning-icon>
+                    <template lwc:if={hasManyNumbers}>
+                        <lightning-combobox class="callbar-number" label={labels.pickNumber} variant="label-hidden"
+                                            options={numbers} value={selectedNumber} onchange={handleNumber}></lightning-combobox>
+                    </template>
+                    <template lwc:else><span class="callbar-text">{selectedNumber}</span></template>
+                    <template lwc:if={canCallNow}>
+                        <lightning-button variant="brand-outline" icon-name="utility:call" label={choiceLabels.callNow}
+                                          onclick={handleCall} disabled={busy} class="callbar-btn"></lightning-button>
+                    </template>
+                    <template lwc:elseif={callMessage}>
+                        <lightning-button variant="base" icon-name="utility:refresh" label={labels.callAgain}
+                                          onclick={handleCall} disabled={busy} class="callbar-btn"></lightning-button>
+                    </template>
+                </div>
+            </template>
+            <template lwc:if={callMessage}><div class={callBannerClass}>{callMessage}</div></template>
+
+            <!-- response -->
+            <div class="card">
+                <div class="card-head"><lightning-icon icon-name="utility:comments" size="x-small"></lightning-icon><span>{labels.response}</span></div>
+                <div class="row row-2">
+                    <lightning-combobox label={labels.response} options={responseOptions} value={response}
+                                        onchange={handleResponse} required></lightning-combobox>
+                    <lightning-combobox label={labels.detail} options={detailOptions} value={optionKey}
+                                        onchange={handleDetail} disabled={noResponse} required></lightning-combobox>
+                </div>
+                <template lwc:if={statusText}>
+                    <span class={statusChipClass}><lightning-icon icon-name={statusIcon} size="xx-small"></lightning-icon>{statusText}</span>
+                </template>
+                <template lwc:if={cancelText}><p class="warn-text">{cancelText}</p></template>
+                <!-- Direct Purchase: project of the Opportunity -->
+                <template lwc:if={createsOpportunity}>
+                    <p class="hint">{directPurchaseText}</p>
+                    <div class="row row-2">
+                        <lightning-combobox label={choiceLabels.project} options={projectOptions} value={visitProject}
+                                            onchange={handleVisitProject} disabled={projectLocked} required></lightning-combobox>
+                    </div>
+                </template>
+            </div>
+
+            <!-- site visit -->
+            <template lwc:if={askSiteVisit}>
+                <div class="card">
+                    <div class="card-head"><lightning-icon icon-name="utility:event" size="x-small"></lightning-icon><span>{siteVisitLabel}</span></div>
+                    <div class="row row-2">
+                        <lightning-input type="datetime" label={siteVisitLabel} value={siteVisitAt} min={minVisitDate}
+                                         onchange={handleSiteVisit} required={visitDateRequired}></lightning-input>
+                        <lightning-combobox label={choiceLabels.project} options={projectOptions} value={visitProject}
+                                            onchange={handleVisitProject} disabled={projectLocked} required></lightning-combobox>
+                    </div>
+                    <template lwc:if={openVisitText}>
+                        <p class="hint">{openVisitText} <a href={openVisitUrl} target="_blank">{labels.openVisit}</a></p>
+                    </template>
+                </div>
+            </template>
+
+            <!-- next follow-up: date | time | subject on one row -->
+            <template lwc:if={showFollowUp}>
+                <div class="card">
+                    <div class="card-head"><lightning-icon icon-name="utility:clock" size="x-small"></lightning-icon><span>{labels.nextFollowUp}</span></div>
+                    <div class="row row-fu">
+                        <lightning-input type="date" label={choiceLabels.date} value={fuDate} min={minFollowUpDate}
+                                         onchange={handleFuDate} required={followUpRequired}></lightning-input>
+                        <lightning-input type="time" label={choiceLabels.time} value={fuTime}
+                                         onchange={handleFuTime} required={followUpRequired}></lightning-input>
+                        <lightning-combobox label={choiceLabels.project} options={projectOptions} value={fuProject}
+                                            onchange={handleFuProject} disabled={projectLocked}></lightning-combobox>
+                        <lightning-input type="text" label={fuSubjectLabel} value={followUpSubject} max-length="255"
+                                         onchange={handleFollowUpSubject}></lightning-input>
+                    </div>
+                </div>
+            </template>
+
+            <!-- remarks -->
+            <div class="card">
+                <div class="card-head"><lightning-icon icon-name="utility:note" size="x-small"></lightning-icon><span>{labels.remarks}</span></div>
+                <lightning-textarea label={labels.remarks} variant="label-hidden" value={remarks} onchange={handleRemarks}></lightning-textarea>
+            </div>
+
+            <!-- customer requirement (Lead popup only) -->
+            <template lwc:if={hasFields}>
+                <div class="card">
+                    <div class="card-head"><lightning-icon icon-name="utility:user" size="x-small"></lightning-icon><span>{labels.qualification}</span></div>
+                    <lightning-record-edit-form object-api-name="Lead" record-id={recordId}>
+                        <div class="row row-3">
+                            <template for:each={fields} for:item="f">
+                                <lightning-input-field key={f} field-name={f}></lightning-input-field>
+                            </template>
+                        </div>
+                    </lightning-record-edit-form>
+                </div>
+            </template>
+            <template lwc:if={error}><div class="banner warn">{error}</div></template>
+        </template>
+
+        <div slot="footer">
+            <lightning-button label={labels.cancel} onclick={handleCancel} disabled={busy}></lightning-button>
+            <template lwc:if={isOutcome}>
+                <lightning-button variant="brand" icon-name="utility:save" label={labels.save} onclick={handleSave} disabled={busy}
+                                  class="slds-m-left_x-small"></lightning-button>
+            </template>
+        </div>
+    </lightning-quick-action-panel>
+</template>

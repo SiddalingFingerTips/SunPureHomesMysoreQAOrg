@@ -1,0 +1,33 @@
+<template>
+    <div class="wrap">
+        <div class="head">
+            <div>
+                <div class="title">{labels.title} <span class="count">{countText}</span></div>
+                <div class="hint">{labels.hint}</div>
+            </div>
+            <div class="filters">
+                <lightning-combobox class="period" label={labels.period} value={period} options={periodOptions}
+                                    onchange={handlePeriod}></lightning-combobox>
+                <template lwc:if={isCustom}>
+                    <lightning-input type="date" class="date" label={labels.from} value={fromDate} onchange={handleFrom}></lightning-input>
+                    <lightning-input type="date" class="date" label={labels.to} value={toDate} min={fromDate} onchange={handleTo}></lightning-input>
+                </template>
+                <lightning-combobox class="status" label={labels.status} value={status} options={statusOptions}
+                                    onchange={handleStatus} disabled={statusDisabled}></lightning-combobox>
+                <lightning-button-icon icon-name="utility:refresh" alternative-text="Refresh" onclick={handleRefresh}></lightning-button-icon>
+            </div>
+        </div>
+        <template lwc:if={hasOverdue}>
+            <button class="overdue" onclick={handleOverdue}>{overdueText}</button>
+        </template>
+        <template lwc:if={error}><p class="slds-text-color_error">{error}</p></template>
+        <div class="table">
+            <template lwc:if={loading}><lightning-spinner size="small" alternative-text="Loading"></lightning-spinner></template>
+            <template lwc:if={hasRows}>
+                <lightning-datatable key-field="id" data={rows} columns={columns} hide-checkbox-column onrowaction={handleRowAction}></lightning-datatable>
+            </template>
+            <template lwc:else><p class="empty">{labels.empty}</p></template>
+        </div>
+        <c-follow-up-reports period={period} from-date={fromDate} to-date={toDate}></c-follow-up-reports>
+    </div>
+</template>

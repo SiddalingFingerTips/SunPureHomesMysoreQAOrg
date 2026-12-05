@@ -1,0 +1,21 @@
+<template>
+    <div class="scanner">
+        <template lwc:if={useCamera}>
+            <div class="viewport">
+                <video lwc:ref="video" class="video" muted autoplay playsinline aria-label="Camera preview"></video>
+                <div class="frame" aria-hidden="true"></div>
+            </div>
+        </template>
+        <canvas lwc:ref="canvas" class="hidden-canvas"></canvas>
+        <template lwc:if={cameraError}>
+            <div class="slds-notify slds-notify_alert slds-alert_warning slds-m-top_small" role="alert">{cameraError}</div>
+        </template>
+        <div class="slds-grid slds-grid_vertical-align-center slds-wrap slds-m-top_small slds-gutters_x-small">
+            <div class="slds-col slds-grow-none">
+                <lightning-button label="Upload QR image" icon-name="utility:upload" onclick={chooseFile} disabled={busy}></lightning-button>
+            </div>
+            <div class="slds-col slds-text-body_small slds-text-color_weak">Use when the device has no camera.</div>
+        </div>
+        <input lwc:ref="file" type="file" accept="image/*" class="file" onchange={handleFile} />
+    </div>
+</template>

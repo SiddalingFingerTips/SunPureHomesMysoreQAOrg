@@ -1,0 +1,8 @@
+.wrap { padding: 1rem; }
+.head { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem; }
+.title { font-size: 1.1rem; font-weight: 700; }
+.count { background: #ba0517; color: #fff; border-radius: 999px; padding: 0.1rem 0.7rem; font-weight: 700; font-size: 0.8rem; }
+.bar { display: flex; align-items: flex-end; gap: 0.75rem; margin-bottom: 0.75rem; }
+.picker { min-width: 280px; }
+.table { max-height: 420px; overflow-y: auto; border: 1px solid #dddbda; border-radius: 6px; }
+.empty { color: #2e844a; font-weight: 600; }

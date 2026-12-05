@@ -1,0 +1,124 @@
+<aura:component implements="force:lightningQuickAction,force:hasRecordId,force:hasSObjectName"
+                access="global"
+                description="New Follow-Up button shared by Lead and Opportunity">
+    <!--
+        NewFollowUp
+        Quick action on Lead (Lead.New_Follow_Up), Opportunity
+        (Opportunity.New_Follow_Up) and Site Visit (Site_Visit__c.New_Follow_Up). Creates a Follow_Up__c linked to the
+        current record. Looks like the custom New Lead window (NewLeadForm):
+        required-information note, grey section bars, one footer with
+        Cancel / Save. Owner, completed date, reminders and the Lead Rating
+        are handled by FollowUpService.
+    -->
+
+    <aura:attribute name="isSaving" type="Boolean" default="false" />
+    <!-- Save error from the server (validation rule, required field, ...) -->
+    <aura:attribute name="errorMessage" type="String" />
+    <aura:attribute name="isOpportunity" type="Boolean" default="false" />
+    <aura:attribute name="isSiteVisit" type="Boolean" default="false" />
+    <!-- Status = Completed: Customer Response and Remarks become required -->
+    <aura:attribute name="completing" type="Boolean" default="false" />
+
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}" />
+
+    <!-- While this popup is open: hide Salesforce's own grey footer (second
+         Cancel button) and its padding, so the window fits the form. -->
+    <aura:html tag="style">
+        .modal-footer,
+        .slds-modal__footer,
+        .forceModalActionContainer--footerAction { display: none !important; }
+        .cuf-content { padding: 0 !important; }
+        .slds-modal__content.slds-p-around--medium { padding: 0 !important; }
+        .slds-modal__content { overflow-y: hidden !important; height: unset !important; max-height: unset !important; }
+    </aura:html>
+
+    <div class="followup-root">
+        <lightning:recordEditForm aura:id="followUpForm"
+                                  objectApiName="Follow_Up__c"
+                                  onsubmit="{!c.handleSubmit}"
+                                  onsuccess="{!c.handleSuccess}"
+                                  onerror="{!c.handleError}">
+
+            <!-- ===================== Body ===================== -->
+            <div class="followup-body slds-p-around_medium">
+
+                <aura:if isTrue="{!v.isSaving}">
+                    <lightning:spinner alternativeText="Saving" size="medium" />
+                </aura:if>
+
+                <p class="slds-text-align_right slds-m-bottom_small">
+                    <abbr class="slds-required" title="required">*</abbr> = Required Information
+                </p>
+
+                <aura:if isTrue="{!not(empty(v.errorMessage))}">
+                    <div class="slds-notify slds-notify_alert slds-alert_error slds-m-bottom_small" role="alert">
+                        <h2>{!v.errorMessage}</h2>
+                    </div>
+                </aura:if>
+
+                <!-- Follow-Up Information -->
+                <div class="slds-section slds-is-open">
+                    <h3 class="slds-section__title slds-theme_shade">
+                        <span class="slds-truncate slds-p-horizontal_small">Follow-Up Information</span>
+                    </h3>
+                    <div class="slds-section__content">
+                        <lightning:layout multipleRows="true">
+                            <lightning:layoutItem size="12" mediumDeviceSize="6" padding="horizontal-small">
+                                <!-- The record the button was clicked on (read-only) -->
+                                <aura:if isTrue="{!v.isSiteVisit}">
+                                    <!-- From a Site Visit: Lead / Opportunity and owner come from the visit -->
+                                    <lightning:inputField fieldName="Site_Visit__c" value="{!v.recordId}" disabled="true" />
+                                    <aura:set attribute="else">
+                                        <aura:if isTrue="{!v.isOpportunity}">
+                                            <lightning:inputField fieldName="Opportunity__c" value="{!v.recordId}" disabled="true" />
+                                            <aura:set attribute="else">
+                                                <lightning:inputField fieldName="Lead__c" value="{!v.recordId}" disabled="true" />
+                                            </aura:set>
+                                        </aura:if>
+                                    </aura:set>
+                                </aura:if>
+                                <lightning:inputField fieldName="Subject__c" />
+                                <lightning:inputField fieldName="Follow_Up_Type__c" value="Call" />
+                            </lightning:layoutItem>
+                            <lightning:layoutItem size="12" mediumDeviceSize="6" padding="horizontal-small">
+                                <lightning:inputField fieldName="Scheduled_Date__c" required="true" />
+                                <lightning:inputField fieldName="Status__c" value="Planned"
+                                                      onchange="{!c.handleStatusChange}" />
+                            </lightning:layoutItem>
+                        </lightning:layout>
+                    </div>
+                </div>
+
+                <!-- Customer Response -->
+                <div class="slds-section slds-is-open">
+                    <h3 class="slds-section__title slds-theme_shade">
+                        <span class="slds-truncate slds-p-horizontal_small">Customer Response</span>
+                    </h3>
+                    <div class="slds-section__content">
+                        <lightning:layout multipleRows="true">
+                            <lightning:layoutItem size="12" mediumDeviceSize="6" padding="horizontal-small">
+                                <lightning:inputField fieldName="Customer_Response__c" required="true" />
+                            </lightning:layoutItem>
+                            <lightning:layoutItem size="12" mediumDeviceSize="6" padding="horizontal-small">
+                            </lightning:layoutItem>
+                            <lightning:layoutItem size="12" padding="horizontal-small">
+                                <lightning:inputField fieldName="Remarks__c" required="{!v.completing}" />
+                            </lightning:layoutItem>
+                        </lightning:layout>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===================== Footer ===================== -->
+            <div class="followup-footer">
+                <lightning:button label="Cancel"
+                                  onclick="{!c.handleCancel}"
+                                  disabled="{!v.isSaving}" />
+                <lightning:button label="Save"
+                                  type="submit"
+                                  variant="brand"
+                                  disabled="{!v.isSaving}" />
+            </div>
+        </lightning:recordEditForm>
+    </div>
+</aura:component>

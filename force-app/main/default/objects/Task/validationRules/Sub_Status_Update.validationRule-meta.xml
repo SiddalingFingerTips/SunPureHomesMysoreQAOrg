@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Sub_Status_Update</fullName>
+    <active>true</active>
+    <errorConditionFormula>AND(
+    ISCHANGED(Status),
+    ISPICKVAL(Status, &quot;Completed&quot;),
+    OR(
+        AND(
+            $Permission.Sales_Coordinator_Picklist_Restrction,
+            OR(
+                ISBLANK(TEXT(Sub_Status__c)),
+                ISBLANK(Description)
+            )
+        ),
+        AND(
+            $Permission.Picklist_Restriction,
+            OR(
+                ISBLANK(TEXT(Customer_Response_SM__c)),
+                ISBLANK(Description)
+            )
+        )
+    )
+)</errorConditionFormula>
+    <errorMessage>Please update the Customer Response and Description before Task Completion.</errorMessage>
+</ValidationRule>

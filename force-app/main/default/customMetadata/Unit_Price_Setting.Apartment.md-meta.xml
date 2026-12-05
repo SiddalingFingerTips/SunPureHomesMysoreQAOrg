@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>Apartment</label>
+    <protected>false</protected>
+    <values>
+        <field>Area_Field__c</field>
+        <value xsi:type="xsd:string">SBA_sft__c</value>
+    </values>
+    <values>
+        <field>Corpus_Amount__c</field>
+        <value xsi:type="xsd:double">50000.0</value>
+    </values>
+    <values>
+        <field>Cost_Sheet_Page__c</field>
+        <value xsi:type="xsd:string">TheCurvePriceListPage</value>
+    </values>
+    <values>
+        <field>Maintenance_GST_Percent__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Price_Field__c</field>
+        <value xsi:type="xsd:string">Total_Value_ex_Registration_stamp_duty__c</value>
+    </values>
+    <values>
+        <field>Property_Type__c</field>
+        <value xsi:type="xsd:string">Apartment</value>
+    </values>
+    <values>
+        <field>Rate_Field__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>TDS_Threshold__c</field>
+        <value xsi:nil="true"/>
+    </values>
+</CustomMetadata>

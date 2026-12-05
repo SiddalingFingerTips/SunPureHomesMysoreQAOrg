@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Lost_Unqualified_Reason__c</fullName>
+    <description>Why the Lead is Lost or Unqualified. Required for those statuses (validation rule Not_Intrested_Reason, Lead path window). Filled from the Opportunity when it is Closed Lost.</description>
+    <label>Lost/Unqualified Reason</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>true</trackHistory>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetName>Lost_Unqualified_Reasons</valueSetName>
+    </valueSet>
+</CustomField>

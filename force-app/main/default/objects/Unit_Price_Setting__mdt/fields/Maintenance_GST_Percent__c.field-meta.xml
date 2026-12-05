@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Maintenance_GST_Percent__c</fullName>
+    <description>GST % inside the villa Total Maintenance (Site Area x 2 x 24). Unit Maintenance Charges (For 2yrs) = Total Maintenance / (1 + this/100). Blank = not set automatically.</description>
+    <externalId>false</externalId>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <label>Maintenance GST Percent</label>
+    <precision>18</precision>
+    <required>false</required>
+    <scale>2</scale>
+    <type>Number</type>
+    <unique>false</unique>
+</CustomField>

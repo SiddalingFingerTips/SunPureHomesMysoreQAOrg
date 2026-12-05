@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Total_TDS__c</fullName>
+    <formula>Unit__r.Total_TDS__c</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <inlineHelpText>VILLA: total TDS before discount (from the Unit) = 1% of Plot Cost + 2% of basic construction + 2% of maintenance.</inlineHelpText>
+    <label>Total TDS</label>
+    <precision>18</precision>
+    <required>false</required>
+    <scale>2</scale>
+    <trackHistory>false</trackHistory>
+    <type>Currency</type>
+</CustomField>

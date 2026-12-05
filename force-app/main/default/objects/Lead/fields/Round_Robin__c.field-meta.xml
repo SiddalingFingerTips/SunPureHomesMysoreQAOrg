@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Round_Robin__c</fullName>
+    <defaultValue>true</defaultValue>
+    <description>Not in use. Every new Lead is assigned by RoundRobinService (Round Robin object). Kept for old data; deleted in phase 2.</description>
+    <label>Round Robin (Not in use)</label>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Checkbox</type>
+</CustomField>

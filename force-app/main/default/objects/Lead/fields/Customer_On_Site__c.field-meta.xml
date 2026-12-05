@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Customer_On_Site__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>Sales Manager New Lead: tick when the customer is physically at the project now. A new Walkin lead created by a Sales Manager with this ticked gets a Completed first Site Visit automatically (credit to that Sales Manager). Only read when the lead is created.</description>
+    <inlineHelpText>Tick only if the customer is at the project now. A completed site visit is then created for you.</inlineHelpText>
+    <label>Customer is on site now</label>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Checkbox</type>
+</CustomField>

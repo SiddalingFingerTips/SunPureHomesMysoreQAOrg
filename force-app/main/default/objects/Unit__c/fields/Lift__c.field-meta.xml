@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Lift__c</fullName>
+    <description>[VILLA - INFO] With lift (L) / without lift (WL). Not used in price formulas.</description>
+    <inlineHelpText>VILLA: with lift (L) or without lift (WL) (information only).</inlineHelpText>
+    <label>Lift/Without Lift</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>L</fullName>
+                <default>false</default>
+                <label>L</label>
+            </value>
+            <value>
+                <fullName>WL</fullName>
+                <default>false</default>
+                <label>WL</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

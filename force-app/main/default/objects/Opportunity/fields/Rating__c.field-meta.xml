@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Rating__c</fullName>
+    <externalId>false</externalId>
+    <formula>IF(
+    ISPICKVAL(StageName, &quot;Closed Won&quot;),
+    &quot;Won&quot;,
+    IF(
+        ISPICKVAL(StageName, &quot;Closed Lost&quot;),
+        &quot;Lost&quot;,
+        CASE(
+            TEXT(Expected_Closure_Time__c),
+            &quot;Within 7 days&quot;, &quot;Hot&quot;,
+            &quot;Within 15-20 days&quot;, &quot;Warm&quot;,
+            &quot;More Than 30 days&quot;, &quot;Cold&quot;,
+            &quot;Open&quot;
+        )
+    )
+)</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <label>Rating</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

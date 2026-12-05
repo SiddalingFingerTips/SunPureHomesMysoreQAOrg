@@ -1,0 +1,15 @@
+.container {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;  /* Aligns items to the left */
+    gap: 1.5rem;                  /* More space between elements */
+    flex-wrap: wrap;
+}
+
+.heading {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #181818;
+    line-height: 1.5;      /* Matches button height for better alignment */
+}

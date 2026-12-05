@@ -1,0 +1,211 @@
+/* context strip */
+.ctx {
+  display: flex;
+  align-items: center;
+  padding: 0.5rem 0.75rem;
+  margin-bottom: 0.75rem;
+  background: #f4f6f9;
+  border-radius: 0.5rem;
+}
+.ctx__title {
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+.ctx__sub {
+  font-size: 0.75rem;
+  color: #5c6b7a;
+}
+.dot {
+  margin: 0 0.25rem;
+}
+
+/* cards */
+.card {
+  border: 1px solid #e5e8ec;
+  border-radius: 0.75rem;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.06);
+  margin-bottom: 0.75rem;
+  overflow: hidden;
+}
+.card__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 0.85rem 1rem 0.5rem;
+}
+.eyebrow {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #6b7785;
+}
+.unit-no {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.35rem;
+}
+.badge {
+  font-size: 0.72rem;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  background: #eef4ff;
+  color: #0b5cab;
+  white-space: nowrap;
+}
+
+/* money tiles */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0.5rem;
+  padding: 0.25rem 1rem 0.75rem;
+}
+.tile {
+  background: #f8fafc;
+  border: 1px solid #eef1f5;
+  border-radius: 0.5rem;
+  padding: 0.6rem 0.75rem;
+}
+.tile__label {
+  font-size: 0.72rem;
+  color: #6b7785;
+}
+.tile__value {
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-top: 0.1rem;
+}
+
+/* detail grid */
+.details {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 1.5rem;
+  padding: 0 1rem 0.5rem;
+}
+.details__row {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.4rem 0;
+  border-bottom: 1px dashed #e5e8ec;
+  font-size: 0.8rem;
+}
+.details__label {
+  color: #5c6b7a;
+}
+.details__value {
+  font-weight: 600;
+}
+
+/* total banner */
+.total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.8rem 1rem;
+  background: linear-gradient(90deg, #032d60, #0b5cab);
+  color: #fff;
+  font-weight: 600;
+}
+.total__value {
+  font-size: 1.35rem;
+  font-weight: 800;
+}
+
+/* discount */
+.discount {
+  padding: 0.75rem 1rem;
+}
+.discount__result {
+  text-align: right;
+}
+.discount__price {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: #2e844a;
+}
+
+/* plan total */
+.plan-total {
+  text-align: right;
+  align-self: flex-end;
+}
+.plan-total__value {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #032d60;
+}
+
+/* schedule */
+.sched__head {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.6rem 1rem;
+  background: #f4f6f9;
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: #032d60;
+}
+.sched__row {
+  display: grid;
+  grid-template-columns: 2rem 1fr 4.5rem 7.5rem;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 1rem;
+  border-top: 1px solid #f0f2f5;
+}
+.sched__no {
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background: #eef4ff;
+  color: #0b5cab;
+  font-size: 0.72rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.sched__name {
+  font-size: 0.82rem;
+}
+.bar {
+  height: 4px;
+  background: #eef1f5;
+  border-radius: 2px;
+  margin-top: 0.3rem;
+}
+.bar__fill {
+  height: 100%;
+  background: #0b5cab;
+  border-radius: 2px;
+}
+.pill {
+  justify-self: end;
+  font-size: 0.72rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: #f4f6f9;
+  color: #3e4c59;
+}
+.sched__amt {
+  text-align: right;
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+/* preview */
+.preview {
+  width: 100%;
+  height: 60vh;
+  border: 1px solid #e5e8ec;
+  border-radius: 0.75rem;
+}

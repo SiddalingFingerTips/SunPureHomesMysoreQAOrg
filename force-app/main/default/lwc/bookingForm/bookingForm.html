@@ -1,0 +1,782 @@
+<template>
+    <div class="form-wrapper">
+
+        <div class="form-header">
+            <div class="header-logos">
+                <img src={sunpureLogo} alt="Sunpure Homes" class="logo-sunpure" />
+                <img src={rareEarthLogo} alt="Sunpure Homes" class="logo-sunpure" />
+            </div>
+            <h1 class="form-title">Booking Application Form</h1>
+        </div>
+
+        <template if:true={isPage1}>
+
+            <div class="meta-row">
+                <div class="meta-left">
+                    <div class="field-group">
+                        <label>Project Phase</label>
+                        <input type="text" value={formData.projectPhase} onchange={handleChange} data-field="projectPhase" placeholder="Enter project phase" />
+                    </div>
+                    <div class="field-group">
+                        <label>Plot No.</label>
+                        <input type="text" value={formData.plotNo} onchange={handleChange} data-field="plotNo" placeholder="Enter plot number" style={plotNoStyle} />
+                        <template if:true={plotNoErrorMsg}>
+                            <span style="color:#ea001e; font-size:12px;">{plotNoErrorMsg}</span>
+                        </template>
+                    </div>
+                </div>
+                <div class="meta-right">
+                    <div class="field-group">
+                        <label>Booking Form No.</label>
+                        <input type="text" value={formData.bookingFormNo} onchange={handleChange} data-field="bookingFormNo" placeholder="Auto / Manual" />
+                    </div>
+                    <div class="field-group">
+                        <label>Date of Booking</label>
+                        <input type="date" value={formData.dateOfBooking} onchange={handleChange} data-field="dateOfBooking" />
+                    </div>
+                    <div class="field-group">
+                        <label>Lead ID</label>
+                        <input type="text" value={formData.leadId} onchange={handleChange} data-field="leadId" placeholder="Enter lead ID" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-header">Personal Information
+                <span class="section-note">(To be filled in Block Letters)</span>
+            </div>
+
+            <div class="applicant-block">
+                <div class="applicant-label">1st Applicant</div>
+                <div class="applicant-inner">
+                    <div class="applicant-fields">
+                        <div class="field-row">
+                            <div class="field-group salutation">
+                                <label>Salutation</label>
+                                <select value={formData.a1Salutation} onchange={handleChange} data-field="a1Salutation">
+                                    <option value="">--</option>
+                                    <option value="Mr">Mr</option>
+                                    <option value="Ms">Ms</option>
+                                    <option value="Mrs">Mrs</option>
+                                </select>
+                            </div>
+                            <div class="field-group flex2">
+                                <label>Full Name</label>
+                                <input type="text" value={formData.a1Name} onchange={handleChange} data-field="a1Name" placeholder="First Applicant Name" style={a1NameStyle} />
+                                <template if:true={a1NameErrorMsg}>
+                                    <span style="color:#ea001e; font-size:12px;">{a1NameErrorMsg}</span>
+                                </template>
+                            </div>
+                            <div class="field-group">
+                                <label>Date of Birth</label>
+                                <input type="date" value={formData.a1Dob} onchange={handleChange} data-field="a1Dob" />
+                            </div>
+                        </div>
+                        <div class="field-row">
+                            <div class="field-group flex2">
+                                <label>Son / Daughter / Wife of</label>
+                                <input type="text" value={formData.a1RelativeName} onchange={handleChange} data-field="a1RelativeName" placeholder="Guardian / Spouse Name" />
+                            </div>
+                            <div class="field-group">
+                                <label>Nationality</label>
+                                <div class="radio-group">
+                                    <label class="radio-label">
+                                        <input type="radio" name="a1Nationality" value="Indian" checked={a1IsIndian} onchange={handleChange} data-field="a1Nationality" /> Indian
+                                    </label>
+                                    <label class="radio-label">
+                                        <input type="radio" name="a1Nationality" value="NRI" checked={a1IsNri} onchange={handleChange} data-field="a1Nationality" /> NRI
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="field-row">
+                            <div class="field-group">
+                                <label>PAN</label>
+                                <input type="text" value={formData.a1Pan} onchange={handleChange} data-field="a1Pan" placeholder="ABCDE1234F" maxlength="10" style={a1PanStyle} />
+                                <template if:true={a1PanError}>
+                                    <span class="field-error">{a1PanError}</span>
+                                </template>
+                            </div>
+                            <div class="field-group">
+                                <label>Aadhaar No.</label>
+                                <input type="text" value={formData.a1Aadhaar} onchange={handleChange} data-field="a1Aadhaar" placeholder="XXXX XXXX XXXX" maxlength="14" style={a1AadhaarStyle} />
+                                <template if:true={a1AadhaarError}>
+                                    <span class="field-error">{a1AadhaarError}</span>
+                                </template>
+                            </div>
+                            <div class="field-group flex2">
+                                <label>E-mail ID</label>
+                                <input type="email" value={formData.a1Email} onchange={handleChange} data-field="a1Email" placeholder="applicant@email.com" style={a1EmailStyle} />
+                                <template if:true={a1EmailError}>
+                                    <span class="field-error">{a1EmailError}</span>
+                                </template>
+                            </div>
+                        </div>
+                        <div class="field-row">
+                            <div class="field-group">
+                                <label>Mobile No.</label>
+                                <input type="tel" value={formData.a1Mobile} onchange={handleChange} data-field="a1Mobile" placeholder="+91 XXXXX XXXXX" style={a1MobileStyle} />
+                                <template if:true={a1MobileError}>
+                                    <span class="field-error">{a1MobileError}</span>
+                                </template>
+                            </div>
+                            <div class="field-group">
+                                <label>Alternative No.</label>
+                                <input type="tel" value={formData.a1AltMobile} onchange={handleChange} data-field="a1AltMobile" placeholder="+91 XXXXX XXXXX" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="applicant-block">
+                <div class="applicant-label">2nd Applicant <span class="optional-tag">(If any)</span></div>
+                <div class="applicant-inner">
+                    <div class="applicant-fields">
+                        <div class="field-row">
+                            <div class="field-group salutation">
+                                <label>Salutation</label>
+                                <select value={formData.a2Salutation} onchange={handleChange} data-field="a2Salutation">
+                                    <option value="">--</option>
+                                    <option value="Mr">Mr</option>
+                                    <option value="Ms">Ms</option>
+                                    <option value="Mrs">Mrs</option>
+                                </select>
+                            </div>
+                            <div class="field-group flex2">
+                                <label>Full Name</label>
+                                <input type="text" value={formData.a2Name} onchange={handleChange} data-field="a2Name" placeholder="Second Applicant Name" />
+                            </div>
+                            <div class="field-group">
+                                <label>Date of Birth</label>
+                                <input type="date" value={formData.a2Dob} onchange={handleChange} data-field="a2Dob" />
+                            </div>
+                        </div>
+                        <div class="field-row">
+                            <div class="field-group flex2">
+                                <label>Son / Daughter / Wife of</label>
+                                <input type="text" value={formData.a2RelativeName} onchange={handleChange} data-field="a2RelativeName" placeholder="Guardian / Spouse Name" />
+                            </div>
+                            <div class="field-group">
+                                <label>Nationality</label>
+                                <div class="radio-group">
+                                    <label class="radio-label">
+                                        <input type="radio" name="a2Nationality" value="Indian" checked={a2IsIndian} onchange={handleChange} data-field="a2Nationality" /> Indian
+                                    </label>
+                                    <label class="radio-label">
+                                        <input type="radio" name="a2Nationality" value="NRI" checked={a2IsNri} onchange={handleChange} data-field="a2Nationality" /> NRI
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="field-row">
+                            <div class="field-group">
+                                <label>PAN</label>
+                                <input type="text" value={formData.a2Pan} onchange={handleChange} data-field="a2Pan" placeholder="ABCDE1234F" maxlength="10" />
+                            </div>
+                            <div class="field-group">
+                                <label>Aadhaar No.</label>
+                                <input type="text" value={formData.a2Aadhaar} onchange={handleChange} data-field="a2Aadhaar" placeholder="XXXX XXXX XXXX" maxlength="14" />
+                            </div>
+                            <div class="field-group flex2">
+                                <label>E-mail ID</label>
+                                <input type="email" value={formData.a2Email} onchange={handleChange} data-field="a2Email" placeholder="applicant@email.com" />
+                            </div>
+                        </div>
+                        <div class="field-row">
+                            <div class="field-group">
+                                <label>Mobile No.</label>
+                                <input type="tel" value={formData.a2Mobile} onchange={handleChange} data-field="a2Mobile" placeholder="+91 XXXXX XXXXX" />
+                            </div>
+                            <div class="field-group">
+                                <label>Alternative No.</label>
+                                <input type="tel" value={formData.a2AltMobile} onchange={handleChange} data-field="a2AltMobile" placeholder="+91 XXXXX XXXXX" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="applicant-block">
+                <div class="applicant-label">3rd Applicant <span class="optional-tag">(If any)</span></div>
+                <div class="applicant-inner">
+                    <div class="applicant-fields">
+                        <div class="field-row">
+                            <div class="field-group salutation">
+                                <label>Salutation</label>
+                                <select value={formData.a3Salutation} onchange={handleChange} data-field="a3Salutation">
+                                    <option value="">--</option>
+                                    <option value="Mr">Mr</option>
+                                    <option value="Ms">Ms</option>
+                                    <option value="Mrs">Mrs</option>
+                                </select>
+                            </div>
+                            <div class="field-group flex2">
+                                <label>Full Name</label>
+                                <input type="text" value={formData.a3Name} onchange={handleChange} data-field="a3Name" placeholder="Third Applicant Name" />
+                            </div>
+                            <div class="field-group">
+                                <label>Date of Birth</label>
+                                <input type="date" value={formData.a3Dob} onchange={handleChange} data-field="a3Dob" />
+                            </div>
+                        </div>
+                        <div class="field-row">
+                            <div class="field-group flex2">
+                                <label>Son / Daughter / Wife of</label>
+                                <input type="text" value={formData.a3RelativeName} onchange={handleChange} data-field="a3RelativeName" placeholder="Guardian / Spouse Name" />
+                            </div>
+                            <div class="field-group">
+                                <label>Nationality</label>
+                                <div class="radio-group">
+                                    <label class="radio-label">
+                                        <input type="radio" name="a3Nationality" value="Indian" checked={a3IsIndian} onchange={handleChange} data-field="a3Nationality" /> Indian
+                                    </label>
+                                    <label class="radio-label">
+                                        <input type="radio" name="a3Nationality" value="NRI" checked={a3IsNri} onchange={handleChange} data-field="a3Nationality" /> NRI
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="field-row">
+                            <div class="field-group">
+                                <label>PAN</label>
+                                <input type="text" value={formData.a3Pan} onchange={handleChange} data-field="a3Pan" placeholder="ABCDE1234F" maxlength="10" />
+                            </div>
+                            <div class="field-group">
+                                <label>Aadhaar No.</label>
+                                <input type="text" value={formData.a3Aadhaar} onchange={handleChange} data-field="a3Aadhaar" placeholder="XXXX XXXX XXXX" maxlength="14" />
+                            </div>
+                            <div class="field-group flex2">
+                                <label>E-mail ID</label>
+                                <input type="email" value={formData.a3Email} onchange={handleChange} data-field="a3Email" placeholder="applicant@email.com" />
+                            </div>
+                        </div>
+                        <div class="field-row">
+                            <div class="field-group">
+                                <label>Mobile No.</label>
+                                <input type="tel" value={formData.a3Mobile} onchange={handleChange} data-field="a3Mobile" placeholder="+91 XXXXX XXXXX" />
+                            </div>
+                            <div class="field-group">
+                                <label>Alternative No.</label>
+                                <input type="tel" value={formData.a3AltMobile} onchange={handleChange} data-field="a3AltMobile" placeholder="+91 XXXXX XXXXX" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="field-group full-width">
+                <label>Address for Correspondence</label>
+                <textarea value={formData.corrAddress} onchange={handleChange} data-field="corrAddress" rows="2" placeholder="Door No., Street, Area, City, State, PIN"></textarea>
+            </div>
+            <div class="section-subheader">Permanent Address</div>
+            <div class="field-row">
+                <div class="field-group flex2">
+                    <label>Address Line 1<span style="color:red">*</span></label>
+                    <input type="text" value={formData.permLine1} onchange={handleChange} 
+                    data-field="permLine1" placeholder="Door No., Street" style={permLine1Style} />
+                    <template if:true={permLine1ErrorMsg}>
+                        <span style="color:#ea001e; font-size:12px;">{permLine1ErrorMsg}</span>
+                    </template>
+                </div>
+                <div class="field-group flex2">
+                    <label>Address Line 2<span style="color:red">*</span></label>
+                    <input type="text" value={formData.permLine2} onchange={handleChange} 
+                    data-field="permLine2" placeholder="Area / Locality" style={permLine2Style} />
+                    <template if:true={permLine2ErrorMsg}>
+                        <span style="color:#ea001e; font-size:12px;">{permLine2ErrorMsg}</span>
+                    </template>
+                </div>
+            </div>
+            <div class="field-row">
+                <div class="field-group flex2">
+                    <label>Address Line 3<span style="color:red">*</span></label>
+                    <input type="text" value={formData.permLine3} onchange={handleChange} 
+                    data-field="permLine3" placeholder="Landmark (optional)" style={permLine3Style} />
+                    <template if:true={permLine3ErrorMsg}>
+                        <span style="color:#ea001e; font-size:12px;">{permLine3ErrorMsg}</span>
+                    </template>
+                </div>
+                <div class="field-group">
+                    <label>City / Town<span style="color:red">*</span></label>
+                    <input type="text" value={formData.permCity} onchange={handleChange} 
+                    data-field="permCity" placeholder="City" style={permCityStyle} />
+                    <template if:true={permCityErrorMsg}>
+                        <span style="color:#ea001e; font-size:12px;">{permCityErrorMsg}</span>
+                    </template>
+                </div>
+            </div>
+            <div class="field-row">
+                <div class="field-group">
+                    <label>PIN<span style="color:red">*</span></label>
+                    <input type="text" value={formData.permPin} onchange={handleChange} 
+                    data-field="permPin" placeholder="PIN Code" maxlength="6" style={permPinStyle} />
+                    <template if:true={permPinErrorMsg}>
+                        <span style="color:#ea001e; font-size:12px;">{permPinErrorMsg}</span>
+                    </template>
+                </div>
+                <div class="field-group">
+                    <label>District<span style="color:red">*</span></label>
+                    <input type="text" value={formData.permDistrict} onchange={handleChange} 
+                    data-field="permDistrict" placeholder="District" style={permDistrictStyle} />
+                    <template if:true={permDistrictErrorMsg}>
+                        <span style="color:#ea001e; font-size:12px;">{permDistrictErrorMsg}</span>
+                    </template>
+                </div>
+                <div class="field-group">
+                    <label>State<span style="color:red">*</span></label>
+                    <input type="text" value={formData.permState} onchange={handleChange} 
+                    data-field="permState" placeholder="State" style={permStateStyle} />
+                    <template if:true={permStateErrorMsg}>
+                        <span style="color:#ea001e; font-size:12px;">{permStateErrorMsg}</span>
+                    </template>
+                </div>
+                <div class="field-group">
+                    <label>Country<span style="color:red">*</span></label>
+                    <input type="text" value={formData.permCountry} onchange={handleChange} 
+                    data-field="permCountry" placeholder="Country" style={permCountryStyle} />
+                    <template if:true={permCountryErrorMsg}>
+                        <span style="color:#ea001e; font-size:12px;">{permCountryErrorMsg}</span>
+                    </template>
+                </div>
+            </div>
+
+            <div class="section-header">Personal Details</div>
+
+            <div class="subsection-label">Organisation Type</div>
+            <div class="checkbox-row">
+                <template for:each={orgTypes} for:item="opt">
+                    <label key={opt} class="checkbox-label">
+                        <input type="checkbox" checked={opt.checked} onchange={handleOrgTypeChange} data-value={opt.value} /> {opt.value}
+                    </label>
+                </template>
+            </div>
+            <div class="field-group full-width">
+                <label>Others, please specify</label>
+                <input type="text" value={formData.orgTypeOther} onchange={handleChange} data-field="orgTypeOther" placeholder="Specify organisation type" />
+            </div>
+
+            <div class="subsection-label">Industry</div>
+            <div class="checkbox-row">
+                <template for:each={industries} for:item="opt">
+                    <label key={opt.value} class="checkbox-label">
+                        <input type="checkbox" checked={opt.checked} onchange={handleIndustryChange} data-value={opt.value} /> {opt.value}
+                    </label>
+                </template>
+            </div>
+            <div class="field-group full-width">
+                <label>Others, please specify</label>
+                <input type="text" value={formData.industryOther} onchange={handleChange} data-field="industryOther" placeholder="Specify industry" />
+            </div>
+
+            <div class="subsection-label">Function</div>
+            <div class="checkbox-row">
+                <template for:each={functions} for:item="opt">
+                    <label key={opt.value} class="checkbox-label">
+                        <input type="checkbox" checked={opt.checked} onchange={handleFunctionChange} data-value={opt.value} /> {opt.value}
+                    </label>
+                </template>
+            </div>
+            <div class="field-group full-width">
+                <label>Others, please specify</label>
+                <input type="text" value={formData.functionOther} onchange={handleChange} data-field="functionOther" placeholder="Specify function" />
+            </div>
+
+            <div class="field-row">
+                <div class="field-group flex2">
+                    <label>Office Address</label>
+                    <input type="text" value={formData.officeAddress} onchange={handleChange} data-field="officeAddress" placeholder="Office address" />
+                </div>
+                <div class="field-group">
+                    <label>Office Phone Number</label>
+                    <input type="tel" value={formData.officePhone} onchange={handleChange} data-field="officePhone" placeholder="+91 XXXXX XXXXX" />
+                </div>
+            </div>
+
+            <template if:true={formData.opportunityLeadSource}>
+                <div class="field-row">
+                    <div class="field-group">
+                        <label class="field-label">Lead Source</label>
+                        <div style="font-size: 14px; font-weight: 500; color: #181818; 
+                        padding: 6px 8px; background: #f4f6f9; 
+                        border-radius: 4px; border: 1px solid #dddbda;">
+                            {formData.opportunityLeadSource}
+                        </div>
+                    </div>
+                    <div class="field-group">
+                        <label class="field-label">Sub Source</label>
+                        <div style="font-size: 14px; font-weight: 500; color: #181818; 
+                        padding: 6px 8px; background: #f4f6f9; 
+                        border-radius: 4px; border: 1px solid #dddbda;">
+                            <template if:true={formData.opportunitySubSource}>
+                                {formData.opportunitySubSource}
+                            </template>
+                            <template if:false={formData.opportunitySubSource}>
+                                —
+                            </template>
+                        </div>
+                    </div>
+                </div>
+            </template>
+
+            <div class="action-row page-nav-row">
+                <button class="btn-secondary" onclick={handleReset}>Reset Form</button>
+                <button class="btn-primary btn-next" onclick={handleNextPage}>
+                    Next <span class="btn-arrow">&#8594;</span>
+                </button>
+            </div>
+
+        </template>
+
+        <template if:true={isPage2}>
+
+            <div class="section-header">Source of Funding</div>
+
+            <div class="field-row">
+                <label class="radio-label">
+                    <input type="radio" name="fundingSource" value="Bank Loan" checked={isBankLoan} onchange={handleFundingChange} /> Bank Loan
+                </label>
+                <label class="radio-label">
+                    <input type="radio" name="fundingSource" value="Self Funding" checked={isSelfFunding} onchange={handleFundingChange} /> Self Funding
+                </label>
+            </div>
+
+            <div class="subsection-label" style="margin-top:12px;">List of Banks</div>
+            <div class="radio-row">
+                <template for:each={banks} for:item="bank">
+                    <label key={bank.value} class="radio-label">
+                        <input type="radio" name="selectedBank" value={bank.value} checked={bank.checked} onchange={handleBankChange} /> {bank.value}
+                    </label>
+                </template>
+            </div>
+            <div class="field-group">
+                <label>Others (Bank)</label>
+                <input type="text" value={formData.bankOther} onchange={handleChange} data-field="bankOther" placeholder="Specify bank name" />
+            </div>
+
+            <div class="subsection-label" style="margin-top:16px;">Payment Details</div>
+            <div class="info-label">Earnest Money Deposited</div>
+
+            <div class="field-row" style="align-items:center; gap:16px;">
+                <label class="radio-label">
+                    <input type="radio" name="paymentMethod" value="Cheque / Draft" checked={isPayCheque} onchange={handlePayMethodChange} /> Cheque / Draft
+                </label>
+                <label class="radio-label">
+                    <input type="radio" name="paymentMethod" value="NEFT / RTGS" checked={isPayNeft} onchange={handlePayMethodChange} /> NEFT / RTGS
+                </label>
+                <label class="radio-label">
+                    <input type="radio" name="paymentMethod" value="Credit / Debit Card" checked={isPayCard} onchange={handlePayMethodChange} /> Credit / Debit Card
+                </label>
+            </div>
+
+            <div class="field-row">
+                <div class="field-group flex2">
+                    <label>Cheque / Draft / Transaction No.</label>
+                    <input type="text" value={formData.transactionNo} onchange={handleChange} data-field="transactionNo" placeholder="Transaction / Cheque number" />
+                </div>
+                <div class="field-group">
+                    <label>Amount (₹)</label>
+                    <input type="number" value={formData.payAmount} onchange={handleChange} data-field="payAmount" placeholder="0.00" />
+                </div>
+            </div>
+            <div class="field-row">
+                <div class="field-group">
+                    <label>Date</label>
+                    <input type="date" value={formData.payDate} onchange={handleChange} data-field="payDate" />
+                </div>
+                <div class="field-group">
+                    <label>Bank</label>
+                    <input type="text" value={formData.payBank} onchange={handleChange} data-field="payBank" placeholder="Bank name" />
+                </div>
+                <div class="field-group">
+                    <label>Branch</label>
+                    <input type="text" value={formData.payBranch} onchange={handleChange} data-field="payBranch" placeholder="Branch name" />
+                </div>
+            </div>
+
+            <div class="subsection-label" style="margin-top:16px;">Escrow Account Details</div>
+            <div class="escrow-table">
+                <div class="escrow-row">
+                    <span class="escrow-key">Name of the Bank</span><p class="escrow-val">{escrowBankName}</p>
+                </div>
+                <div class="escrow-row">
+                    <span class="escrow-key">Account Name</span><p class="escrow-val">{escrowAccountName}</p>
+                </div>
+                <div class="escrow-row">
+                    <span class="escrow-key">Branch Address</span><p class="escrow-val">{escrowBranchAddress}</p>
+                </div>
+                <div class="escrow-row">
+                    <span class="escrow-key">Account Number</span><p class="escrow-val">{escrowAccountNumber}</p>
+                </div>
+                <div class="escrow-row">
+                    <span class="escrow-key">IFSC Code</span><p class="escrow-val">{escrowIfscCode}</p>
+                </div>
+            </div>
+
+            <div class="subsection-label" style="margin-top:16px;">Payment Schedule</div>
+            <div class="escrow-table">
+                <div class="escrow-row">
+                    <span class="escrow-key">Booking Amount</span><span class="escrow-val">(Non-interest bearing): 10% of the Sale Consideration</span>
+                </div>
+                <div class="escrow-row">
+                    <span class="escrow-key">Agreement Amount</span><span class="escrow-val">20% of the Sale Consideration (Including Booking Amount)</span>
+                </div>
+                <div class="escrow-row">
+                    <span class="escrow-key">Tax Deducted at Source (TDS)</span><span class="escrow-val">TDS under Section 194-IA, at the rate of 1% of the total sale consideration, shall be applicable in the event the consideration exceeds the threshold limit of ₹50,00,000 as prescribed under the Income Tax Act.</span>
+                </div>
+                <div class="escrow-row">
+                    <span class="escrow-key">Balance Amount</span><span class="escrow-val">On or Before the Sale Deed Registration</span>
+                </div>
+            </div>
+
+            <div class="booking-container">
+                <div
+                    style="text-align: justify; margin-bottom: 16px; font-size: 12px; line-height: 1.7; color: #181818; margin-top: 30px">
+                    Pursuant to the Purchaser's request to reserve the intended 'Unit' to buy,
+                    the Purchaser undertakes to adhere to the following terms and conditions,
+                    which are to be read in conjunction with the entire Booking Form.
+                </div>
+
+                <div
+                    style="text-align: justify; margin-bottom: 16px; font-size: 12px; line-height: 1.7; color: #181818;">
+                    The first Purchaser and any additional Purchasers (if applicable) will
+                    hereinafter be referred to as the "Purchaser" collectively. Joint Purchasers
+                    will be jointly and severally liable under the terms and conditions of this
+                    Booking Form. Where there is more than one Purchaser, any notice properly
+                    served on the first Purchaser named in this Booking Form shall be deemed to
+                    have been properly served on all of the Purchasers.
+                </div>
+
+                <div style="text-align: justify; font-size: 12px; line-height: 1.7; color: #181818;">
+                    This Booking Form including its terms and conditions is intended to serve as
+                    a confirmation of interest by the Purchaser to purchase the said 'Unit' in
+                    accordance with the terms and conditions contained herein.
+                </div>
+            </div>
+            <div class="section-header">Terms &amp; Conditions</div>
+
+            <div class="tnc-block">
+                <template for:each={termsAndConditions} for:item="term">
+                    <div key={term.id} class="tnc-item">
+                        <span class="tnc-num">{term.id}.</span>
+                        <div>
+                            <span class="tnc-title">{term.title}</span>
+                            <p class="tnc-body">{term.body}</p>
+                        </div>
+                    </div>
+                </template>
+            </div>
+
+            <div class="section-header">Declarations</div>
+
+            <div class="declaration-block">
+                <label class="checkbox-label declaration-item">
+                    <input type="checkbox" checked={formData.decl1} onchange={handleChange} data-field="decl1" data-type="checkbox" required/>
+                    <span>I / We confirm all the details given above are true to my / our knowledge and I / We have gone through the terms and conditions stated above and agree to the same.</span>
+                </label>
+                <label class="checkbox-label declaration-item">
+                    <input type="checkbox" checked={formData.decl2} onchange={handleChange} data-field="decl2" data-type="checkbox" required/>
+                    <span>I / We agree to remit 1% TDS under Section 194-IA to the concerned authorities with each instalment, if the Agreement value is 50 lakhs and above.</span>
+                </label>
+                <label class="checkbox-label declaration-item">
+                    <input type="checkbox" checked={formData.decl3} onchange={handleChange} data-field="decl3" data-type="checkbox" required/>
+                    <span>I / We also hereby undertake to promptly notify you of any change in my / our residential address and / or details for communication.</span>
+                </label>
+            </div>
+
+            <div class="subsection-label">NRI / PIO / OCI Declaration</div>
+            <div class="declaration-block">
+                <label class="checkbox-label declaration-item">
+                    <input type="checkbox" checked={formData.declNri} onchange={handleChange} data-field="declNri" data-type="checkbox" required/>
+                    <span>I / We do hereby declare that I am / we are NRI / PIO / OCI as on date and affirm that the payment of the sale consideration to the Company for the purchase of immovable property in India will be made through normal banking channels in compliance with FEMA, 1999.</span>
+                </label>
+            </div>
+
+            <div class="section-header">Signatures</div>
+
+            <div class="signature-grid">
+                <div class="signature-block">
+                    <div class="field-row">
+                        <div class="field-group">
+                            <label>Date</label>
+                            <input type="date" value={formData.sig1Date} onchange={handleChange} data-field="sig1Date" />
+                        </div>
+                        <div class="field-group">
+                            <label>Place</label>
+                            <input type="text" value={formData.sig1Place} onchange={handleChange} data-field="sig1Place" placeholder="City" />
+                        </div>
+                    </div>
+                    <div class="sig-box-label">1st Applicant's Signature</div>
+                    <div class="sig-box"></div>
+                </div>
+                <div class="signature-block">
+                    <div class="field-row">
+                        <div class="field-group">
+                            <label>Date</label>
+                            <input type="date" value={formData.sig2Date} onchange={handleChange} data-field="sig2Date" />
+                        </div>
+                        <div class="field-group">
+                            <label>Place</label>
+                            <input type="text" value={formData.sig2Place} onchange={handleChange} data-field="sig2Place" placeholder="City" />
+                        </div>
+                    </div>
+                    <div class="sig-box-label">2nd Applicant's Signature</div>
+                    <div class="sig-box"></div>
+                </div>
+                <div class="signature-block">
+                    <div class="field-row">
+                        <div class="field-group">
+                            <label>Date</label>
+                            <input type="date" value={formData.sig3Date} onchange={handleChange} data-field="sig3Date" />
+                        </div>
+                        <div class="field-group">
+                            <label>Place</label>
+                            <input type="text" value={formData.sig3Place} onchange={handleChange} data-field="sig3Place" placeholder="City" />
+                        </div>
+                    </div>
+                    <div class="sig-box-label">3rd Applicant's Signature</div>
+                    <div class="sig-box"></div>
+                </div>
+            </div>
+
+            <div class="company-sig-row">
+                <div class="company-sig-block">
+                    <div class="sig-box large-sig-box"></div>
+                    <div class="company-sig-label">Property Advisor</div>
+                </div>
+                <div class="company-sig-block">
+                    <div class="sig-box large-sig-box"></div>
+                    <div class="company-sig-label">Finance Manager</div>
+                </div>
+                <div class="company-sig-block">
+                    <div class="sig-box large-sig-box"></div>
+                    <div class="company-sig-label">Business Head</div>
+                </div>
+            </div>
+
+            <div class="section-header">Required Documents Checklist</div>
+
+            <template if:false={hasAnyFundingSelected}>
+                <div class="doc-hint-banner">
+                    <span class="doc-hint-icon">&#9432;</span>
+                    Please select a <strong>Source of Funding</strong> above to see the required documents.
+                </div>
+            </template>
+
+            <template if:true={hasAnyFundingSelected}>
+                <div class="doc-table">
+                    <div class="doc-table-header">
+                        <span>Category</span>
+                        <span>Required Documents</span>
+                    </div>
+                    <template for:each={visibleDocumentCategories} for:item="cat">
+                        <div key={cat.category} class="doc-table-row">
+                            <div class="doc-cat">
+                                <strong>{cat.category}</strong>
+                                <template if:true={cat.note}>
+                                    <span class="doc-note">{cat.note}</span>
+                                </template>
+                            </div>
+                            <div class="doc-items">
+                                <template for:each={cat.docs} for:item="doc">
+                                    <div key={doc.id} class="doc-item-row">
+                                        <div class="doc-item-header">
+                                            <label class="checkbox-label doc-check-item">
+                                                <input type="checkbox"
+                                                    checked={doc.checked}
+                                                    onchange={handleDocCheck}
+                                                    data-cat={cat.category}
+                                                    data-id={doc.id} />
+                                                {doc.label}<template if:true={cat.isMandatory}><span style="color:red"> *</span></template>
+                                            </label>
+                                        </div>
+
+                                        <template if:true={cat.isKycCategory}>
+                                        <div class="doc-upload-row">
+                                            <label class="doc-upload-btn">
+                                                <span class="doc-upload-icon">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                        <polyline points="16 16 12 12 8 16"></polyline>
+                                                        <line x1="12" y1="12" x2="12" y2="21"></line>
+                                                        <path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"></path>
+                                                    </svg>
+                                                </span>
+                                                <span class="doc-upload-text">Upload file(s)<template if:true={cat.isMandatory}><span style="color:red"> *</span></template></span>
+                                                <input
+                                                    type="file"
+                                                    multiple
+                                                    class="upload-input"
+                                                    onchange={handleDocFileUpload}
+                                                    data-cat={cat.category}
+                                                    data-doc-id={doc.id}
+                                                    accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
+                                                />
+                                            </label>
+
+                                            <template if:true={doc.hasUploadedFiles}>
+                                                <ul class="uploaded-file-list">
+                                                    <template for:each={doc.uploadedFiles} for:item="uf">
+                                                        <li key={uf.name} class="uploaded-file-item">
+                                                            <span class="file-status-icon">
+                                                                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                                                    <polyline points="20 6 9 17 4 12"></polyline>
+                                                                </svg>
+                                                            </span>
+                                                            <span class="file-name">{uf.name}</span>
+                                                            <button class="file-remove-btn"
+                                                                onclick={handleRemoveDocFile}
+                                                                data-cat={cat.category}
+                                                                data-doc-id={doc.id}
+                                                                data-name={uf.name}
+                                                                title="Remove file">
+                                                                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                                                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                                                                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                                                                </svg>
+                                                            </button>
+                                                        </li>
+                                                    </template>
+                                                </ul>
+                                            </template>
+                                        </div>
+                                        </template>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </template>
+
+            <div class="action-row page-nav-row">
+                <button class="btn-secondary" onclick={handlePrevPage}>
+                    <span class="btn-arrow">&#8592;</span> Back
+                </button>
+                <button class="btn-secondary" onclick={handleReset}>Reset Form</button>
+                <button class="btn-download" onclick={handleDownloadPdf} disabled={isGeneratingPdf}>
+                    <template if:true={isGeneratingPdf}>
+                        <span class="btn-spinner"></span> Generating...
+                    </template>
+                    <template if:false={isGeneratingPdf}>
+                        <span class="btn-icon-pdf">&#8659;</span> Download PDF
+                    </template>
+                </button>
+                <button class="btn-primary" onclick={handleSubmit} disabled={isSaving}>
+                    <template if:true={isSaving}>
+                        <span class="btn-spinner"></span> Saving...
+                    </template>
+                    <template if:false={isSaving}>
+                        Submit Booking
+                    </template>
+                </button>
+            </div>
+
+        </template>
+
+        <template if:true={showToast}>
+            <div class="toast">
+                <span class="toast-icon">&#10003;</span> {toastMessage}
+            </div>
+        </template>
+
+    </div>
+</template>

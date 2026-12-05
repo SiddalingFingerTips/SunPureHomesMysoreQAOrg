@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Basic_Value_for_GST__c</fullName>
+    <description>[APARTMENT - FORMULA] Apartment Basic Value minus 1/3 Land Component (the part GST is charged on). Blank for plots and villas.</description>
+    <formula>Apartment_Basic_Value__c -  X1_3_Land_Component__c</formula>
+    <inlineHelpText>APARTMENT (auto): Basic Value minus the 1/3 land component.</inlineHelpText>
+    <label>Basic Value for GST</label>
+    <precision>18</precision>
+    <required>false</required>
+    <scale>2</scale>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Currency</type>
+</CustomField>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Maintenance_Charges_For_2yrs__c</fullName>
+    <description>[VILLA - AUTO] Filled on save: Total Maintenance Charge (For 2yr) (Site Area x 2 x 24) / (1 + Maintenance GST Percent / 100) from Unit Price Setting. Used in GST on Maintenance Charge (18%) and Total TDS. Blank for apartments and plots.</description>
+    <inlineHelpText>VILLA (auto): Site Area x 2 x 24 months, without the 18% GST.</inlineHelpText>
+    <label>Maintenance Charges (For 2yrs)</label>
+    <precision>18</precision>
+    <required>false</required>
+    <scale>2</scale>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Currency</type>
+</CustomField>

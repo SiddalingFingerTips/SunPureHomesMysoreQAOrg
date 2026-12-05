@@ -1,0 +1,18 @@
+.qr-card { padding: 1rem 1.25rem 1.25rem; border-radius: 1rem; position: relative; }
+.qr-title { color: #032d60; font-size: 1.125rem; margin-bottom: 1rem; }
+.qr-spinner { position: relative; min-height: 3rem; }
+.qr-frame { width: 232px; max-width: 100%; margin: 0 auto; padding: .5rem; border: 1px solid #d8dde6; border-radius: .75rem; background: #fff; }
+.qr-image { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+.qr-caption { text-align: center; color: #5c5c5c; font-size: .8125rem; margin: .75rem 0 1rem; }
+.notice { text-align: center; font-weight: 600; margin: .5rem 0; }
+.notice.pending { color: #a96404; }
+.notice.closed { color: #706e6b; }
+.qr-actions { display: flex; justify-content: center; flex-wrap: wrap; }
+.qr-gap { gap: .5rem; }
+.pill { display: inline-flex; align-items: center; gap: .5rem; border: none; color: #fff; font-weight: 700; padding: .55rem 1.25rem; cursor: pointer; }
+.pill:disabled { opacity: .6; cursor: default; }
+.pill-email { background: #1b76d3; border-radius: 2rem 0 0 2rem; }
+.pill-whatsapp { background: #0f7b6c; border-radius: 0 2rem 2rem 0; }
+@media (max-width: 480px) {
+    .pill { flex: 1 1 100%; justify-content: center; border-radius: 2rem; margin-top: .5rem; }
+}

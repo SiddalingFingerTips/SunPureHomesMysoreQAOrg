@@ -1,0 +1,44 @@
+<apex:page controller="UserLeadReportController"
+           renderAs="pdf"
+           applyBodyTag="false"
+           showHeader="false"
+           sidebar="false">
+    <html>
+    <head>
+        <style>
+            body  { font-family: Arial, sans-serif; font-size: 11px; }
+            h2    { color: #0070d2; }
+            table { width: 100%; border-collapse: collapse; }
+            th    { background: #0070d2; color: #fff; padding: 6px; }
+            td    { padding: 6px; border: 1px solid #ddd; }
+            tr:nth-child(even) td { background: #f0f7ff; }
+        </style>
+    </head>
+    <body>
+        <h2>Daily Lead Report</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Lead Name</th>
+                    <th>Project</th>
+                    <th>City</th>
+                    <th>Customer Response</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Uses vfLeadRows (List<VfLeadRow>) not leadReport -->
+                <apex:repeat value="{!vfLeadRows}" var="row">
+                    <tr>
+                        <td>{!row.leadDate}</td>
+                        <td>{!row.leadName}</td>
+                        <td>{!row.projectName}</td>
+                        <td>{!row.city}</td>
+                        <td>{!row.customerResponse}</td>
+                    </tr>
+                </apex:repeat>
+            </tbody>
+        </table>
+    </body>
+    </html>
+</apex:page>

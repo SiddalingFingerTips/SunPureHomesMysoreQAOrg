@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Genral__c</fullName>
+    <label>Genral</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Print Ads</fullName>
+                <default>false</default>
+                <label>Print Ads</label>
+            </value>
+            <value>
+                <fullName>Social Media</fullName>
+                <default>false</default>
+                <label>Social Media</label>
+            </value>
+            <value>
+                <fullName>Sunpurehomes website</fullName>
+                <default>false</default>
+                <label>Sunpurehomes website</label>
+            </value>
+            <value>
+                <fullName>Hoardings</fullName>
+                <default>false</default>
+                <label>Hoardings</label>
+            </value>
+            <value>
+                <fullName>Other Outdoor</fullName>
+                <default>false</default>
+                <label>Other Outdoor</label>
+            </value>
+            <value>
+                <fullName>Promotional SMS/e-mail</fullName>
+                <default>false</default>
+                <label>Promotional SMS/e-mail</label>
+            </value>
+            <value>
+                <fullName>Television</fullName>
+                <default>false</default>
+                <label>Television</label>
+            </value>
+            <value>
+                <fullName>Radio</fullName>
+                <default>false</default>
+                <label>Radio</label>
+            </value>
+            <value>
+                <fullName>Expo</fullName>
+                <default>false</default>
+                <label>Expo</label>
+            </value>
+            <value>
+                <fullName>Word of Mouth</fullName>
+                <default>false</default>
+                <label>Word of Mouth</label>
+            </value>
+            <value>
+                <fullName>Flute Board</fullName>
+                <default>false</default>
+                <label>Flute Board</label>
+            </value>
+            <value>
+                <fullName>Events / NRI Expo</fullName>
+                <default>false</default>
+                <label>Events / NRI Expo</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

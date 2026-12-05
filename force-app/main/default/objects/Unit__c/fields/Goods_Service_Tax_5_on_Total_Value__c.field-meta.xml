@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Goods_Service_Tax_5_on_Total_Value__c</fullName>
+    <description>[APARTMENT - FORMULA] 5% GST on Basic Value for GST, rounded up. Blank for plots and villas.</description>
+    <formula>CEILING(Basic_Value_for_GST__c * (5/100))</formula>
+    <inlineHelpText>APARTMENT (auto): 5% GST on Basic Value for GST.</inlineHelpText>
+    <label>Goods &amp; Service Tax @ 5% on Total Value</label>
+    <precision>18</precision>
+    <required>false</required>
+    <scale>2</scale>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Currency</type>
+</CustomField>

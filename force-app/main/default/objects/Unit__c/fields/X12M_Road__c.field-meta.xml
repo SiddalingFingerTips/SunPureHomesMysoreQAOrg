@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>X12M_Road__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>[PLOT - INFO] Tick when the plot is on a 12 m road. Information only; the premium amount goes in 12M Road Price.</description>
+    <inlineHelpText>PLOT: tick if on a 12 m road (information only - enter the amount in 12M Road Price).</inlineHelpText>
+    <label>12M Road</label>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>

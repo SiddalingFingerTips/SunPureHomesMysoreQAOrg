@@ -1,0 +1,72 @@
+<apex:page controller="UserWiseDailyReportPdfController" 
+    renderAs="pdf" 
+    applyHtmlTag="false"
+    showHeader="false"
+    sidebar="false"
+    standardStylesheets="false">
+
+    <html>
+        <head>
+            <style>
+                body {
+                    font-family: Arial, sans-serif;
+                    font-size: 11px;
+                    padding: 20px;
+                }
+                h2 {
+                    margin-bottom: 10px;
+                    font-size: 14px;
+                }
+                table {
+                    border-collapse: collapse;
+                    width: 100%;
+                }
+                th, td {
+                    border: 1px solid #999;
+                    padding: 5px 8px;
+                    text-align: left;
+                }
+                th {
+                    background-color: #f0f0f0;
+                    font-weight: bold;
+                }
+                tr:nth-child(even) {
+                    background-color: #fafafa;
+                }
+            </style>
+        </head>
+        <body>
+            <h2>User Wise Daily Report - <apex:outputText value="{!todayDate}"/></h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Team Member</th>
+                        <th>All Leads</th>
+                        <th>Not Called</th>
+                        <th>RNR</th>
+                        <th>Poor</th>
+                        <th>Follow Up</th>
+                        <th>Site Visit Scheduled</th>
+                        <th>Site Visit Done</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <apex:repeat value="{!reportData}" var="row">
+                        <tr>
+                            <td><apex:outputText value="{!todayDate}"/></td>
+                            <td><apex:outputText value="{!row.userName}"/></td>
+                            <td><apex:outputText value="{!row.todayLeads}"/></td>
+                            <td><apex:outputText value="{!row.notCalled}"/></td>
+                            <td><apex:outputText value="{!row.rnr}"/></td>
+                            <td><apex:outputText value="{!row.poor}"/></td>
+                            <td><apex:outputText value="{!row.followUp}"/></td>
+                            <td><apex:outputText value="{!row.siteVisitScheduled}"/></td>
+                            <td><apex:outputText value="{!row.siteVisitDone}"/></td>
+                        </tr>
+                    </apex:repeat>
+                </tbody>
+            </table>
+        </body>
+    </html>
+</apex:page>

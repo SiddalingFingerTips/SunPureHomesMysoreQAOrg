@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Site Visit Confirmation</title>
+</head>
+<body style="margin:0;padding:0;background-color:#f8f8f8;font-family:Arial,Helvetica,sans-serif;">
+
+<table width="100%" cellpadding="0" cellspacing="0" style="background:#f8f8f8;padding:30px 0;">
+<tr>
+<td align="center">
+
+<table width="650" cellpadding="0" cellspacing="0" style="background:#ffffff;border-radius:12px;overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,0.08);">
+
+
+<!-- Header -->
+<tr>
+    <td style="background:linear-gradient(135deg,#1d1d1d,#3a3a3a);padding:40px;text-align:center;">
+        <img src="https://energy-drive-4843--c.vf.force.com/resource/1777551248000/SunpureLogo" alt="Sunpure Homes" style="max-width:180px;">
+        <h1 style="color:#E3AF1E;margin-top:20px;font-size:30px;font-weight:600;">
+            Site Visit Confirmed
+        </h1>
+        <p style="color:#ffffff;font-size:16px;margin-top:10px;">
+            Your journey towards conscious luxury begins here.
+        </p>
+    </td>
+</tr>
+
+<!-- Welcome -->
+<tr>
+    <td style="padding:40px;">
+        <p style="font-size:18px;color:#333333;">
+            Dear <strong>{!Site_Visit__c.Customer_Name__c}</strong>,
+        </p>
+
+        <p style="font-size:15px;line-height:28px;color:#555555;">
+            Thank you for your interest in <strong>Sunpure Homes</strong>. We are delighted to confirm your scheduled site visit and look forward to introducing you to a lifestyle thoughtfully designed around comfort, elegance, and modern living.
+        </p>
+
+        <!-- Visit Details Card -->
+        <table width="100%" cellpadding="0" cellspacing="0" style="background:#faf7ef;border-left:4px solid #E3AF1E;border-radius:8px;margin:30px 0;">
+            <tr>
+                <td style="padding:25px;">
+                    <h3 style="margin:0;color:#1d1d1d;">Visit Details</h3>
+
+                    <p style="margin:15px 0 5px;color:#555;">
+                        <strong>Date & Time:</strong> {!Site_Visit__c.Scheduled_Date_Time__c}
+                    </p>
+                     <p style="margin:15px 0 5px;color:#555;">
+                        <strong>Sales Manager:</strong> {!Site_Visit__c.OwnerFullName}
+                    </p>
+
+                    <p style="margin:15px 0;color:#555;">
+                        <strong>Project:</strong> {!Site_Visit__c.Project__c} </p>
+
+                </td>
+            </tr>
+        </table>
+
+
+        <p style="font-size:15px;line-height:28px;color:#555555;">
+            Our Sales manager will be available to personally guide you through the project, answer your questions, and help you explore the thoughtfully designed spaces, premium amenities, and vibrant community that define Sunpure Homes.
+        </p>
+
+
+        <p style="font-size:15px;line-height:28px;color:#555555;">
+            If you need to reschedule or require any assistance prior to your visit, please feel free to contact us.
+        </p>
+
+        <p style="font-size:15px;line-height:28px;color:#555555;">
+            We look forward to welcoming you and helping you discover a home that complements your aspirations.
+        </p>
+
+        <p style="margin-top:30px;color:#333333;">
+            Warm Regards,<br>
+            <strong>Sunpure Homes Team</strong><br>
+        </p>
+    </td>
+</tr>
+
+<!-- Footer -->
+<tr>
+    <td style="background:#1d1d1d;padding:25px;text-align:center;">
+        <p style="color:#ffffff;margin:0;font-size:13px;">
+            Crafting Exceptional Lifestyle Experiences
+        </p>
+
+        <p style="color:#bdbdbd;margin-top:10px;font-size:12px;">
+            © Sunpure Homes. All Rights Reserved.
+        </p>
+    </td>
+</tr>
+```
+
+</table>
+
+</td>
+</tr>
+</table>
+
+</body>
+</html>

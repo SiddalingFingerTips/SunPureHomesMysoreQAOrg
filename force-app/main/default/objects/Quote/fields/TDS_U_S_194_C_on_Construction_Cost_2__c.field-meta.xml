@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>TDS_U_S_194_C_on_Construction_Cost_2__c</fullName>
+    <description>2% TDS u/s 194-C on the basic construction cost = construction cost after discount without its 5% GST (/1.05), as in the cost sheet Excel.</description>
+    <formula>Construction_Cost_after_discount__c / 1.05 * 0.02</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <inlineHelpText>2% TDS u/s 194-C on basic construction cost = Construction Cost after Discount / 1.05 (removes 5% GST) x 2%.</inlineHelpText>
+    <label>TDS U/S 194 C (on Construction Cost) @ 2</label>
+    <precision>18</precision>
+    <required>false</required>
+    <scale>2</scale>
+    <trackHistory>false</trackHistory>
+    <type>Currency</type>
+</CustomField>

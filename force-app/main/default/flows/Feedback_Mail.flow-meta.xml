@@ -1,0 +1,446 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <actionCalls>
+        <description>Feedback form email to the customer&apos;s Primary Email, CC Sales Manager, the Sales Manager&apos;s Manager and the Sales Coordinator (Lead Owner); logged on the Site Visit activity timeline.</description>
+        <name>send_feedback_email</name>
+        <label>send feedback email</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <actionName>emailSimple</actionName>
+        <actionType>emailSimple</actionType>
+        <faultConnector>
+            <targetReference>Log_Feedback_Mail_Error</targetReference>
+        </faultConnector>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>composeEmailContent</name>
+            <value>
+                <stringValue>True</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailAddresses</name>
+            <value>
+                <elementReference>customerEmail</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>ccRecipientAddressList</name>
+            <value>
+                <elementReference>ccEmails</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>senderType</name>
+            <value>
+                <elementReference>feedbackSenderType</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>senderAddress</name>
+            <value>
+                <elementReference>feedbackSenderAddress</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailSubject</name>
+            <value>
+                <elementReference>feedbackSubject</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailBody</name>
+            <value>
+                <elementReference>feedbackBody</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>sendRichBody</name>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>relatedRecordId</name>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>logEmailOnSend</name>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </inputParameters>
+        <nameSegment>emailSimple</nameSegment>
+        <offset>0</offset>
+        <versionString>1.0.1</versionString>
+    </actionCalls>
+    <apiVersion>66.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <decisions>
+        <name>Check_email_field</name>
+        <label>Check email field</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
+        <rules>
+            <name>Email_Present</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.Lead__r.Primary_Email_Id__c</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.Feedback_URL__c</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Get_Site_Visit_Setting</targetReference>
+            </connector>
+            <label>Primary Email and Feedback link present (First Visit and Revisit)</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Check_Lead_status</name>
+        <label>Check Lead status</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Check_email_field</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Lead unchanged</defaultConnectorLabel>
+        <rules>
+            <name>Lead_Not_Yet_Visit_Completed</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.Lead__c</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.Lead__r.Status</leftValueReference>
+                <operator>NotEqualTo</operator>
+                <rightValue>
+                    <stringValue>Site Visit Completed</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.Lead__r.Status</leftValueReference>
+                <operator>NotEqualTo</operator>
+                <rightValue>
+                    <stringValue>Qualified</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>update_related_lead</targetReference>
+            </connector>
+            <label>Lead not yet Site Visit Completed or Qualified</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Lead_Back_To_Interested</name>
+        <label>Lead back to Interested?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>Lead unchanged</defaultConnectorLabel>
+        <rules>
+            <name>No_Other_Open_Visit</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Other_Open_Visit</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.Lead__r.Status</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Site Visit Scheduled</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Update_Lead_Interested</targetReference>
+            </connector>
+            <label>No other scheduled visit, Lead at Site Visit Scheduled</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Visit_Outcome</name>
+        <label>Visit outcome</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>No action</defaultConnectorLabel>
+        <rules>
+            <name>Visit_Completed</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.Status__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Completed</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Check_Lead_status</targetReference>
+            </connector>
+            <label>Completed</label>
+        </rules>
+        <rules>
+            <name>Visit_Cancelled_Or_Missed</name>
+            <conditionLogic>1 AND (2 OR 3)</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.Lead__c</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.Status__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Cancelled</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.Status__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Missed</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Get_Other_Open_Visit</targetReference>
+            </connector>
+            <label>Cancelled or Missed</label>
+        </rules>
+    </decisions>
+    <description>Site Visit -&gt; Lead Status. The first visit of a Lead that is Completed (any visit type, also created as Completed) moves the Lead to Site Visit Completed; later visits / revisits do not change it (Lead already Site Visit Completed or Qualified). The feedback form email (Send Email action, logged on the Site Visit) is sent for every completed First Visit and Revisit (one form: siteVisitFeedbackForm), to the Lead Primary Email from the official sender, CC Sales Manager, their Manager and the Sales Coordinator. A Cancelled / Missed visit moves a Site Visit Scheduled Lead back to Interested when it has no other Scheduled / Rescheduled visit.</description>
+    <environments>Default</environments>
+    <formulas>
+        <description>CC: Sales Manager, the Sales Manager&apos;s Manager and the Sales Coordinator (= Lead Owner), blanks and repeats skipped, comma-separated.</description>
+        <name>ccEmails</name>
+        <dataType>String</dataType>
+        <expression>SUBSTITUTE(TRIM(IF(ISBLANK({!$Record.Lead__r.Sales_Manager__r.Email}), &quot;&quot;, {!$Record.Lead__r.Sales_Manager__r.Email} &amp; &quot; &quot;) &amp; IF(OR(ISBLANK({!$Record.Lead__r.Sales_Manager__r.Manager.Email}), {!$Record.Lead__r.Sales_Manager__r.Manager.Email} = {!$Record.Lead__r.Sales_Manager__r.Email}), &quot;&quot;, {!$Record.Lead__r.Sales_Manager__r.Manager.Email} &amp; &quot; &quot;) &amp; IF(OR(ISBLANK({!$Record.Lead__r.Sales_Coordinator__r.Email}), {!$Record.Lead__r.Sales_Coordinator__r.Email} = {!$Record.Lead__r.Sales_Manager__r.Email}, {!$Record.Lead__r.Sales_Coordinator__r.Email} = {!$Record.Lead__r.Sales_Manager__r.Manager.Email}), &quot;&quot;, {!$Record.Lead__r.Sales_Coordinator__r.Email})), &quot; &quot;, &quot;,&quot;)</expression>
+    </formulas>
+    <formulas>
+        <name>closeDate</name>
+        <dataType>Date</dataType>
+        <expression>TODAY() + 10</expression>
+    </formulas>
+    <formulas>
+        <description>To: the customer&apos;s Primary Email (Lead).</description>
+        <name>customerEmail</name>
+        <dataType>String</dataType>
+        <expression>{!$Record.Lead__r.Primary_Email_Id__c}</expression>
+    </formulas>
+    <formulas>
+        <description>Official sender (verified Organization-Wide Email Address) from Org Email Setting.Sender_Address__c.</description>
+        <name>feedbackSenderAddress</name>
+        <dataType>String</dataType>
+        <expression>{!Get_Site_Visit_Setting.Sender_Address__c}</expression>
+    </formulas>
+    <formulas>
+        <description>Org-Wide sender when Site Visit Setting names one, otherwise the running user.</description>
+        <name>feedbackSenderType</name>
+        <dataType>String</dataType>
+        <expression>IF(ISBLANK({!Get_Site_Visit_Setting.Sender_Address__c}), &quot;CurrentUser&quot;, &quot;OrgWideEmailAddress&quot;)</expression>
+    </formulas>
+    <formulas>
+        <name>oppName</name>
+        <dataType>String</dataType>
+        <expression>{!$Record.Lead__r.FirstName} +&quot; &quot;+ {!$Record.Lead__r.LastName} + &quot;-&quot;+{!$Record.Lead__r.Project__r.Name}</expression>
+    </formulas>
+    <interviewLabel>Feedback Mail and Lead Visit Status {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Feedback Mail and Lead Visit Status</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordCreates>
+        <description>The feedback email failed: log it (Integration Log) and let the Site Visit save.</description>
+        <name>Log_Feedback_Mail_Error</name>
+        <label>Log feedback mail error</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <inputAssignments>
+            <field>Apex_Class__c</field>
+            <value>
+                <stringValue>Flow: Feedback_Mail</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Error_Message__c</field>
+            <value>
+                <elementReference>$Flow.FaultMessage</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Status_Code__c</field>
+            <value>
+                <stringValue>EMAIL</stringValue>
+            </value>
+        </inputAssignments>
+        <object>Integration_Log__c</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordCreates>
+    <recordLookups>
+        <name>Get_Other_Open_Visit</name>
+        <label>Get other scheduled visit of the Lead</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Lead_Back_To_Interested</targetReference>
+        </connector>
+        <filterLogic>1 AND 2 AND (3 OR 4)</filterLogic>
+        <filters>
+            <field>Lead__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.Lead__c</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>Id</field>
+            <operator>NotEqualTo</operator>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>Status__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Scheduled</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Status__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Rescheduled</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Site_Visit__c</object>
+        <queriedFields>Id</queriedFields>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>Org Email Setting (Default): the company sender of every CRM email.</description>
+        <name>Get_Site_Visit_Setting</name>
+        <label>Get Site Visit Setting</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>send_feedback_email</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Default</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Org_Email_Setting__mdt</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordUpdates>
+        <name>Update_Lead_Interested</name>
+        <label>Lead back to Interested</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.Lead__c</elementReference>
+            </value>
+        </filters>
+        <inputAssignments>
+            <field>Status</field>
+            <value>
+                <stringValue>Interested</stringValue>
+            </value>
+        </inputAssignments>
+        <object>Lead</object>
+    </recordUpdates>
+    <recordUpdates>
+        <name>update_related_lead</name>
+        <label>update related lead</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Check_email_field</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.Lead__r.Id</elementReference>
+            </value>
+        </filters>
+        <inputAssignments>
+            <field>Status</field>
+            <value>
+                <stringValue>Site Visit Completed</stringValue>
+            </value>
+        </inputAssignments>
+        <object>Lead</object>
+    </recordUpdates>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Visit_Outcome</targetReference>
+        </connector>
+        <doesRequireRecordChangedToMeetCriteria>true</doesRequireRecordChangedToMeetCriteria>
+        <filterFormula>OR(ISPICKVAL({!$Record.Status__c}, &quot;Completed&quot;), ISPICKVAL({!$Record.Status__c}, &quot;Cancelled&quot;), ISPICKVAL({!$Record.Status__c}, &quot;Missed&quot;))</filterFormula>
+        <object>Site_Visit__c</object>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    <status>Active</status>
+    <textTemplates>
+        <name>feedbackBody</name>
+        <isViewedAsPlainText>false</isViewedAsPlainText>
+        <text>&lt;p&gt;Dear {!$Record.Customer_Name__c},&lt;/p&gt;&lt;p&gt;Thank you for visiting {!$Record.Project__r.Name} with Sunpure Homes.&lt;/p&gt;&lt;p&gt;We would value your feedback on the visit and on our team. It takes only a minute.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;{!$Record.Feedback_URL__c}&quot; target=&quot;_blank&quot;&gt;&lt;b&gt;Give Feedback&lt;/b&gt;&lt;/a&gt;&lt;/p&gt;&lt;p&gt;If the button does not open, copy this link into your browser:&lt;br/&gt;{!$Record.Feedback_URL__c}&lt;/p&gt;&lt;p&gt;Regards,&lt;br/&gt;Team Sunpure Homes&lt;/p&gt;</text>
+    </textTemplates>
+    <textTemplates>
+        <name>feedbackSubject</name>
+        <isViewedAsPlainText>true</isViewedAsPlainText>
+        <text>Share your feedback on your visit to {!$Record.Project__r.Name}</text>
+    </textTemplates>
+</Flow>

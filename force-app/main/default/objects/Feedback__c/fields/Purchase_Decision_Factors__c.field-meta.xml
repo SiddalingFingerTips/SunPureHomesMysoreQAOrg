@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Purchase_Decision_Factors__c</fullName>
+    <description>Q4 of the Site Visit Feedback Form (siteVisitFeedbackForm). The customer can pick up to the number in Custom Label SV_FB_Max_Factors.</description>
+    <inlineHelpText>What are the most important factors influencing your purchase decision? (Select up to three)</inlineHelpText>
+    <label>Purchase Decision Factors</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>MultiselectPicklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Location &amp; Connectivity</fullName>
+                <default>false</default>
+                <label>Location &amp; Connectivity</label>
+            </value>
+            <value>
+                <fullName>Pricing &amp; Affordability</fullName>
+                <default>false</default>
+                <label>Pricing &amp; Affordability</label>
+            </value>
+            <value>
+                <fullName>Floor Plan / Layout</fullName>
+                <default>false</default>
+                <label>Floor Plan / Layout</label>
+            </value>
+            <value>
+                <fullName>Amenities &amp; Facilities</fullName>
+                <default>false</default>
+                <label>Amenities &amp; Facilities</label>
+            </value>
+            <value>
+                <fullName>Construction Quality</fullName>
+                <default>false</default>
+                <label>Construction Quality</label>
+            </value>
+            <value>
+                <fullName>Project Completion Timeline</fullName>
+                <default>false</default>
+                <label>Project Completion Timeline</label>
+            </value>
+            <value>
+                <fullName>Builder Reputation &amp; Trust</fullName>
+                <default>false</default>
+                <label>Builder Reputation &amp; Trust</label>
+            </value>
+            <value>
+                <fullName>Investment Potential</fullName>
+                <default>false</default>
+                <label>Investment Potential</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+    <visibleLines>8</visibleLines>
+</CustomField>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<QuickAction xmlns="http://soap.sforce.com/2006/04/metadata">
+    <actionSubtype>ScreenAction</actionSubtype>
+    <description>Call the Opportunity&apos;s customer through MCUBE and record the call outcome (same popup as the Lead).</description>
+    <label>Call / Update</label>
+    <lightningWebComponent>opportunityCallCustomer</lightningWebComponent>
+    <optionsCreateFeedItem>false</optionsCreateFeedItem>
+    <type>LightningWebComponent</type>
+</QuickAction>

@@ -1,0 +1,29 @@
+<div style="background-color:#f7f7f7;padding:24px 0;font-family:Arial,Helvetica,sans-serif;">
+<div style="max-width:640px;margin:0 auto;background-color:#ffffff;border-radius:12px;overflow:hidden;">
+<div style="text-align:center;padding:32px 40px 8px 40px;">
+<p style="letter-spacing:3px;color:#333333;font-size:14px;margin:0;"><strong>SUNPURE HOMES</strong></p>
+<h1 style="color:#e0a91b;font-size:26px;margin:12px 0 0 0;">Your Site Visit Pass</h1>
+</div>
+<div style="padding:24px 40px;color:#555555;font-size:15px;line-height:1.7;">
+<p style="font-size:17px;color:#333333;">Dear <strong>{!Site_Visit__c.Customer_Name__c}</strong>,</p>
+<p>Here is your QR visit pass for your site visit with <strong>Sunpure Homes</strong>.</p>
+<div style="background-color:#f9f6ef;border-left:4px solid #e0a91b;border-radius:8px;padding:16px 24px;margin:24px 0;">
+<p style="font-size:17px;color:#222222;margin:0 0 8px 0;"><strong>Visit Details</strong></p>
+<p style="margin:4px 0;"><strong>Date &amp; Time:</strong> {!Site_Visit__c.Scheduled_Date_Time__c}</p>
+<p style="margin:4px 0;"><strong>Sales Manager:</strong> {!Site_Visit__c.OwnerFullName}</p>
+<p style="margin:4px 0;"><strong>Project:</strong> {!Site_Visit__c.Project__c}</p>
+</div>
+<div style="text-align:center;border:1px solid #eadfc4;border-radius:8px;padding:20px;margin:24px 0;">
+<img src="{!Site_Visit__c.QR_Code_Image_URL__c}" alt="Site Visit QR Code" width="220" height="220" style="width:220px;height:220px;"/>
+<p style="margin:12px 0 4px 0;">Please show this QR code to our Sales Manager <strong>at the end of your visit</strong>.</p>
+<p style="font-size:13px;margin:0;">If the QR code does not show, <a href="{!Site_Visit__c.QR_Code_Image_URL__c}">open your visit pass</a>.</p>
+<p style="font-size:12px;color:#888888;margin:8px 0 0 0;">This pass is valid only for this visit and expires once the visit is completed.</p>
+</div>
+<p style="color:#333333;">Warm Regards,<br/><strong>Sunpure Homes Team</strong></p>
+</div>
+<div style="background-color:#1c1c1c;text-align:center;padding:20px;">
+<p style="color:#ffffff;font-size:14px;margin:0 0 6px 0;">Crafting Exceptional Lifestyle Experiences</p>
+<p style="color:#bbbbbb;font-size:12px;margin:0;">&#169; Sunpure Homes. All Rights Reserved.</p>
+</div>
+</div>
+</div>

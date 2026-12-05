@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Scheduled_Date_Not_In_Past</fullName>
+    <active>true</active>
+    <description>A new Scheduled visit cannot be in the past (one hour of grace). GRE walk-ins and visits logged with another status are allowed.</description>
+    <errorConditionFormula>AND(
+    ISNEW(),
+    NOT(ISPICKVAL(Visit_Source__c, &quot;GRE Walk-in&quot;)),
+    ISPICKVAL(Status__c, &quot;Scheduled&quot;),
+    NOT(ISBLANK(Scheduled_Date_Time__c)),
+    Scheduled_Date_Time__c &lt; NOW() - (1/24)
+)</errorConditionFormula>
+    <errorDisplayField>Scheduled_Date_Time__c</errorDisplayField>
+    <errorMessage>The visit cannot be scheduled in the past.</errorMessage>
+</ValidationRule>

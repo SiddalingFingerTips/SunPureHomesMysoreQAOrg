@@ -1,0 +1,85 @@
+<template>
+    <article class="slds-card">
+        <div class="wrap">
+            <template lwc:if={error}>
+                <p class="slds-text-color_error slds-m-bottom_small">{error}</p>
+            </template>
+
+            <template lwc:if={state}>
+                <!-- Own status strip (Round Robin members) -->
+                <template lwc:if={state.isMember}>
+                    <div class="status-strip">
+                        <span class="status-label">{labels.status}</span>
+                        <lightning-input type="toggle" label={labels.colWorking} variant="label-hidden"
+                            checked={state.me.working} data-id={state.me.userId} data-kind="working"
+                            message-toggle-active={labels.working} message-toggle-inactive={labels.onLeave}
+                            disabled={saving} onchange={handleToggle}></lightning-input>
+                        <lightning-input type="toggle" label={labels.colAvailability} variant="label-hidden"
+                            checked={state.me.available} data-id={state.me.userId} data-kind="available"
+                            message-toggle-active={labels.available} message-toggle-inactive={labels.offline}
+                            disabled={meAvailDisabled} onchange={handleToggle}></lightning-input>
+                        <span class={meIconClass}>
+                            <lightning-icon icon-name={meIconName} size="x-small" variant="inverse"></lightning-icon>
+                        </span>
+                    </div>
+                </template>
+
+                <!-- Admin / manager table -->
+                <template lwc:if={state.canManage}>
+                    <div class="admin">
+                        <h2 class="admin-title">{labels.adminTitle}</h2>
+                        <lightning-combobox class="filter" label={labels.filterProfile} value={profileFilter}
+                            options={profileOptions} onchange={handleFilter}></lightning-combobox>
+
+                        <table class="slds-table slds-table_bordered slds-table_cell-buffer slds-table_col-bordered grid">
+                            <thead>
+                                <tr class="slds-line-height_reset">
+                                    <th scope="col" class="w-name">{labels.colName}</th>
+                                    <th scope="col" class="w-user">{labels.colUsername}</th>
+                                    <th scope="col" class="w-manager">{labels.colManager}</th>
+                                    <th scope="col" class="w-profile">{labels.colProfile}</th>
+                                    <th scope="col" class="w-work">{labels.colWorking}</th>
+                                    <th scope="col" class="w-avail">{labels.colAvailability}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <template for:each={pageRows} for:item="m">
+                                    <tr key={m.userId} class={m.rowClass}>
+                                        <td>{m.name}</td>
+                                        <td>{m.username}</td>
+                                        <td>{m.manager}</td>
+                                        <td>{m.profile}</td>
+                                        <td>
+                                            <div class="cell-toggle">
+                                                <lightning-input type="toggle" label={labels.colWorking} variant="label-hidden"
+                                                    checked={m.working} data-id={m.userId} data-kind="working"
+                                                    message-toggle-active={labels.working} message-toggle-inactive={labels.onLeave}
+                                                    disabled={saving} onchange={handleToggle}></lightning-input>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div class="cell-toggle">
+                                                <lightning-input type="toggle" label={labels.colAvailability} variant="label-hidden"
+                                                    checked={m.available} data-id={m.userId} data-kind="available"
+                                                    message-toggle-active={labels.available} message-toggle-inactive={labels.offline}
+                                                    disabled={m.availDisabled} onchange={handleToggle}></lightning-input>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table>
+
+                        <div class="pager">
+                            <lightning-button label={labels.first} onclick={firstPage} disabled={onFirst}></lightning-button>
+                            <lightning-button label={labels.previous} onclick={prevPage} disabled={onFirst}></lightning-button>
+                            <span class="page">{pageText}</span>
+                            <lightning-button label={labels.next} onclick={nextPage} disabled={onLast}></lightning-button>
+                            <lightning-button label={labels.last} onclick={lastPage} disabled={onLast}></lightning-button>
+                        </div>
+                    </div>
+                </template>
+            </template>
+        </div>
+    </article>
+</template>

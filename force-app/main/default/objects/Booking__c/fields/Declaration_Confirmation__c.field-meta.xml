@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Declaration_Confirmation__c</fullName>
+    <defaultValue>false</defaultValue>
+    <inlineHelpText>I / We confirm all the details given above are true to my / our knowledge and I / We have gone through the terms and conditions stated above and agree to the same</inlineHelpText>
+    <label>Declaration Confirmation</label>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>

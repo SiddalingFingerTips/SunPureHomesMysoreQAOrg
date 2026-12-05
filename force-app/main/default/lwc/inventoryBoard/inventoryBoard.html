@@ -1,0 +1,129 @@
+<template>
+    <div class="root">
+        <template lwc:if={loading}>
+            <lightning-spinner alternative-text="Loading" size="medium"></lightning-spinner>
+        </template>
+        <template lwc:if={error}>
+            <div class="error">{error}</div>
+        </template>
+
+        <!-- ============ PROJECTS ============ -->
+        <template lwc:if={showProjects}>
+            <div class="panel">
+                <div class="panel-head">
+                    <h1 class="title">Projects</h1>
+                    <div class="kpis">
+                        <div class="kpi">
+                            <div class="kpi-num">{totalProjects}</div>
+                            <div class="kpi-lbl">Total Projects</div>
+                        </div>
+                        <div class="kpi">
+                            <div class="kpi-num">{totalAvailable}</div>
+                            <div class="kpi-lbl">Total units {availableLabel}</div>
+                        </div>
+                        <div class="kpi">
+                            <div class="kpi-num">{totalBooked}</div>
+                            <div class="kpi-lbl">Total units {bookedLabel}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <template lwc:if={hasProjects}>
+                    <div class="project-grid">
+                        <template for:each={projectCards} for:item="p">
+                            <div key={p.id} class="project">
+                                <div class="project-name" title={p.name}>{p.name}</div>
+                                <template lwc:if={p.propertyType}>
+                                    <div class="project-type">{p.propertyType}</div>
+                                </template>
+                                <div class="project-lines">
+                                    <div class="line total"><span>Total Units</span><b>{p.total}</b></div>
+                                    <template for:each={p.lines} for:item="l">
+                                        <div key={l.key} class="line">
+                                            <span><span class={l.dotClass}></span>{l.label}</span><b>{l.count}</b>
+                                        </div>
+                                    </template>
+                                </div>
+                                <div class="progress-head">
+                                    <span>Booking progress</span><span class="pct">{p.pctLabel}</span>
+                                </div>
+                                <div class="track"><div class="fill" style={p.barStyle}></div></div>
+                                <button class="btn-view" data-id={p.id} onclick={handleViewUnits}>View Units</button>
+                            </div>
+                        </template>
+                    </div>
+                </template>
+                <template lwc:else>
+                    <template lwc:if={board}>
+                        <div class="empty">No units found.</div>
+                    </template>
+                </template>
+            </div>
+        </template>
+
+        <!-- ============ UNITS ============ -->
+        <template lwc:else>
+            <div class="panel sticky">
+                <div class="crumb">
+                    <button class="link" onclick={handleBack}>Projects</button>
+                    <span class="sep">›</span>
+                    <span class="crumb-name">{selectedProject.name}</span>
+                    <span class="count">{unitCountLabel}</span>
+                </div>
+                <div class="filters">
+                    <template lwc:if={showBlockFilter}>
+                        <lightning-combobox class="f" label="Block" value={filterBlock} options={blockOptions} onchange={handleBlock}></lightning-combobox>
+                    </template>
+                    <template lwc:if={showFloorFilter}>
+                        <lightning-combobox class="f" label="Floor" value={filterFloor} options={floorOptions} onchange={handleFloor}></lightning-combobox>
+                    </template>
+                    <lightning-combobox class="f" label="Status" value={filterStatus} options={statusOptions} onchange={handleStatus}></lightning-combobox>
+                    <lightning-input class="f search" type="search" label="Search Units" placeholder="Enter unit number..." value={searchText} onchange={handleSearch}></lightning-input>
+                </div>
+                <div class="legend">
+                    <template for:each={legend} for:item="g">
+                        <button key={g.key} class={g.chipClass} data-value={g.key} onclick={handleLegend}>
+                            <span class={g.boxClass}></span>{g.label} <b>{g.count}</b>
+                        </button>
+                    </template>
+                </div>
+            </div>
+
+            <template lwc:if={unitsLoading}>
+                <div class="spin"><lightning-spinner alternative-text="Loading units" size="small"></lightning-spinner></div>
+            </template>
+            <template lwc:if={noUnits}>
+                <div class="empty">No units match these filters.</div>
+            </template>
+
+            <div class="unit-grid">
+                <template for:each={filteredUnits} for:item="u">
+                    <div key={u.id} class={u.cardClass}>
+                        <div class="unit-top">
+                            <span class="unit-status">{u.statusLabel}</span>
+                            <span class="unit-place">{u.place}</span>
+                        </div>
+                        <div class="unit-name">{u.name}</div>
+                        <div class="unit-lines">
+                            <template for:each={u.lines} for:item="d">
+                                <div key={d.key} class={d.lineClass}>
+                                    <span class="k">{d.label}</span>
+                                    <span class="v">
+                                        <template lwc:if={d.isCurrency}>
+                                            <lightning-formatted-number value={d.value} format-style="currency" currency-code={d.currencyCode} maximum-fraction-digits="0"></lightning-formatted-number>
+                                        </template>
+                                        <template lwc:elseif={d.isNumber}>
+                                            <lightning-formatted-number value={d.value} maximum-fraction-digits="2"></lightning-formatted-number>
+                                        </template>
+                                        <template lwc:else>{d.value}</template>
+                                    </span>
+                                </div>
+                            </template>
+                        </div>
+                        <button class="btn-unit" data-id={u.id} onclick={handleOpenUnit}>Go to Unit</button>
+                    </div>
+                </template>
+            </div>
+        </template>
+    </div>
+</template>

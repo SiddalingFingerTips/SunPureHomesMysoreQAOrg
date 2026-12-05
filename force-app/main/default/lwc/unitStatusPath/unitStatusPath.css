@@ -1,0 +1,23 @@
+:host {
+    display: block;
+}
+
+.unit-status-path {
+    position: relative;
+}
+
+/* Read-only path: steps are not clickable */
+.slds-path__link {
+    cursor: default;
+}
+
+/* Completed steps show the stage name instead of the check mark (same as Lead path) */
+li.slds-path__item.slds-is-complete .slds-path__stage {
+    display: none !important;
+}
+.slds-path__item.slds-is-complete .slds-path__title,
+.slds-path__item.slds-is-complete:hover .slds-path__title {
+    transform: none !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+}

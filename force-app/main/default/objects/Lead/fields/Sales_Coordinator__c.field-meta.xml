@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Sales_Coordinator__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <description>Stores the Sales Coordinator who initially handled, qualified, and scheduled the site visit for the lead.</description>
+    <inlineHelpText>Select the Sales Coordinator responsible for the initial lead follow-up and site-visit scheduling.</inlineHelpText>
+    <label>Sales Coordinator</label>
+    <referenceTo>User</referenceTo>
+    <relationshipName>Sales_Coordinator_Leads</relationshipName>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>true</trackHistory>
+    <type>Lookup</type>
+</CustomField>

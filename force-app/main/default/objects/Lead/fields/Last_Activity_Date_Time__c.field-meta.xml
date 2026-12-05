@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Last_Activity_Date_Time__c</fullName>
+    <description>SLA: latest call, completed task, meeting, follow-up or status change on this lead.</description>
+    <inlineHelpText>SLA: latest call, completed task, meeting, follow-up or status change on this lead.</inlineHelpText>
+    <label>Last Activity</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>DateTime</type>
+</CustomField>

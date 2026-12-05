@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Customer_Checked_Out__c</fullName>
+    <description>Not used since the single-scan Site Visit Scanner (one scan completes the visit). Kept for older visits only.</description>
+    <label>Customer Checked Out</label>
+    <required>false</required>
+    <trackHistory>true</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>DateTime</type>
+</CustomField>

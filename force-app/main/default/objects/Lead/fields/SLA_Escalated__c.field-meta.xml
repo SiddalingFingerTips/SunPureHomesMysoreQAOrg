@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SLA_Escalated__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>SLA: escalation notification sent. Escalation never changes the owner.</description>
+    <inlineHelpText>SLA: escalation notification sent. Escalation never changes the owner.</inlineHelpText>
+    <label>SLA Escalated</label>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Checkbox</type>
+</CustomField>

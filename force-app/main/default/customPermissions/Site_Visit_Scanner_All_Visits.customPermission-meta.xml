@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomPermission xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Site Visit Scanner: see and scan every Site Visit (not only the user&apos;s own). Record access (sharing) and Edit access still apply. Assign on the System Administrator profile or a permission set.</description>
+    <isLicensed>false</isLicensed>
+    <label>Site Visit Scanner - All Visits</label>
+</CustomPermission>

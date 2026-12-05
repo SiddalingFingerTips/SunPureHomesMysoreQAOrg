@@ -1,0 +1,316 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>66.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <decisions>
+        <name>Task_Status_Changed</name>
+        <label>Task Status Changed</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
+        <rules>
+            <name>Customer_Response_For_Opp_Not_Interested</name>
+            <conditionLogic>(1 OR 4) AND 2 AND 3</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.Sub_Status__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Not Interested</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.WhatId</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <elementReference>Get_Opp.Id</elementReference>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.WhoId</leftValueReference>
+                <operator>IsBlank</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.Customer_Response_SM__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Not Interested</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Update_Opportunity_Status</targetReference>
+            </connector>
+            <label>Customer Response For Opp Not Interested</label>
+        </rules>
+        <rules>
+            <name>Customer_Response_Not_Interested</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.Sub_Status__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Not Interested</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.WhoId</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <elementReference>Get_Related_lead.Id</elementReference>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Update_Lead_Status</targetReference>
+            </connector>
+            <label>Customer Response - Not Interested</label>
+        </rules>
+        <rules>
+            <name>Completed</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.Status</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Completed</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.Subject</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Initial Follow-Up</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Get_Related_lead.LeadSource</leftValueReference>
+                <operator>NotEqualTo</operator>
+                <rightValue>
+                    <stringValue>Walkin</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Update_lead_to_Contacted</targetReference>
+            </connector>
+            <label>Completed</label>
+        </rules>
+    </decisions>
+    <environments>Default</environments>
+    <formulas>
+        <description>Task reason (old values) as the Lead Lost/Unqualified Reason (Lost_Unqualified_Reasons value set). No match = blank.</description>
+        <name>LostReasonFromTask</name>
+        <dataType>String</dataType>
+        <expression>CASE(TEXT({!$Record.Reason_for_Not_Intrested__c}),
+    &quot;Budget Issue&quot;, &quot;Budget issues&quot;,
+    &quot;Location Mismatch&quot;, &quot;Location mismatch&quot;,
+    &quot;Already Purchased&quot;, &quot;Already purchased with competitors&quot;,
+    &quot;Plan Drop&quot;, &quot;Plan dropped&quot;,
+    &quot;Just Exploring&quot;, &quot;Just exploring&quot;,
+    &quot;Requirement Mismatch&quot;, &quot;Requirement mismatch&quot;,
+    &quot;Language Barrier&quot;, &quot;Language barrier&quot;,
+    &quot;Lead Doesn&apos;t Recall Enquiry&quot;, &quot;Lead does not recall the enquiry&quot;,
+    &quot;Not enquired(Lead form filled)&quot;, &quot;Did not enquire&quot;,
+    &quot;Not Enquired&quot;, &quot;Did not enquire&quot;,
+    &quot;Declined Without Discussion&quot;, &quot;Declined without discussion&quot;,
+    &quot;No Response&quot;, &quot;No response after multiple attempts&quot;,
+    &quot;Duplicate Lead&quot;, &quot;Duplicate lead&quot;,
+    &quot;&quot;)</expression>
+    </formulas>
+    <formulas>
+        <description>Sales Manager Task reason (old values) as the Opportunity Lost/Unqualified Reason. No match = blank (the Opportunity validation rule then asks for it).</description>
+        <name>LostReasonFromTaskSM</name>
+        <dataType>String</dataType>
+        <expression>CASE(TEXT({!$Record.Reason_for_Not_Interested_SM__c}),
+    &quot;Plan drop&quot;, &quot;Plan dropped&quot;,
+    &quot;Booked with competitor&quot;, &quot;Already purchased with competitors&quot;,
+    &quot;Location issue&quot;, &quot;Location mismatch&quot;,
+    &quot;Budget issue&quot;, &quot;Budget issues&quot;,
+    &quot;Amenities issue&quot;, &quot;Requirement mismatch&quot;,
+    &quot;Layout Not Suitable&quot;, &quot;Requirement mismatch&quot;,
+    &quot;No Response&quot;, &quot;No response after multiple attempts&quot;,
+    &quot;&quot;)</expression>
+    </formulas>
+    <interviewLabel>Lead Moves to Not Interested if Customer Response is Marked Not Interested {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Lead Moves to Not Interested if Customer Response is Marked Not Interested</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordLookups>
+        <name>Get_Opp</name>
+        <label>Get Opp</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Task_Status_Changed</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.WhatId</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Opportunity</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <name>Get_Related_lead</name>
+        <label>Get Related lead</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Get_Opp</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.WhoId</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Lead</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordUpdates>
+        <name>Update_Lead_Status</name>
+        <label>Update Lead Status</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Get_Related_lead.Id</elementReference>
+            </value>
+        </filters>
+        <inputAssignments>
+            <field>Lost_Unqualified_Reason__c</field>
+            <value>
+                <elementReference>LostReasonFromTask</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Not_Interested_Reason__c</field>
+            <value>
+                <elementReference>$Record.Remarks__c</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Status</field>
+            <value>
+                <stringValue>Not interested</stringValue>
+            </value>
+        </inputAssignments>
+        <object>Lead</object>
+    </recordUpdates>
+    <recordUpdates>
+        <name>Update_lead_to_Contacted</name>
+        <label>Update lead to Contacted</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Get_Related_lead.Id</elementReference>
+            </value>
+        </filters>
+        <inputAssignments>
+            <field>Status</field>
+            <value>
+                <stringValue>Contacted</stringValue>
+            </value>
+        </inputAssignments>
+        <object>Lead</object>
+    </recordUpdates>
+    <recordUpdates>
+        <name>Update_Opportunity_Status</name>
+        <label>Update Opportunity Status</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Get_Opp.Id</elementReference>
+            </value>
+        </filters>
+        <inputAssignments>
+            <field>Closed_Won_Lost_Date__c</field>
+            <value>
+                <elementReference>$Flow.CurrentDateTime</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Lost_Reason__c</field>
+            <value>
+                <elementReference>$Record.Remarks_SM__c</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Lost_Unqualified_Reason__c</field>
+            <value>
+                <elementReference>LostReasonFromTaskSM</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>StageName</field>
+            <value>
+                <stringValue>Closed Lost</stringValue>
+            </value>
+        </inputAssignments>
+        <object>Opportunity</object>
+    </recordUpdates>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Get_Related_lead</targetReference>
+        </connector>
+        <filterLogic>(1 OR 2)</filterLogic>
+        <filters>
+            <field>Sub_Status__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Not Interested</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Status</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Completed</stringValue>
+            </value>
+        </filters>
+        <object>Task</object>
+        <recordTriggerType>Update</recordTriggerType>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    <status>Active</status>
+</Flow>

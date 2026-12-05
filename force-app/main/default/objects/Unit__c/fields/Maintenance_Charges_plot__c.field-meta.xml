@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Maintenance_Charges_plot__c</fullName>
+    <description>[PLOT - FORMULA] Maintenance = Area (Sqft) x 90 x 3, plus 18% GST. Part of Total Unit Cost.</description>
+    <formula>((( Area_Sqft__c * 90 * 3)) + (( Area_Sqft__c * 90 * 3) * 0.18))</formula>
+    <inlineHelpText>PLOT (auto): Area (Sqft) x 90 x 3, plus 18% GST.</inlineHelpText>
+    <label>Maintenance Charges</label>
+    <precision>18</precision>
+    <required>false</required>
+    <scale>2</scale>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Currency</type>
+</CustomField>

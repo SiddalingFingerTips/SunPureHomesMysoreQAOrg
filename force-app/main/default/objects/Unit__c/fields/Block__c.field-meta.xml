@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Block__c</fullName>
+    <description>[ALL TYPES - FORMULA] Link to the block through Floor &gt; Block.</description>
+    <externalId>false</externalId>
+    <formula>HYPERLINK(
+    &apos;/&apos; &amp; Floor__r.Block__c,
+    Floor__r.Block__r.Name
+)</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <inlineHelpText>ALL TYPES (auto): block name, taken from the Floor after saving.</inlineHelpText>
+    <label>Block</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Round_Robin__c</fullName>
+    <defaultValue>true</defaultValue>
+    <description>Ticked = new leads from this channel are assigned by round robin.</description>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <label>Round Robin</label>
+    <type>Checkbox</type>
+</CustomField>

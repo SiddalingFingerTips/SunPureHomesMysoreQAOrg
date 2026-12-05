@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Channel_Partner__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <description>Channel Partner who brought the lead (Lead Source Channel Partner). Only Active partners can be selected (lookup filter).</description>
+    <inlineHelpText>Search by partner name, Channel Partner ID or mobile. Only Active partners are listed.</inlineHelpText>
+    <label>Channel Partner</label>
+    <lookupFilter>
+        <active>true</active>
+        <errorMessage>Select an Active Channel Partner.</errorMessage>
+        <filterItems>
+            <field>Channel_Partner__c.Channel_Partner_Status__c</field>
+            <operation>equals</operation>
+            <value>Active</value>
+        </filterItems>
+        <isOptional>false</isOptional>
+    </lookupFilter>
+    <referenceTo>Channel_Partner__c</referenceTo>
+    <relationshipLabel>Leads</relationshipLabel>
+    <relationshipName>Leads</relationshipName>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Lookup</type>
+</CustomField>

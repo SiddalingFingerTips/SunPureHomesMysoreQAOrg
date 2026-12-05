@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<EmailTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <available>true</available>
+    <encodingKey>UTF-8</encodingKey>
+    <name>Site Visit Email</name>
+    <style>none</style>
+    <subject>Your Site Visit is Confirmed – We Look Forward to Welcoming You</subject>
+    <textOnly>Site Visit Confirmation
+Site Visit Confirmed
+
+Your journey towards conscious luxury begins here.
+
+Dear {!Lead.LastName},
+
+Thank you for your interest in Sunpure Homes. We are delighted to confirm your scheduled site visit and look forward to introducing you to a lifestyle thoughtfully designed around comfort, elegance, and modern living.
+
+Visit Details
+
+Date &amp; Time: {!Site_Visit__c.Scheduled_Date_Time__c}
+
+Project: {!Site_Visit__c.Project__c}
+
+Our relationship manager will be available to personally guide you through the project, answer your questions, and help you explore the thoughtfully designed spaces, premium amenities, and vibrant community that define Sunpure Homes.
+
+View Location
+
+If you need to reschedule or require any assistance prior to your visit, please feel free to contact us.
+
+We look forward to welcoming you and helping you discover a home that complements your aspirations.
+
+Warm Regards,
+Sunpure Homes Team
+Phone: {!RM_Phone}
+Email: {!RM_Email}
+
+Crafting Exceptional Lifestyle Experiences
+
+© Sunpure Homes. All Rights Reserved.
+
+```</textOnly>
+    <type>custom</type>
+    <uiType>Aloha</uiType>
+</EmailTemplate>

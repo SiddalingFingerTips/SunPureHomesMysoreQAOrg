@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Total_Maintenance_Charge_For_2yr__c</fullName>
+    <formula>Unit__r.Total_Maintenance_Charge_For_2yr__c</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <inlineHelpText>VILLA: maintenance for 2 years incl. 18% GST = Site Area x 2 x 24 (from the Unit).</inlineHelpText>
+    <label>Total Maintenance Charge (For 2yr)</label>
+    <precision>18</precision>
+    <required>false</required>
+    <scale>2</scale>
+    <trackHistory>false</trackHistory>
+    <type>Currency</type>
+</CustomField>

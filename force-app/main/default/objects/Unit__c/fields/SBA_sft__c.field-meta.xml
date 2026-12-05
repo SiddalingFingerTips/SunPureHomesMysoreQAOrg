@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SBA_sft__c</fullName>
+    <description>[APARTMENT - INPUT] Super built-up area in sq ft. Area shown for apartments in Inventory Management. Not used in price formulas (apartment price is entered as Basic Value).</description>
+    <externalId>false</externalId>
+    <inlineHelpText>APARTMENT - ENTER: super built-up area in sq ft (shown in Inventory, not used in price).</inlineHelpText>
+    <label>SBA (sft)</label>
+    <precision>18</precision>
+    <required>false</required>
+    <scale>2</scale>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Number</type>
+    <unique>false</unique>
+</CustomField>

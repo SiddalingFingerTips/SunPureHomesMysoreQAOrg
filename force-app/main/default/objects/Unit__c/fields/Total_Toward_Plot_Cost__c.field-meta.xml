@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Total_Toward_Plot_Cost__c</fullName>
+    <description>[PAYMENT MILESTONES] Filled automatically by flow &quot;Total Toward Construction and Plot Cost Flow&quot;: sum of the unit&apos;s payment milestones in category Plot. Not a price input.</description>
+    <inlineHelpText>ALL TYPES (auto): sum of this unit&apos;s payment milestones towards plot cost. Filled by the system - do not type.</inlineHelpText>
+    <label>Total Toward Plot Cost</label>
+    <precision>18</precision>
+    <required>false</required>
+    <scale>2</scale>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Currency</type>
+</CustomField>

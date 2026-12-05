@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Block_Lookup__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <description>[ALL TYPES] Block / building of the unit (e.g. Block A, B, C, D of a project). APARTMENT: chosen by the user, only blocks of the selected Project Lookup are offered, and Floor then offers only floors of this block. PLOT / VILLA: hidden, filled automatically from the floor (UnitFloorService).</description>
+    <inlineHelpText>APARTMENT: choose the building (block) of the project first, then the floor of that building. PLOT / VILLA: filled automatically.</inlineHelpText>
+    <label>Block / Building</label>
+    <lookupFilter>
+        <active>true</active>
+        <errorMessage>This block belongs to a different project. Choose a block of the selected project.</errorMessage>
+        <filterItems>
+            <field>Block__c.Project__c</field>
+            <operation>equals</operation>
+            <valueField>$Source.Project_Lookup__c</valueField>
+        </filterItems>
+        <infoMessage>Showing blocks of the selected project only.</infoMessage>
+        <isOptional>false</isOptional>
+    </lookupFilter>
+    <referenceTo>Block__c</referenceTo>
+    <relationshipLabel>Units</relationshipLabel>
+    <relationshipName>Block_Units</relationshipName>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>

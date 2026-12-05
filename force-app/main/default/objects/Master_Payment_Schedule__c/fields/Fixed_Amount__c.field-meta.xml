@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Fixed_Amount__c</fullName>
+    <description>Fixed amount of the stage (e.g. booking 500000).</description>
+    <inlineHelpText>Fixed amount (e.g. booking amount). Leave empty for percent or balance stages.</inlineHelpText>
+    <label>Fixed Amount</label>
+    <precision>18</precision>
+    <required>false</required>
+    <scale>2</scale>
+    <trackTrending>false</trackTrending>
+    <type>Currency</type>
+</CustomField>

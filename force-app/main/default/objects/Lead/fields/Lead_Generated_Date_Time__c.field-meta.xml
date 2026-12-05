@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Lead_Generated_Date_Time__c</fullName>
+    <description>BRD 3.2: when the customer enquired on the channel (portal / form / WhatsApp). From the channel payload when it sends one (Lead Channel Setting.Lead_Date_Keys__c), else the time Salesforce received the lead.</description>
+    <label>Lead Generated On</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>DateTime</type>
+</CustomField>

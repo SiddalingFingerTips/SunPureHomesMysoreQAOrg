@@ -1,0 +1,61 @@
+<template>
+    <article class="slds-card">
+        <div class="slds-card__body slds-card__body_inner slds-p-vertical_x-small">
+            <template lwc:if={hasSteps}>
+                <div class="slds-path">
+                    <div class="slds-grid slds-path__track">
+                        <div class="slds-grid slds-path__scroller-container">
+                            <div class="slds-path__scroller">
+                                <div class="slds-path__scroller_inner">
+                                    <ul class="slds-path__nav" role="listbox" aria-orientation="horizontal">
+                                        <template for:each={steps} for:item="step">
+                                            <li key={step.value} class={step.itemClass} role="presentation">
+                                                <a class="slds-path__link" role="option" tabindex="0"
+                                                   aria-selected={step.ariaSelected} title={step.tooltip}
+                                                   data-value={step.value} onclick={handleSelect}>
+                                                    <span class="slds-path__stage">
+                                                        <lightning-icon icon-name="utility:check" size="x-small"
+                                                                        variant="inverse" alternative-text={step.label}>
+                                                        </lightning-icon>
+                                                    </span>
+                                                    <span class="slds-path__title">{step.label}</span>
+                                                </a>
+                                            </li>
+                                        </template>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <template lwc:if={showButton}>
+                            <div class="slds-grid slds-path__action">
+                                <button class="slds-button slds-button_brand slds-path__mark-complete"
+                                        disabled={isSaving} onclick={handleButton}>
+                                    {buttonLabel}
+                                </button>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+
+                <template lwc:if={showLostForm}>
+                    <div class="slds-box slds-m-top_small">
+                        <h2 class="slds-text-heading_small slds-m-bottom_x-small">{labels.lostTitle}</h2>
+                        <lightning-record-edit-form object-api-name="Opportunity" record-id={recordId}
+                                                    onsubmit={handleLostSubmit} onsuccess={handleLostSuccess}
+                                                    onerror={handleLostError}>
+                            <lightning-messages></lightning-messages>
+                            <lightning-input-field field-name="Lost_Unqualified_Reason__c" required></lightning-input-field>
+                            <lightning-input-field field-name="Lost_Reason__c"></lightning-input-field>
+                            <div class="slds-m-top_small">
+                                <lightning-button label={labels.cancel} onclick={handleLostCancel}
+                                                  class="slds-m-right_x-small"></lightning-button>
+                                <lightning-button variant="brand" type="submit" label={labels.save}
+                                                  disabled={isSaving}></lightning-button>
+                            </div>
+                        </lightning-record-edit-form>
+                    </div>
+                </template>
+            </template>
+        </div>
+    </article>
+</template>

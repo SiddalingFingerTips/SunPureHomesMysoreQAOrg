@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Not_Interested_Reason</fullName>
+    <active>true</active>
+    <errorConditionFormula>AND(
+    ISPICKVAL(Status__c, &quot;Not Interested&quot;),
+    ISBLANK(Not_Interested_Reason__c)
+)</errorConditionFormula>
+    <errorDisplayField>Not_Interested_Reason__c</errorDisplayField>
+    <errorMessage>Please enter the detailed reason in Remarks before moving the Lead to &quot;Not Interested&quot; stage.</errorMessage>
+</ValidationRule>

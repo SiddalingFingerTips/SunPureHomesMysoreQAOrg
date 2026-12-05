@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>BRD 5.3 Customer Response options in the Call Customer popup: response category, detail option and the Lead Status it sets.</description>
+    <label>Call Response Option</label>
+    <pluralLabel>Call Response Options</pluralLabel>
+    <visibility>Public</visibility>
+</CustomObject>

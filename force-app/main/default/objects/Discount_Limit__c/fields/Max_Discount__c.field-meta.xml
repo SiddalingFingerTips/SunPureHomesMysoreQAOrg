@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Max_Discount__c</fullName>
+    <description>Highest discount amount allowed without approval.</description>
+    <inlineHelpText>Discounts up to this amount are approved at once; above it the Quote is sent for approval.</inlineHelpText>
+    <label>Max Discount</label>
+    <precision>18</precision>
+    <required>false</required>
+    <scale>2</scale>
+    <trackTrending>false</trackTrending>
+    <type>Currency</type>
+</CustomField>

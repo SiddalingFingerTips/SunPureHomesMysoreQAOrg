@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Check_Out_Due__c</fullName>
+    <description>Set by the Site Visit Scanner when the visit is completed by QR scan: scan time + Site Visit Setting Outcome Alert Minutes. If the outcome (Visit Rating etc.) is still not recorded by then, flow Site_Visit_Check_Out_Overdue_Alert reminds the visit owner and the owner&apos;s Manager. Cannot be edited manually.</description>
+    <label>Outcome Due</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>DateTime</type>
+</CustomField>

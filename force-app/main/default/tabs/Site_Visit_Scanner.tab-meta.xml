@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomTab xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>The site visit check-in QR for all projects: display or print it at the site reception.</description>
+    <label>Site Visit Scanner</label>
+    <lwcComponent>siteVisitScanner</lwcComponent>
+    <motif>Custom55: Books</motif>
+</CustomTab>

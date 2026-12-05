@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Rating__c</fullName>
+    <description>Q3 of the Site Visit Feedback Form (siteVisitFeedbackForm). Stored as 1 to 5 (5 = Excellent), the same scale as the earlier rating.</description>
+    <inlineHelpText>How satisfied are you with the project after your site visit?</inlineHelpText>
+    <label>Project Satisfaction</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>5</fullName>
+                <default>false</default>
+                <label>Excellent – Exceeded Expectations</label>
+            </value>
+            <value>
+                <fullName>4</fullName>
+                <default>false</default>
+                <label>Very Good – Meets My Requirements</label>
+            </value>
+            <value>
+                <fullName>3</fullName>
+                <default>false</default>
+                <label>Good – Considering the Project</label>
+            </value>
+            <value>
+                <fullName>2</fullName>
+                <default>false</default>
+                <label>Average – Need More Information</label>
+            </value>
+            <value>
+                <fullName>1</fullName>
+                <default>false</default>
+                <label>Not Satisfied – Does Not Match My Needs</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

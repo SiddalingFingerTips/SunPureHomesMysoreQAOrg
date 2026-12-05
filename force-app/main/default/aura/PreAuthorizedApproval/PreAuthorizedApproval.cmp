@@ -1,0 +1,132 @@
+<aura:component implements="force:lightningQuickAction,force:hasRecordId"
+                controller="OpportunityQuoteQuickActionController"
+                access="global"
+                description="Pre-Authorized Approval quick action on Quote">
+    <!--
+        PreAuthorizedApproval
+        Quick action on Quote (Quote.Pre_Authorized_Approval). The Sales Head has already approved the
+        discount by phone / WhatsApp / email: the Sales Manager picks how it was received, uploads the
+        proof and adds remarks. OpportunityQuoteQuickActionController.preAuthorizeQuote recalls the
+        pending approval request with an audit comment (no new request), sets the Quote to Approved and
+        keeps the proof in the Quote's Files. Button visibility is set on the page layout / record page;
+        who may recall is enforced by Salesforce. All texts are Custom Labels (Quote_PreAuth_*).
+    -->
+
+    <aura:attribute name="info" type="Object" />
+    <aura:attribute name="loading" type="Boolean" default="true" />
+    <aura:attribute name="saving" type="Boolean" default="false" />
+    <aura:attribute name="errorMessage" type="String" />
+    <aura:attribute name="channel" type="String" />
+    <aura:attribute name="remarks" type="String" />
+    <aura:attribute name="files" type="Object[]" default="[]" />
+    <aura:attribute name="canApprove" type="Boolean" default="false" />
+    <!-- Accepted file types, from Custom Label Quote_PreAuth_File_Types (comma separated) -->
+    <aura:attribute name="acceptedFormats" type="List" default="[]" />
+
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}" />
+
+    <!-- While this popup is open: hide Salesforce's own footer and padding so the window fits the form. -->
+    <aura:html tag="style">
+        .modal-footer,
+        .slds-modal__footer,
+        .forceModalActionContainer--footerAction { display: none !important; }
+        .cuf-content { padding: 0 !important; }
+        .slds-modal__content.slds-p-around--medium { padding: 0 !important; }
+        .slds-modal__content { overflow-y: hidden !important; height: unset !important; max-height: unset !important; }
+    </aura:html>
+
+    <div class="preauth-root">
+        <div class="preauth-body slds-p-around_medium">
+            <aura:if isTrue="{!or(v.loading, v.saving)}">
+                <lightning:spinner alternativeText="{!$Label.c.Quote_PreAuth_Approve_Button}" size="medium" />
+            </aura:if>
+
+            <aura:if isTrue="{!not(empty(v.errorMessage))}">
+                <div class="slds-notify slds-notify_alert slds-alert_error slds-m-bottom_small" role="alert">
+                    <h2>{!v.errorMessage}</h2>
+                </div>
+            </aura:if>
+
+            <aura:if isTrue="{!not(empty(v.info))}">
+                <!-- One summary line: Quote · Unit · Discount · Waiting for -->
+                <div class="preauth-summary">
+                    <div class="preauth-summary__text">
+                        <strong>{!v.info.quoteNumber}</strong>
+                        <span> · {!v.info.quoteName}</span>
+                        <aura:if isTrue="{!not(empty(v.info.unitName))}">
+                            <span> · {!$Label.c.Quote_PreAuth_Unit}&nbsp;{!v.info.unitName}</span>
+                        </aura:if>
+                        <span> · {!$Label.c.Quote_PreAuth_Discount}&nbsp;</span>
+                        <span class="preauth-amount"><lightning:formattedNumber value="{!v.info.discountAmount}" style="currency" /></span>
+                        <aura:if isTrue="{!v.info.pending}">
+                            <span> · {!$Label.c.Quote_PreAuth_Waiting_For}&nbsp;<strong>{!v.info.approverName}</strong></span>
+                        </aura:if>
+                    </div>
+                    <span class="{!'preauth-chip' + (v.info.pending ? ' preauth-chip_review' : '')}">{!v.info.status}</span>
+                </div>
+
+                <aura:if isTrue="{!v.info.pending}">
+                    <lightning:radioGroup name="channel"
+                                          label="{!$Label.c.Quote_PreAuth_Channel_Label}"
+                                          options="{!v.info.channels}"
+                                          value="{!v.channel}"
+                                          type="button"
+                                          required="true"
+                                          onchange="{!c.handleChange}" />
+
+                    <div class="slds-m-top_small">
+                        <div class="slds-form-element__label">
+                            <abbr class="slds-required" title="required">*</abbr>{!$Label.c.Quote_PreAuth_Proof_Label}
+                        </div>
+                        <lightning:fileUpload aura:id="proofUpload"
+                                              name="proofUpload"
+                                              label="{!$Label.c.Quote_PreAuth_Proof_Label}"
+                                              variant="label-hidden"
+                                              accept="{!v.acceptedFormats}"
+                                              recordId="{!v.recordId}"
+                                              multiple="true"
+                                              disabled="{!v.saving}"
+                                              onuploadfinished="{!c.handleUploadFinished}" />
+                        <p class="slds-form-element__help preauth-muted preauth-help">{!$Label.c.Quote_PreAuth_Proof_Help}</p>
+                        <aura:if isTrue="{!not(empty(v.files))}">
+                            <div class="preauth-files">
+                                <aura:iteration items="{!v.files}" var="f">
+                                    <lightning:pill label="{!f.name}" name="{!f.documentId}" onremove="{!c.handleRemoveFile}">
+                                        <aura:set attribute="media">
+                                            <lightning:icon iconName="doctype:attachment" size="x-small" alternativeText="{!f.name}" />
+                                        </aura:set>
+                                    </lightning:pill>
+                                </aura:iteration>
+                            </div>
+                        </aura:if>
+                    </div>
+
+                    <div class="slds-m-top_small">
+                        <lightning:textarea name="remarks"
+                                            class="preauth-remarks"
+                                            label="{!$Label.c.Quote_PreAuth_Remarks_Label}"
+                                            placeholder="{!$Label.c.Quote_PreAuth_Remarks_Placeholder}"
+                                            value="{!v.remarks}"
+                                            maxlength="1000"
+                                            required="true"
+                                            onchange="{!c.handleChange}" />
+                    </div>
+
+                    <aura:set attribute="else">
+                        <div class="slds-notify slds-notify_alert slds-alert_warning" role="alert">
+                            <h2>{!$Label.c.Quote_PreAuth_No_Pending}</h2>
+                        </div>
+                    </aura:set>
+                </aura:if>
+            </aura:if>
+        </div>
+
+        <div class="preauth-footer">
+            <lightning:button label="{!$Label.c.Quote_PreAuth_Cancel_Button}" onclick="{!c.handleCancel}" disabled="{!v.saving}" />
+            <lightning:button variant="brand"
+                              label="{!$Label.c.Quote_PreAuth_Approve_Button}"
+                              onclick="{!c.handleApprove}"
+                              disabled="{!not(v.canApprove)}" />
+        </div>
+    </div>
+</aura:component>

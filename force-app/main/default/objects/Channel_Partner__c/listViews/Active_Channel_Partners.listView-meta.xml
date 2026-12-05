@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Active_Channel_Partners</fullName>
+    <columns>NAME</columns>
+    <columns>Channel_Partner_Name__c</columns>
+    <columns>Channel_Partner_Type__c</columns>
+    <columns>Contact_Person__c</columns>
+    <columns>Mobile__c</columns>
+    <columns>RERA_Registration_No__c</columns>
+    <columns>Brokerage_Percent__c</columns>
+    <columns>Channel_Partner_Status__c</columns>
+    <filterScope>Everything</filterScope>
+    <filters>
+        <field>Channel_Partner_Status__c</field>
+        <operation>equals</operation>
+        <value>Active</value>
+    </filters>
+    <label>Active Channel Partners</label>
+</ListView>

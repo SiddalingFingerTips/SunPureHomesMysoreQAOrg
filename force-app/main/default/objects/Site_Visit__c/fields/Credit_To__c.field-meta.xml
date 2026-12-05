@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Credit_To__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <description>Who gets the achievement credit for this visit (see Credit Role / Credit Reason). Set only by SalesCreditService (Apex); changed only through Correct Credit by users with the Credit_Correction permission, with a reason.</description>
+    <label>Credit To</label>
+    <referenceTo>User</referenceTo>
+    <relationshipName>Site_Visits1</relationshipName>
+    <required>false</required>
+    <trackHistory>true</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>

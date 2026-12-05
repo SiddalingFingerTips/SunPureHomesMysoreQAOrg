@@ -1,0 +1,74 @@
+<template>
+    <lightning-modal-header label={headerLabel}>
+        <template lwc:if={headerTagline}>
+            <p class="slds-m-top_x-small header-tagline">{headerTagline}</p>
+        </template>
+    </lightning-modal-header>
+
+    <lightning-modal-body>
+        <div class="slds-is-relative">
+            <template lwc:if={isBusy}>
+                <lightning-spinner alternative-text="Loading" size="medium"></lightning-spinner>
+            </template>
+
+            <template lwc:if={errorMessage}>
+                <div class="slds-notify slds-notify_alert slds-alert_error slds-m-bottom_small" role="alert">
+                    <h2>{errorMessage}</h2>
+                </div>
+            </template>
+
+            <template lwc:if={blockedMessage}>
+                <p class="slds-p-around_small blocked-message">{blockedMessage}</p>
+            </template>
+            <template lwc:elseif={showReopenNote}>
+                <p class="slds-p-around_small reopen-note">
+                    The lost Opportunity <strong>{existingOpportunityName}</strong> will be re-opened with the
+                    details below.
+                </p>
+            </template>
+
+            <!-- Sections from field-set pairs (LeadOpportunityService.SECTIONS):
+                 editable Opportunity fields first, then read-only (greyed) Lead fields -->
+            <template lwc:if={showForm}>
+                <template for:each={sections} for:item="section">
+                    <div key={section.key} class="window-section">
+                        <h3 class="slds-section__title slds-theme_shade slds-p-horizontal_small slds-m-vertical_x-small">
+                            {section.label}
+                        </h3>
+                        <div class="slds-grid slds-wrap">
+                            <template for:each={section.fields} for:item="field">
+                                <div key={field.key}
+                                     class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-horizontal_x-small">
+                                    <template lwc:if={field.readOnly}>
+                                        <lightning-record-edit-form object-api-name={field.objectApiName}
+                                                                    record-id={leadId}>
+                                            <lightning-input-field class="lead-field" field-name={field.name}
+                                                                   disabled>
+                                            </lightning-input-field>
+                                        </lightning-record-edit-form>
+                                    </template>
+                                    <template lwc:else>
+                                        <lightning-record-edit-form object-api-name={field.objectApiName}
+                                                                    class="opportunity-form" onsubmit={handleSubmit}>
+                                            <lightning-input-field class="opportunity-field" field-name={field.name}
+                                                                   value={field.value}>
+                                            </lightning-input-field>
+                                        </lightning-record-edit-form>
+                                    </template>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                </template>
+            </template>
+        </div>
+    </lightning-modal-body>
+
+    <lightning-modal-footer>
+        <lightning-button label="Cancel" onclick={handleCancel} disabled={isSaving}></lightning-button>
+        <template lwc:if={showForm}>
+            <lightning-button class="slds-m-left_x-small" variant="brand" label="Save"
+                              onclick={handleSave} disabled={isBusy}></lightning-button>
+        </template>
+    </lightning-modal-footer>
+</template>

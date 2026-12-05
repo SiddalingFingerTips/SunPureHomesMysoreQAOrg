@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Cold_Opportunities</fullName>
+    <columns>OPPORTUNITY.NAME</columns>
+    <columns>Phone__c</columns>
+    <columns>Project__c</columns>
+    <columns>OPPORTUNITY.LEAD_SOURCE</columns>
+    <columns>OPPORTUNITY.STAGE_NAME</columns>
+    <columns>Customer_Response__c</columns>
+    <columns>Customer_Response_Description__c</columns>
+    <columns>Rating__c</columns>
+    <columns>OPPORTUNITY.CREATED_DATE</columns>
+    <columns>CORE.USERS.FULL_NAME</columns>
+    <filterScope>Everything</filterScope>
+    <filters>
+        <field>Rating__c</field>
+        <operation>equals</operation>
+        <value>cold</value>
+    </filters>
+    <label>Cold Opportunities</label>
+    <sharedTo>
+        <group>Sales_Managers</group>
+    </sharedTo>
+</ListView>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Total_Maintenance_Charges_for_2yrs_Apt__c</fullName>
+    <description>[APARTMENT - FORMULA] Maintenance Charges (for 2 years) + 18% GST. Part of Total Value ex Registration &amp; stamp duty.</description>
+    <formula>Maint_Charges_for_2_years_Apartment__c + GST_18_on_Maintenance_Charges_Apartment__c</formula>
+    <inlineHelpText>APARTMENT (auto): maintenance + 18% GST.</inlineHelpText>
+    <label>Total Maintenance Charges for 2yrs</label>
+    <precision>18</precision>
+    <required>false</required>
+    <scale>2</scale>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Currency</type>
+</CustomField>

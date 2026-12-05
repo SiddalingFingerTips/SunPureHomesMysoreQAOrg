@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<EmailTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <available>true</available>
+    <encodingKey>UTF-8</encodingKey>
+    <name>Feedback Email</name>
+    <style>none</style>
+    <subject>We Value Your Feedback on Your Recent Site Visit</subject>
+    <textOnly>Dear Customer,
+
+Thank you for taking the time to visit our property. We truly appreciate your interest and the opportunity to assist you.
+
+We hope your site visit was informative and helped you get a better understanding of the project. We would love to hear your feedback regarding your experience, as it helps us improve our services and serve you better.
+
+Kindly share your thoughts on:
+
+Your overall experience during the visit
+The property and amenities
+Any suggestions or concerns you may have
+
+We request you to kindly share your feedback using the link below:
+
+👉 https://energy-drive-4843--devsandbox.sandbox.my.site.com/customerfeedbackform/
+
+
+If you have any further questions or would like additional information, please feel free to reach out. We would be happy to assist you in your property journey.
+
+Looking forward to hearing from you.
+
+Warm regards,
+Sunpure Sales Team</textOnly>
+    <type>custom</type>
+    <uiType>Aloha</uiType>
+</EmailTemplate>

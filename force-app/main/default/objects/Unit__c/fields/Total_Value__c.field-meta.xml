@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Total_Value__c</fullName>
+    <description>[VILLA - FINAL PRICE] Plot Cost + Total Construction Cost + Corpus + Total Maintenance Charge (For 2yr). This is the villa&apos;s total price (used by villa quotes, Inventory Management via Unit Price Setting). Calculated only when Project Type is Villa, otherwise blank. The type comes from the unit Project Type, matched against Unit Price Setting (custom metadata).</description>
+    <formula>IF(TEXT(Project_Type__c) = $CustomMetadata.Unit_Price_Setting__mdt.Villa.Property_Type__c, BLANKVALUE(Plot_Cost__c, 0) + BLANKVALUE(Total_Construction_Cost__c, 0) + BLANKVALUE(Corpus__c, 0) + BLANKVALUE(Total_Maintenance_Charge_For_2yr__c, 0), NULL)</formula>
+    <inlineHelpText>VILLA - TOTAL PRICE (auto): Plot Cost + Total Construction Cost + Corpus + Total Maintenance Charge.</inlineHelpText>
+    <label>Total Value</label>
+    <precision>18</precision>
+    <required>false</required>
+    <scale>2</scale>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Currency</type>
+</CustomField>
