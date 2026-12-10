@@ -10,9 +10,6 @@
                             <value>Site_Visit__c.Call_Customer</value>
                         </valueListItems>
                         <valueListItems>
-                            <value>Site_Visit__c.Update_Status</value>
-                        </valueListItems>
-                        <valueListItems>
                             <value>Site_Visit__c.Correct_Credit</value>
                             <visibilityRule>
                                 <criteria>
@@ -108,8 +105,18 @@
         </itemInstances>
         <itemInstances>
             <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
                 <fieldItem>Record.Credit_To__c</fieldItem>
                 <identifier>RecordCredit_To__cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldItem>Record.Unit_Shown__c</fieldItem>
+                <identifier>RecordUnit_Shown__cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-b9830b9b-0908-4ef6-a37b-4dd66074aa1a</name>
@@ -887,6 +894,10 @@
     <flexiPageRegions>
         <itemInstances>
             <componentInstance>
+                <componentInstanceProperties>
+                    <name>label</name>
+                    <value>Tabs</value>
+                </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>tabs</name>
                     <value>maintabs</value>

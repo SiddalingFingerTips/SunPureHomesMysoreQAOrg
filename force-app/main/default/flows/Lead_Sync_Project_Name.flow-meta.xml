@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>65.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <assignments>
+        <description>Project Name (text) always shows the name of the Project (lookup); blank when the Project is removed.</description>
+        <name>Set_Project_Name</name>
+        <label>Set Project Name</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>$Record.Project_Name__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>ProjectNameValue</elementReference>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <description>Keeps Lead.Project_Name__c (text used by emails, reports and dashboards) equal to the name of Lead.Project__c (lookup), so the two can never show different projects. A lead with only the text (channel sent a name that matches no project) is left as it is.</description>
+    <environments>Default</environments>
+    <formulas>
+        <name>ProjectNameValue</name>
+        <dataType>String</dataType>
+        <expression>IF(ISBLANK({!$Record.Project__c}), &apos;&apos;, {!$Record.Project__r.Name})</expression>
+    </formulas>
+    <interviewLabel>Lead Sync Project Name {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Lead Sync Project Name</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Set_Project_Name</targetReference>
+        </connector>
+        <filterFormula>OR(
+AND(NOT(ISBLANK({!$Record.Project__c})), BLANKVALUE({!$Record.Project_Name__c}, &apos;&apos;) &lt;&gt; {!$Record.Project__r.Name}),
+AND(NOT(ISNEW()), ISCHANGED({!$Record.Project__c}), ISBLANK({!$Record.Project__c}), NOT(ISBLANK({!$Record.Project_Name__c})))
+)</filterFormula>
+        <object>Lead</object>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <triggerType>RecordBeforeSave</triggerType>
+    </start>
+    <status>Active</status>
+</Flow>

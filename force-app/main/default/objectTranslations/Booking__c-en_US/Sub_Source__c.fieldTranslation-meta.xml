@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label><!-- Sub Source --></label>
+    <name>Sub_Source__c</name>
+    <picklistValues>
+        <masterLabel>99 Acres</masterLabel>
+        <translation><!-- 99 Acres --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Channel Partner</masterLabel>
+        <translation><!-- Channel Partner --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Common Floor</masterLabel>
+        <translation><!-- Common Floor --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Events / NRI Expo</masterLabel>
+        <translation><!-- Events / NRI Expo --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Expo</masterLabel>
+        <translation><!-- Expo --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Flute Board</masterLabel>
+        <translation><!-- Flute Board --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Hoardings</masterLabel>
+        <translation><!-- Hoardings --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Housing</masterLabel>
+        <translation><!-- Housing --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Magic Bricks</masterLabel>
+        <translation><!-- Magic Bricks --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Other Outdoor</masterLabel>
+        <translation><!-- Other Outdoor --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Print Ads</masterLabel>
+        <translation><!-- Print Ads --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Promotional SMS/e-mail</masterLabel>
+        <translation><!-- Promotional SMS/e-mail --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Radio</masterLabel>
+        <translation><!-- Radio --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Roof &amp; Floor</masterLabel>
+        <translation><!-- Roof &amp; Floor --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Social Media</masterLabel>
+        <translation><!-- Social Media --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Sunpure homes website</masterLabel>
+        <translation><!-- Sunpure homes website --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Television</masterLabel>
+        <translation><!-- Television --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Word of Mouth</masterLabel>
+        <translation><!-- Word of Mouth --></translation>
+    </picklistValues>
+</CustomFieldTranslation>

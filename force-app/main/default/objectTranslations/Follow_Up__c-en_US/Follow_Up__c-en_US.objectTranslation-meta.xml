@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObjectTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <caseValues>
+        <plural>false</plural>
+        <value>Follow Up</value>
+    </caseValues>
+    <caseValues>
+        <plural>true</plural>
+        <value>Follow Ups</value>
+    </caseValues>
+    <layouts>
+        <layout>Follow Up Layout</layout>
+        <sections>
+            <label><!-- Custom Links --></label>
+            <section>Custom Links</section>
+        </sections>
+        <sections>
+            <label><!-- Follow-Up Details --></label>
+            <section>Follow-Up Details</section>
+        </sections>
+        <sections>
+            <label><!-- Outcome --></label>
+            <section>Outcome</section>
+        </sections>
+        <sections>
+            <label><!-- System Information --></label>
+            <section>System Information</section>
+        </sections>
+    </layouts>
+    <startsWith>Consonant</startsWith>
+    <validationRules>
+        <errorMessage><!-- Please select the Customer Response and enter Remarks before completing the follow-up. --></errorMessage>
+        <name>Completed_Requires_Response_And_Remarks</name>
+    </validationRules>
+</CustomObjectTranslation>

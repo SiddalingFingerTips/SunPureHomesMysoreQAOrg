@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <help><!-- APARTMENT - ENTER: super built-up area in sq ft (shown in Inventory, not used in price). --></help>
+    <label><!-- SBA (sft) --></label>
+    <name>SBA_sft__c</name>
+</CustomFieldTranslation>

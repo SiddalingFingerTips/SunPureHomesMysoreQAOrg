@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <help><!-- PLOT: owner of the plot (information only). --></help>
+    <label><!-- Owner --></label>
+    <name>Owner_plot__c</name>
+    <relationshipLabel><!-- Units --></relationshipLabel>
+</CustomFieldTranslation>

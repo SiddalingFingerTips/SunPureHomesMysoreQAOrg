@@ -8,8 +8,12 @@
  *  - neither, last of its Part  -> balance: sum of Base Field list minus the stages already counted in the Part
  *    (a "-Field" in the list is subtracted, e.g. Final_Price_after_disc__c,-Unit__r.Total_TDS_Plot__c)
  * Base Field is a Quote field (Unit_Cost_After_Discount__c) or a Unit field through the Quote (Unit__r.Plot_Cost__c),
- * so discounted Quote formulas drive the amounts. The shown Percent of every stage is its share of the Part total
- * (each Part = 100%), as in the cost sheet Excel.
+ * so discounted Quote formulas drive the amounts.
+ *
+ * Round figures (finish): every stage is a whole-rupee amount; the LAST stage of each Part (e.g. On Handover)
+ * takes the remaining amount, so the Part total is unchanged. A stage with a plan Percent (no Less Amount) shows
+ * that round Percent (15%, not 14.89%); fixed / field stages show their share of the Part total; the last stage
+ * of each Part takes the remaining percent (each Part = 100%).
  */
 public with sharing class QuotePaymentScheduleService {
 
@@ -20,6 +24,7 @@ public with sharing class QuotePaymentScheduleService {
         @AuraEnabled public String part { get; set; }
         @AuraEnabled public Decimal percent { get; set; }
         @AuraEnabled public Decimal amount { get; set; }
+        public Decimal planPercent;   // the plan's round percent (Percent set, no Less Amount)
     }
 
     private static final String UNIT_PREFIX = 'Unit__r.';
@@ -52,6 +57,7 @@ public with sharing class QuotePaymentScheduleService {
                 r.amount = m.Fixed_Amount__c;
             } else if (m.Payment_Percent__c != null) {
                 r.amount = m.Payment_Percent__c / 100 * value(m.Base_Field__c, quote, unitRec) - nvl(m.Less_Amount__c);
+                if (nvl(m.Less_Amount__c) == 0) r.planPercent = m.Payment_Percent__c;
             } else if (lastOfPart.get(part) == m.Id) {
                 r.amount = value(m.Base_Field__c, quote, unitRec) - done;      // balance
             } else {
@@ -61,27 +67,77 @@ public with sharing class QuotePaymentScheduleService {
             partSum.put(part, done + r.amount);
             rows.add(r);
         }
-        setShares(rows, partSum);
+        finish(rows);
         return rows;
     }
 
-    /** Percent shown = the stage's share of its Part total, so each Part adds up to exactly 100 (last stage takes rounding). */
-    private static void setShares(List<Row> rows, Map<String, Decimal> partSum) {
-        Map<String, Decimal> shareSoFar = new Map<String, Decimal>();
+    /**
+     * Round figures: whole-rupee amounts with the last stage of each Part taking the remaining amount (Part total
+     * unchanged); the plan's round percent where it has one, else the share of the Part total; the last stage of
+     * each Part takes the remaining percent (Part = 100%).
+     */
+    @TestVisible
+    private static void finish(List<Row> rows) {
         Map<String, Row> lastOfPart = new Map<String, Row>();
+        Map<String, Decimal> exactTotal = new Map<String, Decimal>();
         for (Row r : rows) {
             String part = r.part == null ? '' : r.part;
-            Decimal total = partSum.get(part);
-            r.percent = (total == null || total == 0) ? null : (r.amount / total * 100).setScale(2, RoundingMode.HALF_UP);
-            if (r.percent != null) {
-                shareSoFar.put(part, (shareSoFar.containsKey(part) ? shareSoFar.get(part) : 0) + r.percent);
-                lastOfPart.put(part, r);
-            }
+            lastOfPart.put(part, r);
+            exactTotal.put(part, nvl(exactTotal.get(part)) + nvl(r.amount));
+        }
+        Map<String, Decimal> amountSoFar = new Map<String, Decimal>();
+        Map<String, Decimal> percentSoFar = new Map<String, Decimal>();
+        for (Row r : rows) {
+            String part = r.part == null ? '' : r.part;
+            if (lastOfPart.get(part) == r) continue;
+            r.amount = nvl(r.amount).setScale(0, RoundingMode.HALF_UP);
+            Decimal total = exactTotal.get(part);
+            r.percent = r.planPercent != null ? r.planPercent
+                : (total == 0 ? 0 : (r.amount / total * 100).setScale(2, RoundingMode.HALF_UP));
+            amountSoFar.put(part, nvl(amountSoFar.get(part)) + r.amount);
+            percentSoFar.put(part, nvl(percentSoFar.get(part)) + r.percent);
         }
         for (String part : lastOfPart.keySet()) {
             Row last = lastOfPart.get(part);
-            last.percent += 100 - shareSoFar.get(part);
+            last.amount = (exactTotal.get(part) - nvl(amountSoFar.get(part))).setScale(2, RoundingMode.HALF_UP);
+            last.percent = 100 - nvl(percentSoFar.get(part));
         }
+    }
+
+    /**
+     * Saved schedules of these Quotes re-done with the round-figure rule (same stages, same Part totals).
+     * Returns the number of Payment Schedule rows updated.
+     */
+    public static Integer roundSaved(Set<Id> quoteIds) {
+        Map<Id, List<Payment_Schedule__c>> byQuote = new Map<Id, List<Payment_Schedule__c>>();
+        for (Payment_Schedule__c p : [
+                SELECT Id, Quote__c, Name, S_No__c, Amount__c, Payment_Percent__c, Master_Payment_Schedule__r.Part__c,
+                       Master_Payment_Schedule__r.Payment_Percent__c, Master_Payment_Schedule__r.Less_Amount__c
+                FROM Payment_Schedule__c WHERE Quote__c IN :quoteIds WITH SYSTEM_MODE ORDER BY Quote__c, S_No__c ASC NULLS LAST]) {
+            if (!byQuote.containsKey(p.Quote__c)) byQuote.put(p.Quote__c, new List<Payment_Schedule__c>());
+            byQuote.get(p.Quote__c).add(p);
+        }
+        List<Payment_Schedule__c> upd = new List<Payment_Schedule__c>();
+        for (List<Payment_Schedule__c> recs : byQuote.values()) {
+            List<Row> rows = new List<Row>();
+            for (Payment_Schedule__c p : recs) {
+                Row r = new Row();
+                r.part = p.Master_Payment_Schedule__r?.Part__c;
+                r.amount = p.Amount__c;
+                if (p.Master_Payment_Schedule__r?.Payment_Percent__c != null && nvl(p.Master_Payment_Schedule__r?.Less_Amount__c) == 0) {
+                    r.planPercent = p.Master_Payment_Schedule__r.Payment_Percent__c;
+                }
+                rows.add(r);
+            }
+            finish(rows);
+            for (Integer i = 0; i < recs.size(); i++) {
+                if (recs[i].Amount__c != rows[i].amount || recs[i].Payment_Percent__c != rows[i].percent) {
+                    upd.add(new Payment_Schedule__c(Id = recs[i].Id, Amount__c = rows[i].amount, Payment_Percent__c = rows[i].percent));
+                }
+            }
+        }
+        if (!upd.isEmpty()) Database.update(upd, AccessLevel.SYSTEM_MODE);
+        return upd.size();
     }
 
     public static void save(Id quoteId, List<Row> rows) {

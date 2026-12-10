@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <help><!-- VILLA (auto): Basic Construction Price + 5% GST. --></help>
+    <label><!-- Total Construction Cost --></label>
+    <name>Total_Construction_Cost__c</name>
+</CustomFieldTranslation>

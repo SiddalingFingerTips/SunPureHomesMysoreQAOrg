@@ -11,14 +11,34 @@
         <valueSetDefinition>
             <sorted>false</sorted>
             <value>
-                <fullName>Pre Booking Approval</fullName>
+                <fullName>New</fullName>
                 <default>false</default>
-                <label>Pre Booking Approval</label>
+                <label>New</label>
             </value>
             <value>
                 <fullName>Booked</fullName>
                 <default>false</default>
                 <label>Booked</label>
+            </value>
+            <value>
+                <fullName>Agreement</fullName>
+                <default>false</default>
+                <label>Agreement</label>
+            </value>
+            <value>
+                <fullName>Demands &amp; Collection</fullName>
+                <default>false</default>
+                <label>Demands &amp; Collection</label>
+            </value>
+            <value>
+                <fullName>Registration</fullName>
+                <default>false</default>
+                <label>Registration</label>
+            </value>
+            <value>
+                <fullName>Handover</fullName>
+                <default>false</default>
+                <label>Handover</label>
             </value>
             <value>
                 <fullName>Cancelled</fullName>
@@ -33,6 +53,7 @@
             <value>
                 <fullName>Finance_Approved</fullName>
                 <default>false</default>
+                <isActive>false</isActive>
                 <label>Finance Approved</label>
             </value>
             <value>
@@ -40,6 +61,12 @@
                 <default>false</default>
                 <isActive>false</isActive>
                 <label>Finance Rejected</label>
+            </value>
+            <value>
+                <fullName>Pre Booking Approval</fullName>
+                <default>false</default>
+                <isActive>false</isActive>
+                <label>Pre Booking Approval</label>
             </value>
         </valueSetDefinition>
     </valueSet>

@@ -1,0 +1,69 @@
+.customTable {
+    width:100%;
+    border-collapse:collapse !important;
+    background:#ffffff;
+    border-radius:12px;
+    overflow:hidden;
+    font-family:"Salesforce Sans",Arial;
+    border:1px solid #d8dee9;
+}
+
+
+.customTable th {
+
+    background:#16325c !important;
+    color:white !important;
+    font-weight:600;
+    font-size:12px;
+    padding:13px;
+    text-align:center;
+    border:1px solid #314b72 !important;
+
+}
+
+
+
+.customTable td {
+
+    padding:12px;
+    text-align:center;
+    border:1px solid #dfe3eb !important;
+    color:#334155;
+    font-size:13px;
+
+}
+
+
+
+.customTable tbody tr:nth-child(even){
+
+    background:#fafbfc;
+
+}
+
+
+
+.customTable tbody tr:hover{
+
+    background:#f4f8ff;
+
+}
+
+
+
+.customTable td:nth-child(2),
+.customTable th:nth-child(2){
+
+    text-align:left;
+    min-width:220px;
+
+}
+
+
+
+.slds-scrollable_x{
+
+    overflow-x:auto;
+    border-radius:12px;
+
+}

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <help><!-- VILLA (auto): Total TDS minus 1% of Plot Cost. --></help>
+    <label><!-- TDS Remittance before execution of Sale --></label>
+    <name>TDS_Remittance_before_execution_of_Sale__c</name>
+</CustomFieldTranslation>

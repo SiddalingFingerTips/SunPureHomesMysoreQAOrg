@@ -119,8 +119,16 @@
         <value xsi:type="xsd:string">https://api.qrserver.com/v1/create-qr-code/?size=240x240&amp;data=</value>
     </values>
     <values>
+        <field>QR_Logo_Resource__c</field>
+        <value xsi:type="xsd:string">SunpureQrLogo</value>
+    </values>
+    <values>
         <field>QR_Pass_Template__c</field>
         <value xsi:type="xsd:string">SV_QR_Pass</value>
+    </values>
+    <values>
+        <field>Reminder_1_At_Time__c</field>
+        <value xsi:type="xsd:string">09:00</value>
     </values>
     <values>
         <field>Reminder_1_Minutes__c</field>
@@ -132,7 +140,7 @@
     </values>
     <values>
         <field>Reminder_2_Minutes__c</field>
-        <value xsi:type="xsd:double">180.0</value>
+        <value xsi:type="xsd:double">120.0</value>
     </values>
     <values>
         <field>Reminder_2_Template__c</field>
@@ -140,7 +148,7 @@
     </values>
     <values>
         <field>Reminder_3_Minutes__c</field>
-        <value xsi:type="xsd:double">60.0</value>
+        <value xsi:nil="true"/>
     </values>
     <values>
         <field>Reminder_3_Template__c</field>
@@ -149,6 +157,10 @@
     <values>
         <field>Reminder_Batch_Size__c</field>
         <value xsi:type="xsd:double">50.0</value>
+    </values>
+    <values>
+        <field>Reminder_Email_Template__c</field>
+        <value xsi:type="xsd:string">SV_Reminder_Customer</value>
     </values>
     <values>
         <field>Reminder_Statuses__c</field>

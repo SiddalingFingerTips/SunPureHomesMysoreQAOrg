@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <help><!-- What are the most important factors influencing your purchase decision? (Select up to three) --></help>
+    <label><!-- Purchase Decision Factors --></label>
+    <name>Purchase_Decision_Factors__c</name>
+    <picklistValues>
+        <masterLabel>Amenities &amp; Facilities</masterLabel>
+        <translation><!-- Amenities &amp; Facilities --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Builder Reputation &amp; Trust</masterLabel>
+        <translation><!-- Builder Reputation &amp; Trust --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Construction Quality</masterLabel>
+        <translation><!-- Construction Quality --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Floor Plan / Layout</masterLabel>
+        <translation><!-- Floor Plan / Layout --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Investment Potential</masterLabel>
+        <translation><!-- Investment Potential --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Location &amp; Connectivity</masterLabel>
+        <translation><!-- Location &amp; Connectivity --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Pricing &amp; Affordability</masterLabel>
+        <translation><!-- Pricing &amp; Affordability --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Project Completion Timeline</masterLabel>
+        <translation><!-- Project Completion Timeline --></translation>
+    </picklistValues>
+</CustomFieldTranslation>

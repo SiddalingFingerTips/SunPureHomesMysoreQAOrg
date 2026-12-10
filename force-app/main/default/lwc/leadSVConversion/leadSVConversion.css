@@ -1,0 +1,80 @@
+:host {
+    display: block;
+    font-family: 'Salesforce Sans', Arial, sans-serif;
+}
+
+lightning-card {
+    --sds-c-card-color-background: #1a1f2e;
+    --sds-c-card-text-color: #e2e8f0;
+    --sds-c-card-color-border: #2e3a52;
+}
+
+.container {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    padding: 0 1rem 1.5rem;
+}
+
+.kpi-box {
+    background: #232b3e;
+    border: 0.5px solid #2e3a52;
+    border-radius: 12px;
+    padding: 1.25rem 1rem;
+    text-align: center;
+    transition: border-color 0.2s;
+}
+
+.kpi-box:hover {
+    border-color: #4a5a7a;
+}
+
+.clickable {
+    cursor: pointer;
+}
+
+.period {
+    font-size: 11px;
+    font-weight: 600;
+    color: #7a8aaa;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    margin-bottom: 12px;
+}
+
+.percentage {
+    font-size: 30px;
+    font-weight: 700;
+    color: #f0f4ff;
+    margin-top: 10px;
+    line-height: 1.1;
+}
+
+.stats {
+    font-size: 13px;
+    color: #b0bcda;
+    margin-top: 8px;
+    font-weight: 500;
+}
+
+.formula {
+    text-align: center;
+    padding: 8px 1rem 16px;
+    color: #7a8aaa;
+    font-size: 11px;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+}
+
+/* Ring colors per period */
+.kpi-today lightning-progress-ring {
+    color: #6366f1;
+}
+
+.kpi-month lightning-progress-ring {
+    color: #22d3ee;
+}
+
+.kpi-ytd lightning-progress-ring {
+    color: #a78bfa;
+}

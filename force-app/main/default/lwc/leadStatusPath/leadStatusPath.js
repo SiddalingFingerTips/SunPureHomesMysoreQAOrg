@@ -20,6 +20,8 @@ import OPPORTUNITY_OBJECT from '@salesforce/schema/Opportunity';
 import LEAD_OBJECT from '@salesforce/schema/Lead';
 import STATUS_FIELD from '@salesforce/schema/Lead.Status';
 import IS_CONVERTED_FIELD from '@salesforce/schema/Lead.IsConverted';
+// Users with this permission (Sales Coordinators) see the path but cannot change the status by hand
+import PATH_READ_ONLY from '@salesforce/customPermission/Lead_Status_Path_Read_Only';
 
 const MARK_COMPLETE = 'Mark Status as Complete';
 const MARK_CURRENT = 'Mark as Current Status';
@@ -136,7 +138,7 @@ export default class LeadStatusPath extends NavigationMixin(LightningElement) {
     }
 
     get readOnly() {
-        return !this.canEditStatus || this.isConvertedLead || this.showOpportunityLink;
+        return PATH_READ_ONLY || !this.canEditStatus || this.isConvertedLead || this.showOpportunityLink;
     }
 
     /** Current status is the qualified (Converted-flagged) one. */

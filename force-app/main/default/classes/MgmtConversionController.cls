@@ -452,28 +452,19 @@ private static Map<String,List<PerfItem>> simpleTatPerf(Set<Id> leadIds) {
         SELECT Id, CreatedDate, Owner.Name FROM Lead WHERE Id IN :leadIds
     ]);
     if (!leads.isEmpty()) {
-        Map<Id,Task> firstTaskByLead = new Map<Id,Task>();
-        for (Task tk : [
-            SELECT WhoId, LastModifiedDate, Status
-            FROM Task WHERE WhoId IN :leads.keySet() AND Status = 'Completed'
-            ORDER BY CreatedDate ASC LIMIT 50000
-        ]) {
-            if (tk.WhoId != null && !firstTaskByLead.containsKey(tk.WhoId)) {
-                firstTaskByLead.put(tk.WhoId, tk);
-            }
-        }
+        Map<Id,Datetime> firstTaskByLead = CallLogData.firstLeadCall(leads.keySet());   // first call (Activity Log)
         for (Lead l : leads.values()) {
             String ownerName = l.Owner != null ? l.Owner.Name : 'N/A';
                 if (EXCLUDED_USERS.contains(ownerName)) continue;    
 
             totalMap.put(ownerName, (totalMap.containsKey(ownerName) ? totalMap.get(ownerName) : 0) + 1);
 
-            Task ft = firstTaskByLead.get(l.Id);
-            if (ft == null || ft.LastModifiedDate == null) {
+            Datetime ft = firstTaskByLead.get(l.Id);
+            if (ft == null) {
                 notCalledMap.put(ownerName, (notCalledMap.containsKey(ownerName) ? notCalledMap.get(ownerName) : 0) + 1);
                 continue;
             }
-            Decimal diffMin = Decimal.valueOf(ft.LastModifiedDate.getTime() - l.CreatedDate.getTime()) / 60000;
+            Decimal diffMin = Decimal.valueOf(ft.getTime() - l.CreatedDate.getTime()) / 60000;
             if (diffMin >= 0 && diffMin <= 15) {
                 onTimeMap.put(ownerName, (onTimeMap.containsKey(ownerName) ? onTimeMap.get(ownerName) : 0) + 1);
             } else {
@@ -487,27 +478,18 @@ private static Map<String,List<PerfItem>> simpleTatPerf(Set<Id> leadIds) {
         SELECT Id, CreatedDate, Owner.Name FROM Opportunity WHERE Lead__c IN :leadIds
     ]);
     if (!opps.isEmpty()) {
-        Map<Id,Task> firstTaskByOpp = new Map<Id,Task>();
-        for (Task tk : [
-            SELECT WhatId, LastModifiedDate, Status
-            FROM Task WHERE WhatId IN :opps.keySet() AND Status = 'Completed'
-            ORDER BY CreatedDate ASC LIMIT 50000
-        ]) {
-            if (tk.WhatId != null && !firstTaskByOpp.containsKey(tk.WhatId)) {
-                firstTaskByOpp.put(tk.WhatId, tk);
-            }
-        }
+        Map<Id,Datetime> firstTaskByOpp = CallLogData.firstOpportunityCall(opps.keySet());   // first call (Activity Log)
         for (Opportunity o : opps.values()) {
             String ownerName = o.Owner != null ? o.Owner.Name : 'N/A';
                if (EXCLUDED_USERS.contains(ownerName)) continue;  
             totalMap.put(ownerName, (totalMap.containsKey(ownerName) ? totalMap.get(ownerName) : 0) + 1);
 
-            Task ft = firstTaskByOpp.get(o.Id);
-            if (ft == null || ft.LastModifiedDate == null) {
+            Datetime ft = firstTaskByOpp.get(o.Id);
+            if (ft == null) {
                 notCalledMap.put(ownerName, (notCalledMap.containsKey(ownerName) ? notCalledMap.get(ownerName) : 0) + 1);
                 continue;
             }
-            Decimal diffMin = Decimal.valueOf(ft.LastModifiedDate.getTime() - o.CreatedDate.getTime()) / 60000;
+            Decimal diffMin = Decimal.valueOf(ft.getTime() - o.CreatedDate.getTime()) / 60000;
             if (diffMin >= 0 && diffMin <= 15) {
                 onTimeMap.put(ownerName, (onTimeMap.containsKey(ownerName) ? onTimeMap.get(ownerName) : 0) + 1);
             } else {
@@ -851,26 +833,19 @@ Date bF = bkFromDate(f);              // 👈 ADD
         Map<Id,Lead> leadsMap = new Map<Id,Lead>([
             SELECT Id, CreatedDate, Owner.Name FROM Lead WHERE Id IN :leadIds
         ]);
-        Map<Id,Task> firstTaskByLead = new Map<Id,Task>();
-        for (Task tk : [
-            SELECT WhoId, LastModifiedDate, Status FROM Task
-            WHERE WhoId IN :leadsMap.keySet() AND Status = 'Completed'
-            ORDER BY CreatedDate ASC LIMIT 50000
-        ]) {
-            if (tk.WhoId != null && !firstTaskByLead.containsKey(tk.WhoId)) firstTaskByLead.put(tk.WhoId, tk);
-        }
+        Map<Id,Datetime> firstTaskByLead = CallLogData.firstLeadCall(leadsMap.keySet());   // first call (Activity Log)
 
         Set<Id> matchLeadIds = new Set<Id>();
         for (Lead l : leadsMap.values()) {
             String ownerName = l.Owner != null ? l.Owner.Name : 'N/A';
             if (ownerName != value) continue;
 
-            Task ft = firstTaskByLead.get(l.Id);
+            Datetime ft = firstTaskByLead.get(l.Id);
             String itemBucket;
-            if (ft == null || ft.LastModifiedDate == null) {
+            if (ft == null) {
                 itemBucket = 'leadTat60';  // not called
             } else {
-                Decimal diffMin = Decimal.valueOf(ft.LastModifiedDate.getTime() - l.CreatedDate.getTime()) / 60000;
+                Decimal diffMin = Decimal.valueOf(ft.getTime() - l.CreatedDate.getTime()) / 60000;
                 itemBucket = (diffMin >= 0 && diffMin <= 15) ? 'leadTat15' : 'leadTat30';
             }
             if (itemBucket == bucket) matchLeadIds.add(l.Id);
@@ -894,25 +869,18 @@ Date bF = bkFromDate(f);              // 👈 ADD
         FROM Opportunity WHERE Lead__c IN :leadIds
     ]);
     if (!oppsMap.isEmpty()) {
-        Map<Id,Task> firstTaskByOpp = new Map<Id,Task>();
-        for (Task tk : [
-            SELECT WhatId, LastModifiedDate, Status FROM Task
-            WHERE WhatId IN :oppsMap.keySet() AND Status = 'Completed'
-            ORDER BY CreatedDate ASC LIMIT 50000
-        ]) {
-            if (tk.WhatId != null && !firstTaskByOpp.containsKey(tk.WhatId)) firstTaskByOpp.put(tk.WhatId, tk);
-        }
+        Map<Id,Datetime> firstTaskByOpp = CallLogData.firstOpportunityCall(oppsMap.keySet());   // first call (Activity Log)
 
         for (Opportunity o : oppsMap.values()) {
             String ownerName = o.Owner != null ? o.Owner.Name : 'N/A';
             if (ownerName != value) continue;
 
-            Task ft = firstTaskByOpp.get(o.Id);
+            Datetime ft = firstTaskByOpp.get(o.Id);
             String itemBucket;
-            if (ft == null || ft.LastModifiedDate == null) {
+            if (ft == null) {
                 itemBucket = 'leadTat60';
             } else {
-                Decimal diffMin = Decimal.valueOf(ft.LastModifiedDate.getTime() - o.CreatedDate.getTime()) / 60000;
+                Decimal diffMin = Decimal.valueOf(ft.getTime() - o.CreatedDate.getTime()) / 60000;
                 itemBucket = (diffMin >= 0 && diffMin <= 15) ? 'leadTat15' : 'leadTat30';
             }
             if (itemBucket != bucket) continue;

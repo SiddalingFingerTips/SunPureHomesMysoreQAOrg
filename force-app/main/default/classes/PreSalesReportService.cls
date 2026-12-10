@@ -183,13 +183,13 @@ public with sharing class PreSalesReportService {
         return ownerRows(s, n);
     }
 
-    /** Calls per day: logged Call activities (every Call / Update logs one) - same rule as report Day_Wise_Call_Activity. */
+    /** Calls per day: logged Call activities (every Call / Update logs one Activity Log) - same rule as report Day_Wise_Call_Activity. */
     private static Section dayCalls() {
         Section s = new Section('dayCalls', 'presales');
         s.kind = 'daily';
         Map<Date, Decimal> n = new Map<Date, Decimal>();
-        for (AggregateResult a : query('SELECT DAY_ONLY(convertTimezone(CreatedDate)) d, COUNT(Id) n FROM Task WHERE TaskSubtype = \'Call\' AND '
-                + cond('CreatedDate') + ' GROUP BY DAY_ONLY(convertTimezone(CreatedDate))')) {
+        for (AggregateResult a : query('SELECT DAY_ONLY(convertTimezone(Logged_At__c)) d, COUNT(Id) n FROM Activity_Log__c WHERE Type__c = \'Call\' AND '
+                + cond('Logged_At__c') + ' GROUP BY DAY_ONLY(convertTimezone(Logged_At__c))')) {
             Date d = (Date) a.get('d');
             n.put(d, (n.containsKey(d) ? n.get(d) : 0) + (Integer) a.get('n'));
         }

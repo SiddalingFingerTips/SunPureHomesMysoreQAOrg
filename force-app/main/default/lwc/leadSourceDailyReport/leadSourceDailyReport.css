@@ -1,0 +1,120 @@
+.customTable {
+    width: 100%;
+    border-collapse: collapse;
+    background: #ffffff;
+    border-radius: 12px;
+    overflow: hidden;
+    font-family: "Salesforce Sans", Arial, sans-serif;
+    border: 1px solid #e5e7eb;
+}
+
+/* HEADER */
+
+.customTable th {
+    background: #1e40af;
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 12px;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+    padding: 14px 12px;
+    text-align: center;
+    border: 1px solid #dbe4ff;
+    white-space: nowrap;
+}
+
+/* BODY */
+
+.customTable td {
+    padding: 12px;
+    text-align: center;
+    border: 1px solid #edf2f7;
+    color: #334155;
+    font-size: 13px;
+    font-weight: 500;
+    background: #ffffff;
+}
+
+/* ALTERNATE ROWS */
+
+.customTable tbody tr:nth-child(even) td {
+    background: #fafcff;
+}
+
+/* HOVER */
+
+.customTable tbody tr:hover td {
+    background: #f3f7ff;
+}
+
+/* TOTAL ROW */
+
+.customTable tbody tr:last-child td {
+    background: #eef4ff;
+    color: #1e3a8a;
+    font-weight: 700;
+    border-top: 2px solid #c7d8ff;
+}
+
+/* FIRST COLUMN */
+
+.customTable td:first-child,
+.customTable th:first-child {
+    text-align: left;
+    padding-left: 18px;
+    min-width: 180px;
+}
+
+/* SCROLL AREA */
+
+.slds-scrollable_x {
+    overflow-x: auto;
+    border-radius: 12px;
+}
+
+/* SCROLLBAR */
+
+.slds-scrollable_x::-webkit-scrollbar {
+    height: 8px;
+}
+
+.slds-scrollable_x::-webkit-scrollbar-track {
+    background: #e2e8f0;
+    border-radius: 10px;
+}
+
+.slds-scrollable_x::-webkit-scrollbar-thumb {
+    background: #94a3b8;
+    border-radius: 10px;
+}
+
+.slds-scrollable_x::-webkit-scrollbar-thumb:hover {
+    background: #64748b;
+}
+
+/* BUTTON SPACING */
+
+.slds-text-align_right {
+    margin-bottom: 10px;
+}
+
+/* CARD */
+
+lightning-card {
+    --slds-c-card-radius-border: 12px;
+}
+
+/* MOBILE */
+
+@media screen and (max-width: 768px) {
+
+    .customTable th,
+    .customTable td {
+        padding: 8px;
+        font-size: 11px;
+    }
+
+    .customTable th {
+        font-size: 10px;
+    }
+}

@@ -1,0 +1,1152 @@
+<template>
+<div class="dash">
+
+  <!-- ═══ HEADER ═══ -->
+  <div class="header">
+    <div class="header-left">
+      <div class="brand-mark">
+        <lightning-icon icon-name="standard:dashboard" size="small" alternative-text="Dashboard"></lightning-icon>
+        <div>
+          <div class="brand-title">Sunpure Homes — Admin Dashboard</div>
+          <div class="brand-sub">
+            Live data &nbsp;·&nbsp; <span class="live-dot"></span>
+            Data as of {lastLoadedLabel} &nbsp;·&nbsp;
+            <span style="cursor:pointer;text-decoration:underline;font-weight:600" role="button" tabindex="0" onclick={refresh}>Refresh</span>
+            &nbsp;·&nbsp;  {rangeLabel}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Period tabs -->
+    <div class="period-bar">
+      <button class={css.per.today}   data-id="today"   onclick={onPeriod}>Today</button>
+      <button class={css.per.week}    data-id="week"    onclick={onPeriod}>Weekly</button>
+      <button class={css.per.month}   data-id="month"   onclick={onPeriod}>Monthly</button>
+      <button class={css.per.quarter} data-id="quarter" onclick={onPeriod}>Quarterly</button>
+
+      <!-- Weekly date range picker -->
+      <template if:true={isWeek}>
+        <div class="daterange">
+          <label>From</label>
+          <lightning-input type="date" name="fromDate" value={fromDate} variant="label-hidden" onchange={onFromDate}></lightning-input>
+          <label>To</label>
+          <lightning-input type="date" name="toDate"   value={toDate}   variant="label-hidden" onchange={onToDate}></lightning-input>
+        </div>
+      </template>
+
+      <!-- Monthly: split Month + Year picklists -->
+      <template if:true={isMonth}>
+        <div class="period-picker dual">
+          <lightning-select name="monthOnly" label="Month" value={monthSelValue}
+            options={monthOnlyOptions} variant="label-hidden" onchange={onMonthSelect}></lightning-select>
+          <lightning-select name="monthYr" label="Year" value={monthYrSelValue}
+            options={yearOptions} variant="label-hidden" onchange={onMonthYearSelect}></lightning-select>
+        </div>
+      </template>
+
+      <!-- Quarterly: split Quarter + Year picklists -->
+      <template if:true={isQuarter}>
+        <div class="period-picker dual">
+          <lightning-select name="quarterOnly" label="Quarter" value={quarterSelValue}
+            options={quarterOnlyOptions} variant="label-hidden" onchange={onQuarterSelect}></lightning-select>
+          <lightning-select name="quarterYr" label="Year" value={quarterYrSelValue}
+            options={yearOptions} variant="label-hidden" onchange={onQuarterYearSelect}></lightning-select>
+        </div>
+      </template>
+
+      <!-- Yearly removed per request -->
+    </div>
+
+    <div class="header-right">
+      <button onclick={refresh} title="Refresh now"
+        style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;font-weight:600;font-size:12px;border-radius:6px;padding:4px 10px;margin-right:10px">
+        <lightning-icon icon-name="utility:refresh" size="xx-small" variant="inverse" alternative-text="Refresh"></lightning-icon>
+        Refresh
+      </button>
+      <lightning-icon icon-name="utility:clock" size="xx-small" alternative-text="range"></lightning-icon>
+      <span class="range-text">{rangeLabel}</span>
+    </div>
+  </div>
+
+  <!-- ═══ ERROR BANNERS ═══ -->
+  <template if:true={hasLoadErr}>
+    <div class="err-banner err-red"><strong>Dashboard load failed:</strong> {loadErr}</div>
+  </template>
+  <template if:true={hasErrors}>
+    <div class="err-banner err-amber">
+      <strong>Some sections failed ({errorList.length}):</strong>
+      <ul class="err-list">
+        <template for:each={errorList} for:item="err"><li key={err.id}>{err.msg}</li></template>
+      </ul>
+      <button onclick={toggleDebug} class="err-btn">{debugToggleLbl}</button>
+      <template if:true={showDebug}><div class="err-debug">{debugInfo}</div></template>
+    </div>
+  </template>
+
+  <!-- SPINNER -->
+  <template if:true={loading}>
+    <div class="loader"><lightning-spinner alternative-text="Loading" size="medium"></lightning-spinner></div>
+  </template>
+
+  <template if:false={loading}>
+  <div class="body">
+
+    <!-- ══════ SECTION 2 — CONVERSION RATIOS ══════ -->
+    <div class="sec"><lightning-icon icon-name="utility:opportunity" size="xx-small"></lightning-icon>Conversion Ratios</div>
+    <div class="conv-rings">
+      <div class="conv-ring-card">
+        <div class="ring-wrap">
+          <svg class="ring-svg" viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="50" class="ring-bg"></circle>
+            <circle cx="60" cy="60" r="50" class="ring-fg ring-overall" style={overallRingStyle}></circle>
+          </svg>
+          <div class="ring-center"><div class="ring-pct">{cOverall}%</div><div class="ring-lbl">overall</div></div>
+        </div>
+        <div class="conv-meta">
+          <div class="conv-meta-title">Lead → Booking</div>
+          <div class="conv-meta-sub">{cTotalBookings} bookings / {kTotal} leads</div>
+          <div class="conv-formula">Formula: Bookings ÷ Total Leads × 100</div>
+          <div class="conv-meta-value">{cBookingValue}</div>
+        </div>
+      </div>
+
+      <div class="conv-ring-card conv-ring-sm">
+        <div class="ring-wrap ring-sm">
+          <svg class="ring-svg" viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="50" class="ring-bg"></circle>
+            <circle cx="60" cy="60" r="50" class="ring-fg ring-sv" style={leadToSVRingStyle}></circle>
+          </svg>
+          <div class="ring-center"><div class="ring-pct">{cLeadToSV}%</div><div class="ring-lbl">lead→SV</div></div>
+        </div>
+        <div class="conv-meta">
+          <div class="conv-meta-title">Lead → Site Visit</div>
+          <div class="conv-meta-sub">{cTotalSVScheduled} SV / {kTotal} leads</div>
+          <div class="conv-formula">Formula: SV Scheduled ÷ Total Leads × 100</div>
+        </div>
+      </div>
+
+      <div class="conv-ring-card conv-ring-sm">
+        <div class="ring-wrap ring-sm">
+          <svg class="ring-svg" viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="50" class="ring-bg"></circle>
+            <circle cx="60" cy="60" r="50" class="ring-fg ring-bk" style={svToBookingRingStyle}></circle>
+          </svg>
+          <div class="ring-center"><div class="ring-pct">{cSvToBooking}%</div><div class="ring-lbl">SV→bkg</div></div>
+        </div>
+        <div class="conv-meta">
+          <div class="conv-meta-title">SV Done → Booking</div>
+          <div class="conv-meta-sub">{cTotalBookings} booked / {cTotalSVDone} SV done</div>
+          <div class="conv-formula">Formula: Bookings ÷ SV Done × 100</div>
+        </div>
+      </div>
+
+      <div class="mini-kpi-grid">
+        <div class="mini-kpi"><div class="mini-val">{cLeadToContact}%</div><div class="mini-lbl">Lead → Contacted</div><div class="mini-formula">Contacted ÷ Leads</div><div class="mini-bar"><div class="mini-fill" style={cLeadToContactStyle}></div></div></div>
+        <div class="mini-kpi"><div class="mini-val">{cContactToInterest}%</div><div class="mini-lbl">Contacted → Interested</div><div class="mini-formula">Interested ÷ Contacted</div><div class="mini-bar"><div class="mini-fill" style={cContactToInterestStyle}></div></div></div>
+        <div class="mini-kpi"><div class="mini-val">{cSvToDone}%</div><div class="mini-lbl">SV Scheduled → Done</div><div class="mini-formula">SV Done ÷ SV Scheduled</div><div class="mini-bar"><div class="mini-fill" style={cSvToDoneStyle}></div></div></div>
+        <div class="mini-kpi"><div class="mini-val">{cDoneToBooking}%</div><div class="mini-lbl">SV Done → Booking</div><div class="mini-formula">Bookings ÷ SV Done</div><div class="mini-bar"><div class="mini-fill" style={cDoneToBookingStyle}></div></div></div>
+      </div>
+    </div>
+
+    <!-- ══════ SECTION 1 — BUSINESS IMPACT (activity-based, NOT scoped to today's leads) ══════ -->
+    <div class="sec"><lightning-icon icon-name="utility:moneybag" size="xx-small"></lightning-icon>Business Impact</div>
+    <div class="impact-strip">
+      <div class="impact-card ic-gold dd-clickable" role="button" tabindex="0" onclick={onDrill} data-type="biBookings" data-label="Bookings Done"><div class="ic-icon">🔑</div><div class="ic-val">{biBookings}</div><div class="ic-lbl">Bookings Done</div></div>
+      <div class="impact-card ic-green"><div class="ic-icon">💰</div><div class="ic-val">{biBookingValue}</div><div class="ic-lbl">Booking Value</div></div>
+      <div class="impact-card ic-teal"><div class="ic-icon">🏦</div><div class="ic-val">{biCollection}</div><div class="ic-lbl">Collection Value</div></div>
+      <div class="impact-card ic-amber dd-clickable" role="button" tabindex="0" onclick={onDrill} data-type="biSvScheduled" data-label="Site Visits Scheduled"><div class="ic-icon">📅</div><div class="ic-val">{biSvScheduled}</div><div class="ic-lbl">SV Scheduled</div></div>
+      <div class="impact-card ic-teal dd-clickable" role="button" tabindex="0" onclick={onDrill} data-type="svOpenNow" data-label="Currently Scheduled (open backlog)"><div class="ic-icon">🕒</div><div class="ic-val">{biCurrentlyScheduled}</div><div class="ic-lbl">Currently Scheduled</div></div>
+      <div class="impact-card ic-green dd-clickable" role="button" tabindex="0" onclick={onDrill} data-type="biSvCompleted" data-label="Site Visits Completed"><div class="ic-icon">✅</div><div class="ic-val">{biSvCompleted}</div><div class="ic-lbl">SV Completed</div></div>
+      <div class="impact-card ic-red dd-clickable" role="button" tabindex="0" onclick={onDrill} data-type="biOppHot" data-label="Hot Opportunities"><div class="ic-icon">🔥</div><div class="ic-val">{biOppHot}</div><div class="ic-lbl">Hot Opportunities</div></div>
+      <div class="impact-card ic-amber dd-clickable" role="button" tabindex="0" onclick={onDrill} data-type="biOppWarm" data-label="Warm Opportunities"><div class="ic-icon">☀</div><div class="ic-val">{biOppWarm}</div><div class="ic-lbl">Warm Opportunities</div></div>
+      <div class="impact-card ic-grey dd-clickable" role="button" tabindex="0" onclick={onDrill} data-type="biOppCold" data-label="Cold Opportunities"><div class="ic-icon">❄</div><div class="ic-val">{biOppCold}</div><div class="ic-lbl">Cold Opportunities</div></div>
+      <div class="impact-card ic-grey dd-clickable" role="button" tabindex="0" onclick={onDrill} data-type="biOppLost" data-label="Lost Opportunities"><div class="ic-icon">🚫</div><div class="ic-val">{biOppLost}</div><div class="ic-lbl">Lost Opportunities</div></div>
+    </div>
+
+    <!-- ══════ SECTION 2 — LEAD OVERVIEW (5:30 PM → 5:30 PM) — today's leads journey ══════ -->
+    <div class="sec"><lightning-icon icon-name="utility:lead" size="xx-small"></lightning-icon>Lead Overview ({rangeLabel})</div>
+    <template if:true={showTileInfo}>
+      <div style="background:#EEF2FF;border:1px solid #C7D2FE;border-radius:8px;padding:8px 12px;margin-bottom:8px;font-size:12px;color:#3730A3;display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
+        <div><strong>{infoTitle}</strong> — {infoText}</div>
+        <span style="cursor:pointer;font-weight:700;flex-shrink:0" onclick={closeInfo}>✕</span>
+      </div>
+    </template>
+
+    <!-- Line 1 — Lead status (adds up to Total Leads) -->
+    <div class="tbl-formula">Lead status — New + Contacted + Interested + Not Interested add up to Total Leads (any difference = leads in other statuses). Tap the small "i" on any tile to see where the number comes from.</div>
+    <div class="kpi-strip">
+      <div class="kpi h-blue dd-clickable" role="button" tabindex="0" onclick={onDrill} data-type="total" data-label="Total Leads">
+        <div class="kpi-ico">👥</div>
+        <div class="kv">{kTotal}</div>
+        <div class="kl">Total Leads <span style="cursor:pointer;display:inline-block;width:13px;height:13px;line-height:12px;text-align:center;border:1px solid currentColor;border-radius:50%;font-size:9px;font-style:italic;font-weight:700;opacity:.55;vertical-align:middle" onclick={onTileInfo} data-title="Total Leads" data-info="How it's counted: number of Lead records whose Created Date is between yesterday 5:30 PM and today 5:30 PM. Each lead counted once. Field: Lead.CreatedDate.">i</span></div>
+        <div class="ks">{rangeLabel}</div>
+      </div>
+      <div class="kpi h-new dd-clickable" role="button" tabindex="0" onclick={onDrill} data-type="new" data-label="New (Uncontacted) Leads"><div class="kpi-ico">🆕</div><div class="kv">{kNew}</div><div class="kl">New (Uncontacted) <span style="cursor:pointer;display:inline-block;width:13px;height:13px;line-height:12px;text-align:center;border:1px solid currentColor;border-radius:50%;font-size:9px;font-style:italic;font-weight:700;opacity:.55;vertical-align:middle" onclick={onTileInfo} data-title="New (Uncontacted)" data-info="How it's counted: of the leads created in this 5:30 window, the ones whose current Lead Status = New (no contact logged yet). Field: Lead.Status.">i</span></div><div class="ks warn">Action needed</div></div>
+      <div class="kpi h-green dd-clickable" role="button" tabindex="0" onclick={onDrill} data-type="contacted" data-label="Contacted Leads"><div class="kpi-ico">📞</div><div class="kv">{kContact}</div><div class="kl">Contacted <span style="cursor:pointer;display:inline-block;width:13px;height:13px;line-height:12px;text-align:center;border:1px solid currentColor;border-radius:50%;font-size:9px;font-style:italic;font-weight:700;opacity:.55;vertical-align:middle" onclick={onTileInfo} data-title="Contacted" data-info="How it's counted: of this window's leads, the ones whose current Lead Status = Contacted. Field: Lead.Status.">i</span></div></div>
+      <div class="kpi h-purple dd-clickable" role="button" tabindex="0" onclick={onDrill} data-type="interested" data-label="Interested Leads"><div class="kpi-ico">⭐</div><div class="kv">{kInt}</div><div class="kl">Interested <span style="cursor:pointer;display:inline-block;width:13px;height:13px;line-height:12px;text-align:center;border:1px solid currentColor;border-radius:50%;font-size:9px;font-style:italic;font-weight:700;opacity:.55;vertical-align:middle" onclick={onTileInfo} data-title="Interested" data-info="How it's counted: of this window's leads, the ones whose current Lead Status = Interested. Field: Lead.Status.">i</span></div></div>
+      <div class="kpi h-red dd-clickable" role="button" tabindex="0" onclick={onDrill} data-type="notInterested" data-label="Not Interested Leads"><div class="kpi-ico">🚫</div><div class="kv">{kNI}</div><div class="kl">Not Interested <span style="cursor:pointer;display:inline-block;width:13px;height:13px;line-height:12px;text-align:center;border:1px solid currentColor;border-radius:50%;font-size:9px;font-style:italic;font-weight:700;opacity:.55;vertical-align:middle" onclick={onTileInfo} data-title="Not Interested" data-info="How it's counted: of this window's leads, the ones whose current Lead Status = Not Interested (the lead's status, not a call outcome). New + Contacted + Interested + Not Interested = Total Leads. Field: Lead.Status.">i</span></div></div>
+    </div>
+
+    <!-- Line 2 — Engagement & call-response signals (overlap, do NOT sum to Total) -->
+    <div class="tbl-formula">Engagement &amp; call response — a lead can appear in more than one of these (and also in Line 1), so they do NOT add up to Total Leads.</div>
+    <div class="kpi-strip">
+      <div class="kpi h-amber dd-clickable" role="button" tabindex="0" onclick={onDrill} data-type="svScheduled" data-label="Site Visits Scheduled"><div class="kpi-ico">📅</div><div class="kv">{jSvSched}</div><div class="kl">SV Scheduled <span style="cursor:pointer;display:inline-block;width:13px;height:13px;line-height:12px;text-align:center;border:1px solid currentColor;border-radius:50%;font-size:9px;font-style:italic;font-weight:700;opacity:.55;vertical-align:middle" onclick={onTileInfo} data-title="SV Scheduled" data-info="How it's counted: Site Visit records linked to this window's leads whose Scheduled date/time falls in the window. Counts visits — one lead with two scheduled visits adds two. Field: Site_Visit__c.Scheduled_Date_Time__c.">i</span></div></div>
+      <div class="kpi h-emerald dd-clickable" role="button" tabindex="0" onclick={onDrill} data-type="svDone" data-label="Site Visits Done"><div class="kpi-ico">✅</div><div class="kv">{jSvDone}</div><div class="kl">SV Done <span style="cursor:pointer;display:inline-block;width:13px;height:13px;line-height:12px;text-align:center;border:1px solid currentColor;border-radius:50%;font-size:9px;font-style:italic;font-weight:700;opacity:.55;vertical-align:middle" onclick={onTileInfo} data-title="SV Done" data-info="How it's counted: Site Visit records for this window's leads with Status = Completed AND a Completed date/time in the window. Fields: Site_Visit__c.Completed_Date_Time__c + Status__c.">i</span></div></div>
+      <div class="kpi h-rose dd-clickable" role="button" tabindex="0" onclick={onDrill} data-type="respRnr" data-label="RnR — leads (latest call response)"><div class="kpi-ico">📵</div><div class="kv">{jRnr}</div><div class="kl">RnR <span style="cursor:pointer;display:inline-block;width:13px;height:13px;line-height:12px;text-align:center;border:1px solid currentColor;border-radius:50%;font-size:9px;font-style:italic;font-weight:700;opacity:.55;vertical-align:middle" onclick={onTileInfo} data-title="RnR" data-info="How it's counted: for each lead in this window we keep only its newest call task, then count the leads whose newest Customer Response = RnR. One lead = one count. Field: Task.Sub_Status__c (Customer Response).">i</span></div></div>
+      <div class="kpi h-gold dd-clickable" role="button" tabindex="0" onclick={onDrill} data-type="respFollowUp" data-label="Follow-up — leads (latest call response)"><div class="kpi-ico">🔁</div><div class="kv">{jFollowUp}</div><div class="kl">Follow-up <span style="cursor:pointer;display:inline-block;width:13px;height:13px;line-height:12px;text-align:center;border:1px solid currentColor;border-radius:50%;font-size:9px;font-style:italic;font-weight:700;opacity:.55;vertical-align:middle" onclick={onTileInfo} data-title="Follow-up" data-info="How it's counted: leads in this window whose newest call task Customer Response = Follow-Up (latest task per lead). One lead = one count. Field: Task.Sub_Status__c.">i</span></div></div>
+      <div class="kpi h-slate dd-clickable" role="button" tabindex="0" onclick={onDrill} data-type="respPoor" data-label="Poor — leads (latest call response)"><div class="kpi-ico">👎</div><div class="kv">{jPoor}</div><div class="kl">Poor <span style="cursor:pointer;display:inline-block;width:13px;height:13px;line-height:12px;text-align:center;border:1px solid currentColor;border-radius:50%;font-size:9px;font-style:italic;font-weight:700;opacity:.55;vertical-align:middle" onclick={onTileInfo} data-title="Poor" data-info="How it's counted: leads in this window whose newest call task Customer Response = Poor (latest task per lead). One lead = one count. Field: Task.Sub_Status__c.">i</span></div></div>
+    </div>
+
+    <!-- ══════ SECTION 4 — LEAD BREAKDOWN (donuts + bars) ══════ -->
+    <div class="sec"><lightning-icon icon-name="utility:pie_chart" size="xx-small"></lightning-icon>Lead Breakdown ({rangeLabel})</div>
+
+    <div class="chart-trio">
+      <!-- Lead status donut -->
+      <div class="card chart-card">
+        <div class="card-h"><lightning-icon icon-name="utility:pie_chart" size="xx-small"></lightning-icon>Lead Status Split<button class="view-all" onclick={onDrill} data-type="total" data-label="All Leads">View all ↗</button></div>
+        <div class="donut-body">
+          <template if:true={hasLeadDonut}>
+            <div class="donut-wrap dd-clickable" role="button" tabindex="0" onclick={onDrill} data-type="total" data-label="All Leads — Status Split">
+              <svg class="donut-svg" viewBox="0 0 180 180">
+                <g transform="rotate(-90 90 90)">
+                  <circle cx="90" cy="90" r="70" class="donut-track"></circle>
+                  <template for:each={leadDonutSegments} for:item="seg">
+                    <circle key={seg.key} cx="90" cy="90" r="70" class="donut-seg" style={seg.style}></circle>
+                  </template>
+                </g>
+                <text x="90" y="88" text-anchor="middle" class="donut-num">{leadDonutTotal}</text>
+                <text x="90" y="108" text-anchor="middle" class="donut-sub">leads</text>
+              </svg>
+            </div>
+            <div class="legend">
+              <template for:each={leadDonutLegend} for:item="lg">
+                <div key={lg.key} class="legend-row dd-clickable" role="button" tabindex="0" onclick={onDrill} data-type={lg.drillType} data-label={lg.label}>
+                  <span class="legend-sw" style={lg.swatchStyle}></span>
+                  <span class="legend-lbl">{lg.label}</span>
+                  <span class="legend-val">{lg.value}</span>
+                  <span class="legend-pct">{lg.pct}%</span>
+                </div>
+              </template>
+            </div>
+          </template>
+          <template if:false={hasLeadDonut}><div class="empty">No lead data.</div></template>
+        </div>
+      </div>
+
+      <!-- Source donut -->
+      <div class="card chart-card">
+        <div class="card-h"><lightning-icon icon-name="utility:pie_chart" size="xx-small"></lightning-icon>Source Split<button class="view-all" onclick={onDrill} data-type="total" data-label="All Leads — by Source">View all ↗</button></div>
+        <div class="donut-body">
+          <template if:true={hasSourceDonut}>
+            <div class="donut-wrap dd-clickable" role="button" tabindex="0" onclick={onDrill} data-type="total" data-label="All Leads — Source Split">
+              <svg class="donut-svg" viewBox="0 0 180 180">
+                <g transform="rotate(-90 90 90)">
+                  <circle cx="90" cy="90" r="70" class="donut-track"></circle>
+                  <template for:each={sourceDonutSegments} for:item="seg">
+                    <circle key={seg.key} cx="90" cy="90" r="70" class="donut-seg" style={seg.style}></circle>
+                  </template>
+                </g>
+                <text x="90" y="88" text-anchor="middle" class="donut-num">{kTotal}</text>
+                <text x="90" y="108" text-anchor="middle" class="donut-sub">leads</text>
+              </svg>
+            </div>
+            <div class="legend">
+              <template for:each={sourceDonutLegend} for:item="lg">
+                <div key={lg.key} class="legend-row dd-clickable" role="button" tabindex="0" onclick={onDrill} data-type="source" data-value={lg.label} data-label={lg.label}>
+                  <span class="legend-sw" style={lg.swatchStyle}></span>
+                  <span class="legend-lbl">{lg.label}</span>
+                  <span class="legend-val">{lg.value}</span>
+                  <span class="legend-pct">{lg.pct}%</span>
+                </div>
+              </template>
+            </div>
+          </template>
+          <template if:false={hasSourceDonut}><div class="empty">No source data.</div></template>
+        </div>
+      </div>
+
+      <!-- City donut -->
+      <div class="card chart-card">
+        <div class="card-h"><lightning-icon icon-name="utility:location" size="xx-small"></lightning-icon>City-wise leads<button class="view-all" onclick={onDrill} data-type="total" data-label="All Leads — by City">View all ↗</button></div>
+        <div class="donut-body">
+          <template if:true={hasCityDonut}>
+            <div class="donut-wrap dd-clickable" role="button" tabindex="0" onclick={onDrill} data-type="total" data-label="All Leads — by City">
+              <svg class="donut-svg" viewBox="0 0 180 180">
+                <g transform="rotate(-90 90 90)">
+                  <circle cx="90" cy="90" r="70" class="donut-track"></circle>
+                  <template for:each={cityDonutSegments} for:item="seg">
+                    <circle key={seg.key} cx="90" cy="90" r="70" class="donut-seg" style={seg.style}></circle>
+                  </template>
+                </g>
+                <text x="90" y="88" text-anchor="middle" class="donut-num">{cityDonutTotal}</text>
+                <text x="90" y="108" text-anchor="middle" class="donut-sub">leads</text>
+              </svg>
+            </div>
+            <div class="legend legend-scroll">
+              <template for:each={cityDonutLegend} for:item="lg">
+                <div key={lg.key} class="legend-row dd-clickable" role="button" tabindex="0" onclick={onDrill} data-type="city" data-value={lg.label} data-label={lg.label}>
+                  <span class="legend-sw" style={lg.swatchStyle}></span>
+                  <span class="legend-lbl">{lg.label}</span>
+                  <span class="legend-val">{lg.value}</span>
+                  <span class="legend-pct">{lg.pct}%</span>
+                </div>
+              </template>
+            </div>
+          </template>
+          <template if:false={hasCityDonut}><div class="empty">No city data.</div></template>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════ SECTION 5 — LEAD JOURNEY FUNNEL (hidden for today) ══════ -->
+    <template if:false={isToday}>
+    <div class="sec"><lightning-icon icon-name="utility:filter" size="xx-small"></lightning-icon>Lead Journey Funnel</div>
+    <div class="card funnel-card" style="margin-bottom:12px">
+      <div class="funnel-wrap">
+        <div class="funnel">
+          <div class="fs t1 dd-clickable" role="button" tabindex="0" onclick={onDrill} data-type="new" data-label="New"><div class="fn">{jNew}</div><div class="fl">New</div></div>
+          <span class="fa">›</span>
+          <div class="fs t2 dd-clickable" role="button" tabindex="0" onclick={onDrill} data-type="contacted" data-label="Contacted"><div class="fn">{jContacted}</div><div class="fl">Contacted</div></div>
+          <span class="fa-sub">↓ call outcome</span>
+          <div class="fs-group">
+            <div class="fs fs-sub t3 dd-clickable" role="button" tabindex="0" onclick={onDrill} data-type="respNotCalled" data-label="Not Called — no call logged yet"><div class="fn">{jNotCalled}</div><div class="fl">Not Called</div></div>
+            <div class="fs fs-sub t8"><div class="fn">{jMissed}</div><div class="fl">Missed Call</div></div>
+            <div class="fs fs-sub t3 dd-clickable" role="button" tabindex="0" onclick={onDrill} data-type="respRnr" data-label="RnR — latest call outcome"><div class="fn">{jRnr}</div><div class="fl">RnR</div></div>
+            <div class="fs fs-sub t4 dd-clickable" role="button" tabindex="0" onclick={onDrill} data-type="respFollowUp" data-label="Follow-Up — latest call outcome"><div class="fn">{jFollowUp}</div><div class="fl">Follow-Up</div></div>
+            <div class="fs fs-sub t5 dd-clickable" role="button" tabindex="0" onclick={onDrill} data-type="respPoor" data-label="Poor — latest call outcome"><div class="fn">{jPoor}</div><div class="fl">Poor</div></div>
+            <div class="fs fs-sub t6 dd-clickable" role="button" tabindex="0" onclick={onDrill} data-type="respIntSV" data-label="Interested in Site Visit — latest call outcome"><div class="fn">{jIntSV}</div><div class="fl">Int.in SV</div></div>
+          </div>
+          <span class="fa">›</span>
+          <div class="fs t6 dd-clickable" role="button" tabindex="0" onclick={onDrill} data-type="interested" data-label="Interested"><div class="fn">{jInt}</div><div class="fl">Interested</div></div>
+          <div class="fs t5 dd-clickable" role="button" tabindex="0" onclick={onDrill} data-type="notInterested" data-label="Not Interested"><div class="fn">{jNi}</div><div class="fl">Not Interested</div></div>
+          <span class="fa">›</span>
+          <div class="fs t7 dd-clickable" role="button" tabindex="0" onclick={onDrill} data-type="svScheduled" data-label="SV Scheduled"><div class="fn">{jSvSched}</div><div class="fl">SV Scheduled</div></div>
+          <span class="fa">›</span>
+          <div class="fs t6 dd-clickable" role="button" tabindex="0" onclick={onDrill} data-type="svDone" data-label="SV Done"><div class="fn">{jSvDone}</div><div class="fl">SV Done</div></div>
+          <span class="fa">›</span>
+          <div class="fs t8 dd-clickable" role="button" tabindex="0" onclick={onDrill} data-type="svCancelled" data-label="SV Cancelled"><div class="fn">{jSvCancel}</div><div class="fl">SV Cancelled</div></div>
+          <div class="fs t9 dd-clickable" role="button" tabindex="0" onclick={onDrill} data-type="svLost" data-label="SV Lost (NI)"><div class="fn">{jSvLost}</div><div class="fl">SV Lost (NI)</div></div>
+          <div class="fs ta"><div class="fn">{jSvResch}</div><div class="fl">Rescheduled</div></div>
+          <div class="fs t7"><div class="fn">{jRevisit}</div><div class="fl">Revisit</div></div>
+          <div class="fs t3 dd-clickable" role="button" tabindex="0" onclick={onDrill} data-type="svMissed" data-label="SV Missed"><div class="fn">{jSvMissed}</div><div class="fl">SV Missed</div></div>
+        </div>
+      </div>
+    </div>
+    </template>
+
+    <!-- ══════ SECTION 6 — SITE VISIT (with pie) ══════ -->
+    <div class="sec"><lightning-icon icon-name="utility:home" size="xx-small"></lightning-icon>Site Visit Analytics</div>
+
+    <!-- Site Visit scope toggle (hidden for Today, which is always activity-based) -->
+    <template if:false={isToday}>
+    <div class="card" style="margin-bottom:10px;padding:0">
+      <div class="team-tab-bar">
+        <button class={svLeadGenCss}  onclick={onSvLeadGen}>{svLeadGenLabel}</button>
+        <button class={svActivityCss} onclick={onSvActivity}>{svActivityLabel}</button>
+      </div>
+      <div class="tbl-formula">
+        <template if:true={isSvLeadGen}><b>{svLeadGenLabel}</b> — site visits belonging to leads generated in the selected period (cohort view).</template>
+        <template if:true={isSvActivity}><b>{svActivityLabel}</b> — site visits scheduled / completed inside the period, regardless of when the lead was created.</template>
+      </div>
+    </div>
+    </template>
+
+    <div class="card sv-perf-card" style="margin-bottom:12px">
+      <div class="card-h"><lightning-icon icon-name="utility:home" size="xx-small"></lightning-icon>Site Visit Performance — Owner wise<button class="view-all" onclick={onDrill} data-type="svAll" data-label="All Site Visits">View all ↗</button></div>
+      <div class="tbl-formula">Conv % = Done (Completed) ÷ all site visits × 100 &nbsp;·&nbsp; <span class="lg-dot lg-green"></span>most SV done &nbsp;&nbsp;<span class="lg-dot lg-red"></span>most lost / lowest conversion &nbsp;·&nbsp; click an owner to expand their project breakdown</div>
+      <table class="tbl">
+        <thead><tr><th>Owner</th><th class="num-col">Scheduled</th><th class="num-col">Done</th><th class="num-col">Rescheduled</th><th class="num-col">Lost</th><th class="num-col">Cancelled</th><th>Conv %</th></tr></thead>
+        <tbody>
+          <template if:true={svPerfHasRows}>
+            <template for:each={svPerfDisplayRows} for:item="row">
+              <tr key={row.key} class={row.trClass} onclick={onSvRowClick} data-kind={row.rowKind} data-owner={row.rowOwner} data-type={row.drillType} data-value={row.drillValue} data-label={row.drillLabel} role="button" tabindex="0">
+                <template if:true={row.isOwner}>
+                  <td><div class="orow"><span class="sv-chev">{row.chevron}</span><div class="av" style={row.avStyle}>{row.initials}</div>{row.name}</div></td>
+                </template>
+                <template if:false={row.isOwner}>
+                  <td class="sv-sub-proj">↳&nbsp;{row.project}</td>
+                </template>
+                <td class="num">{row.scheduled}</td>
+                <td class="num grn">{row.done}</td>
+                <td class="num">{row.rescheduled}</td>
+                <td class="num red-txt">{row.lost}</td>
+                <td class="num red-txt">{row.cancelled}</td>
+                <td><div class="conv-row"><div class="conv-bar"><div class="conv-fill" style={row.barStyle}></div></div><span class={row.convCss}>{row.convPct}%</span></div></td>
+              </tr>
+            </template>
+          </template>
+          <template if:false={svPerfHasRows}><tr><td colspan="7" class="empty">No site visits in this period.</td></tr></template>
+        </tbody>
+        <template if:true={svPerfHasRows}>
+          <tfoot><tr class="total-row"><td><strong>Total</strong></td><td class="num"><strong>{svPerfTScheduled}</strong></td><td class="num grn"><strong>{svPerfTDone}</strong></td><td class="num"><strong>{svPerfTResched}</strong></td><td class="num red-txt"><strong>{svPerfTLost}</strong></td><td class="num red-txt"><strong>{svPerfTCancelled}</strong></td><td><div class="conv-row"><div class="conv-bar"><div class="conv-fill" style={svPerfTConvBar}></div></div><span class={svPerfTConvCss}>{svPerfTConv}%</span></div></td></tr></tfoot>
+        </template>
+      </table>
+
+      <div class="sv-proj-sub"><lightning-icon icon-name="utility:building" size="xx-small"></lightning-icon>Project-wise Site Visits &amp; conversion</div>
+      <div class="tbl-formula">Conv % = Done (Completed) ÷ Total site visits × 100 &nbsp;·&nbsp; Total = Scheduled + Done + Rescheduled + Lost + Cancelled for that project &nbsp;·&nbsp; counts site visits in the selected period (Today = scheduled in the 5:30 window; other periods = visits for leads generated in the period).</div>
+      <table class="tbl">
+        <thead><tr><th>Project</th><th class="num-col">Scheduled</th><th class="num-col">Done</th><th class="num-col">Rescheduled</th><th class="num-col">Lost</th><th class="num-col">Cancelled</th><th class="num-col">Total</th><th>Conv %</th></tr></thead>
+        <tbody>
+          <template if:true={svProjectHasRows}>
+            <template for:each={svProjectRows} for:item="p">
+              <tr key={p.projectName}>
+                <td>{p.projectName}</td>
+                <td class="num">{p.scheduled}</td>
+                <td class="num grn">{p.done}</td>
+                <td class="num">{p.rescheduled}</td>
+                <td class="num red-txt">{p.lost}</td>
+                <td class="num red-txt">{p.cancelled}</td>
+                <td class="num"><strong>{p.total}</strong></td>
+                <td><div class="conv-row"><div class="conv-bar"><div class="conv-fill" style={p.barStyle}></div></div><span class={p.convCss}>{p.convPct}%</span></div></td>
+              </tr>
+            </template>
+          </template>
+          <template if:false={svProjectHasRows}><tr><td colspan="8" class="empty">No project-linked site visits in this period.</td></tr></template>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- SV Done current vs old + Revisit summary -->
+    <div class="two">
+      <div class="card">
+        <div class="card-h"><lightning-icon icon-name="utility:check" size="xx-small"></lightning-icon>SV Done — Current Month Leads<button class="view-all" onclick={onDrill} data-type="svDoneCur" data-label="SV Done — Current Month Leads">View all ↗</button></div>
+        <table class="tbl">
+          <thead><tr><th>Owner</th><th class="num-col">Done</th></tr></thead>
+          <tbody>
+            <template if:true={hasSVDoneNew}>
+              <template for:each={svDoneNewRows} for:item="r"><tr key={r.name} class="dd-clickable" onclick={onDrill} data-type="svDoneCur" data-value={r.name} data-label={r.name}><td><div class="orow"><div class="av" style={r.avStyle}>{r.initials}</div>{r.name}</div></td><td class="num grn">{r.done}</td></tr></template>
+            </template>
+            <template if:false={hasSVDoneNew}><tr><td colspan="2" class="empty">No data.</td></tr></template>
+          </tbody>
+          <template if:true={hasSVDoneNew}><tfoot><tr class="total-row"><td><strong>Total ({svDoneNewCount})</strong></td><td class="num grn"><strong>{svDoneNewTotal}</strong></td></tr></tfoot></template>
+        </table>
+      </div>
+      <div class="card">
+        <div class="card-h"><lightning-icon icon-name="utility:history" size="xx-small"></lightning-icon>SV Done — Old Month Leads<button class="view-all" onclick={onDrill} data-type="svDoneOld" data-label="SV Done — Old Month Leads">View all ↗</button></div>
+        <table class="tbl">
+          <thead><tr><th>Owner</th><th class="num-col">Done</th></tr></thead>
+          <tbody>
+            <template if:true={hasSVDoneOld}>
+              <template for:each={svDoneOldRows} for:item="r"><tr key={r.name} class="dd-clickable" onclick={onDrill} data-type="svDoneOld" data-value={r.name} data-label={r.name}><td><div class="orow"><div class="av" style={r.avStyle}>{r.initials}</div>{r.name}</div></td><td class="num">{r.done}</td></tr></template>
+            </template>
+            <template if:false={hasSVDoneOld}><tr><td colspan="2" class="empty">No data.</td></tr></template>
+          </tbody>
+          <template if:true={hasSVDoneOld}><tfoot><tr class="total-row"><td><strong>Total ({svDoneOldCount})</strong></td><td class="num"><strong>{svDoneOldTotal}</strong></td></tr></tfoot></template>
+        </table>
+      </div>
+    </div>
+
+    <!-- ══════ SECTION 6b — SV SPLIT: LEAD vs OPPORTUNITY + FIRST/REVISIT (this month) ══════ -->
+    <div class="sec"><lightning-icon icon-name="utility:home" size="xx-small"></lightning-icon>Site Visits — Lead vs Opportunity</div>
+    <div class="card" style="margin-bottom:12px">
+      <div class="card-h"><lightning-icon icon-name="utility:home" size="xx-small"></lightning-icon>Lead vs Opportunity<button class="view-all" onclick={onDrill} data-type="svMonthAll" data-label="All Site Visits — Lead &amp; Opportunity (this period)">View all ↗</button></div>
+      <div class="tbl-formula">Split of the selected period's site visits by what they're linked to, with First-Visit / Revisit breakdown (Visit Type). For the Today view this is the 5:30 PM &rarr; 5:30 PM window.</div>
+      <table class="tbl">
+        <thead><tr><th>Linked To</th><th class="num-col">Scheduled</th><th class="num-col">Done</th><th class="num-col">First Visit</th><th class="num-col">Revisit</th><th class="num-col">Total</th></tr></thead>
+        <tbody>
+          <tr class="dd-clickable" onclick={onDrill} data-type="svMonthLead" data-label="Lead-related Site Visits (this period)">
+            <td><div class="orow"><span class="status-chip">Lead-related</span></div></td>
+            <td class="num">{svSplit.leadScheduled}</td>
+            <td class="num grn">{svSplit.leadDone}</td>
+            <td class="num blue">{svSplit.leadFirst}</td>
+            <td class="num">{svSplit.leadRevisit}</td>
+            <td class="num"><strong>{svSplit.leadTotal}</strong></td>
+          </tr>
+          <tr class="dd-clickable" onclick={onDrill} data-type="svMonthOpp" data-label="Opportunity Site Visits (this period)">
+            <td><div class="orow"><span class="status-chip">Opportunity-related</span></div></td>
+            <td class="num">{svSplit.oppScheduled}</td>
+            <td class="num grn">{svSplit.oppDone}</td>
+            <td class="num blue">{svSplit.oppFirst}</td>
+            <td class="num">{svSplit.oppRevisit}</td>
+            <td class="num"><strong>{svSplit.oppTotal}</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ══════ SECTION 6c — OPPORTUNITY SITE VISITS — OWNER WISE (this month) ══════ -->
+    <div class="card" style="margin-bottom:12px">
+      <div class="card-h"><lightning-icon icon-name="utility:opportunity" size="xx-small"></lightning-icon>Opportunity Site Visits — Owner wise<button class="view-all" onclick={onDrill} data-type="svMonthOpp" data-label="Opportunity Site Visits (this period)">View all ↗</button></div>
+      <div class="tbl-formula">Opportunity-linked visits in the selected period (Today = 5:30 PM window) · Conv % = Done ÷ Scheduled × 100 · click a row for that owner's visits</div>
+      <template if:true={hasOppSV}>
+      <table class="tbl">
+        <thead><tr><th>Owner</th><th class="num-col">Scheduled</th><th class="num-col">Done</th><th class="num-col">Resched.</th><th class="num-col">Lost</th><th class="num-col">First</th><th class="num-col">Revisit</th><th class="num-col">Total</th><th>Conv %</th></tr></thead>
+        <tbody>
+          <template for:each={oppSVRows} for:item="r">
+            <tr key={r.name} class="dd-clickable" onclick={onDrill} data-type="svMonthOpp" data-value={r.name} data-label={r.name}>
+              <td><div class="orow"><div class="av" style={r.avStyle}>{r.initials}</div>{r.name}</div></td>
+              <td class="num">{r.scheduled}</td>
+              <td class="num grn">{r.done}</td>
+              <td class="num">{r.rescheduled}</td>
+              <td class="num red">{r.lost}</td>
+              <td class="num blue">{r.first}</td>
+              <td class="num">{r.revisit}</td>
+              <td class="num"><strong>{r.total}</strong></td>
+              <td><div class="conv-row"><div class="conv-bar"><div class="conv-fill" style={r.barStyle}></div></div><span class={r.convCss}>{r.convPct}%</span></div></td>
+            </tr>
+          </template>
+        </tbody>
+      </table>
+      </template>
+      <template if:false={hasOppSV}><div class="empty">No opportunity-linked site visits in this period.</div></template>
+    </div>
+
+    <!-- ══════ SECTION 6d — OPPORTUNITIES BY OWNER — RATINGS & STAGES (created this period) ══════ -->
+    <div class="sec"><lightning-icon icon-name="utility:opportunity" size="xx-small"></lightning-icon>Opportunities by Owner — Ratings &amp; Stages</div>
+    <div class="card" style="margin-bottom:12px">
+      <div class="card-h"><lightning-icon icon-name="utility:opportunity" size="xx-small"></lightning-icon>Owner-wise Opportunity split<button class="view-all" onclick={onDrill} data-type="biOppHot" data-label="Opportunities — Hot">View all ↗</button></div>
+      <div class="tbl-formula">Opportunities <b>created in the selected period</b> (5:30 PM window) &nbsp;·&nbsp; Hot / Warm / Cold from the Opportunity rating &nbsp;·&nbsp; stage chips show how many opps sit at each stage &nbsp;·&nbsp; <span class="status-chip" style="background:#DCFCE7;color:#166534;border:1px solid #BBF7D0">won</span> <span class="status-chip" style="background:#FEE2E2;color:#991B1B;border:1px solid #FECACA">lost</span> <span class="status-chip" style="background:#EEF2FF;color:#4338CA;border:1px solid #C7D2FE">open</span></div>
+      <template if:true={hasOppByOwner}>
+      <table class="tbl">
+        <thead><tr>
+          <th>Owner</th><th class="num-col">Total</th>
+          <th class="num-col">🔥 Hot</th><th class="num-col">☀ Warm</th><th class="num-col">❄ Cold</th>
+          <th class="num-col">Open</th><th class="num-col">Won</th><th class="num-col">Lost</th>
+          <th>By Stage</th>
+        </tr></thead>
+        <tbody>
+          <template for:each={oppByOwnerRows} for:item="r">
+            <tr key={r.name}>
+              <td><div class="orow"><div class="av" style={r.avStyle}>{r.initials}</div>{r.name}</div></td>
+              <td class="num"><strong>{r.total}</strong></td>
+              <td class="num red-txt">{r.hot}</td>
+              <td class="num amb">{r.warm}</td>
+              <td class="num blue">{r.cold}</td>
+              <td class="num">{r.open}</td>
+              <td class="num grn">{r.won}</td>
+              <td class="num red-txt">{r.lost}</td>
+              <td><div class="status-chips"><template for:each={r.stageChips} for:item="c"><span key={c.key} class="status-chip" style={c.style}>{c.label} <b>{c.count}</b></span></template></div></td>
+            </tr>
+          </template>
+        </tbody>
+        <tfoot><tr class="total-row">
+          <td><strong>Total · {oppOwnerTotals.count}</strong></td>
+          <td class="num"><strong>{oppOwnerTotals.total}</strong></td>
+          <td class="num red-txt"><strong>{oppOwnerTotals.hot}</strong></td>
+          <td class="num amb"><strong>{oppOwnerTotals.warm}</strong></td>
+          <td class="num blue"><strong>{oppOwnerTotals.cold}</strong></td>
+          <td class="num"><strong>{oppOwnerTotals.open}</strong></td>
+          <td class="num grn"><strong>{oppOwnerTotals.won}</strong></td>
+          <td class="num red-txt"><strong>{oppOwnerTotals.lost}</strong></td>
+          <td></td>
+        </tr></tfoot>
+      </table>
+      </template>
+      <template if:false={hasOppByOwner}><div class="empty">No opportunities created in this period.</div></template>
+    </div>
+
+    <!-- ══════ SECTION 7 — PROJECT WISE ══════ -->
+    <div class="sec"><lightning-icon icon-name="utility:home" size="xx-small"></lightning-icon>Project-Wise Summary<button class="view-all sec-view-all" onclick={onDrill} data-type="total" data-label="All Leads — by Project">View all ↗</button></div>
+    <div class="sec-formula">Overall conversion % = Bookings ÷ Leads × 100 &nbsp;·&nbsp; L→SV = SV Done ÷ Leads &nbsp;·&nbsp; SV→Bkg = Bookings ÷ SV Done &nbsp;·&nbsp; chips = latest call response per lead (one lead → one bucket, so they don't sum to Leads)</div>
+    <template if:true={hasProjects}>
+      <div class="proj-grid">
+        <template for:each={enrichedProjects} for:item="p">
+          <div key={p.projectName} class="proj-card">
+            <div class="proj-card-top">
+              <span class="proj-card-name">{p.projectName}</span>
+              <span class={p.convCss}>{p.convPct}%</span>
+            </div>
+            <div class="proj-stats">
+              <div class="pstat"><span class="pstat-n">{p.leads}</span><span class="pstat-l">Leads</span></div>
+              <div class="pstat"><span class="pstat-n blue">{p.svScheduled}</span><span class="pstat-l">SV Sched</span></div>
+              <div class="pstat"><span class="pstat-n grn">{p.svDone}</span><span class="pstat-l">SV Done</span></div>
+              <div class="pstat"><span class="pstat-n grn">{p.bookings}</span><span class="pstat-l">Bookings</span></div>
+            </div>
+            <div class="proj-funnel">
+              <span class="pf-rate">L→SV <b>{p.leadToSv}%</b></span>
+              <span class="pf-arrow">→</span>
+              <span class="pf-rate">SV→Bkg <b>{p.svToBooking}%</b></span>
+              <span class="pf-arrow">→</span>
+              <span class="pf-rate pf-overall">L→Bkg <b>{p.convPct}%</b></span>
+            </div>
+            <div class="proj-disp">
+              <span class="pd-chip pd-rnr">RnR <b>{p.rnr}</b></span>
+              <span class="pd-chip pd-fu">Follow-up <b>{p.followUp}</b></span>
+              <span class="pd-chip pd-ni">Not Int. <b>{p.notInterested}</b></span>
+              <span class="pd-chip pd-poor">Poor <b>{p.poor}</b></span>
+            </div>
+            <div class="proj-conv"><div class="conv-bar"><div class="conv-fill" style={p.barStyle}></div></div></div>
+          </div>
+        </template>
+        <!-- Aggregate card -->
+        <div class="proj-card proj-card-total">
+          <div class="proj-card-top">
+            <span class="proj-card-name">All Projects · {projCount}</span>
+            <span class={projTotalConvCss}>{projTotalConv}%</span>
+          </div>
+          <div class="proj-stats">
+            <div class="pstat"><span class="pstat-n">{projTotalLeads}</span><span class="pstat-l">Leads</span></div>
+            <div class="pstat"><span class="pstat-n blue">{projTotalSched}</span><span class="pstat-l">SV Sched</span></div>
+            <div class="pstat"><span class="pstat-n grn">{projTotalDone}</span><span class="pstat-l">SV Done</span></div>
+            <div class="pstat"><span class="pstat-n grn">{projTotalBookings}</span><span class="pstat-l">Bookings</span></div>
+          </div>
+          <div class="proj-disp">
+            <span class="pd-chip pd-rnr">RnR <b>{projTotalRnr}</b></span>
+            <span class="pd-chip pd-fu">Follow-up <b>{projTotalFollowUp}</b></span>
+            <span class="pd-chip pd-ni">Not Int. <b>{projTotalNotInt}</b></span>
+            <span class="pd-chip pd-poor">Poor <b>{projTotalPoor}</b></span>
+          </div>
+          <div class="proj-conv"><div class="conv-bar"><div class="conv-fill" style={projTotalConvStyle}></div></div></div>
+        </div>
+      </div>
+    </template>
+    <template if:false={hasProjects}><div class="card" style="margin-bottom:12px"><div class="empty">No project data.</div></div></template>
+
+    <!-- ══════ SECTION — CALL DETAILS (AGENT WISE) — below Site Visit ══════ -->
+    <template if:true={hasCallAgents}>
+    <div class="sec"><lightning-icon icon-name="utility:call" size="xx-small"></lightning-icon>Call Details — Agent wise</div>
+    <div class="card" style="margin-bottom:12px">
+      <div class="card-h"><lightning-icon icon-name="utility:call" size="xx-small"></lightning-icon>Calls by Agent<button class="view-all" onclick={onDrill} data-type="call" data-label="All Call Details">View all ↗</button></div>
+      <div class="tbl-formula">
+        <b>How the split is derived</b> — two fields:
+        <b>Call_Type</b> decides direction (contains "Inbound/Incoming" → Inbound, otherwise → Outbound), and
+        <b>Status</b> decides outcome.
+        <span style="background:#DCFCE7;color:#166534;border:1px solid #BBF7D0;border-radius:8px;padding:1px 6px">Connected</span> = ANSWER · ANSWERED · CONNECTED · CALL COMPLETE · COMPLETED.
+        <span style="background:#FEE2E2;color:#991B1B;border:1px solid #FECACA;border-radius:8px;padding:1px 6px">Missed</span> = everything else (Customer Busy · NOANSWER · CONNECTING · CANCEL · Originate…).
+        &nbsp;·&nbsp; <b>Total Calls</b> = Inbound + Outbound = the By Status chips added up &nbsp;·&nbsp;
+        In/Out Missed = that direction's calls that weren't Connected &nbsp;·&nbsp;
+        Connect % = Connected ÷ Total × 100 &nbsp;·&nbsp;
+        chips are coloured green (connected) / red (missed) &nbsp;·&nbsp;
+        <span class="lg-bot">● highest RnR (needs attention)</span> &nbsp;·&nbsp; click a row (or View all) for that agent's calls, statuses &amp; recordings
+      </div>
+      <table class="tbl call-tbl">
+        <thead><tr>
+          <th>Agent</th>
+          <th class="num-col">Total Calls</th>
+          <th class="num-col">Inbound Recvd</th>
+          <th class="num-col">In Missed</th>
+          <th class="num-col">Outbound Made</th>
+          <th class="num-col">Out Connected</th>
+          <th class="num-col">Out Missed</th>
+          <th class="num-col">Mins</th>
+          <th>By Status</th>
+          <th>Connect %</th>
+        </tr></thead>
+        <template for:each={callAgentGroups} for:item="g">
+        <tbody key={g.key}>
+          <tr class="group-head" style="background:#F1F5F9"><td colspan="10" style="padding:6px 10px;font-weight:700;color:#334155">{g.label}</td></tr>
+          <template for:each={g.rows} for:item="r">
+            <tr key={r.name} class={r.rowCls} onclick={onDrill} data-type="call" data-value={r.name} data-label={r.name}>
+              <td><div class="orow"><div class="av" style={r.avStyle}>{r.initials}</div>{r.name}<template if:true={r.worstRnr}><span class="rnr-flag">⚠ highest RnR</span></template></div></td>
+              <td class="num"><strong>{r.total}</strong></td>
+              <td class="num blue">{r.inbound}</td>
+              <td class="num red-txt">{r.inboundMissed}</td>
+              <td class="num">{r.outbound}</td>
+              <td class="num grn">{r.outboundConnected}</td>
+              <td class="num red-txt">{r.outboundMissed}</td>
+              <td class="num">{r.minsShow}</td>
+              <td><div class="status-chips"><template for:each={r.chips} for:item="c"><span key={c.key} class="status-chip" style={c.style}>{c.label} <b>{c.count}</b></span></template></div></td>
+              <td><div class="conv-row"><div class="conv-bar"><div class="conv-fill" style={r.barStyle}></div></div><span class={r.connCss}>{r.connectPct}%</span></div></td>
+            </tr>
+          </template>
+          <tr class="total-row">
+            <td><strong>{g.label} — subtotal</strong></td>
+            <td class="num"><strong>{g.tTotal}</strong></td>
+            <td class="num blue"><strong>{g.tInbound}</strong></td>
+            <td class="num red-txt"><strong>{g.tInMissed}</strong></td>
+            <td class="num"><strong>{g.tOutbound}</strong></td>
+            <td class="num grn"><strong>{g.tOutConn}</strong></td>
+            <td class="num red-txt"><strong>{g.tOutMissed}</strong></td>
+            <td class="num"><strong>{g.tMins}</strong></td>
+            <td></td><td></td>
+          </tr>
+        </tbody>
+        </template>
+        <tfoot>
+          <tr class="total-row">
+            <td><strong>Total</strong></td>
+            <td class="num"><strong>{callTotalCalls}</strong></td>
+            <td class="num blue"><strong>{callTotalInbound}</strong></td>
+            <td class="num red-txt"><strong>{callTotalInMissed}</strong></td>
+            <td class="num"><strong>{callTotalOutbound}</strong></td>
+            <td class="num grn"><strong>{callTotalOutConnected}</strong></td>
+            <td class="num red-txt"><strong>{callTotalOutMissed}</strong></td>
+            <td></td><td></td>
+            <td><div class="conv-row"><div class="conv-bar"><div class="conv-fill" style={callTotalConnectStyle}></div></div><span class={callTotalConnectCss}>{callTotalConnect}%</span></div></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+    </template>
+
+    <!-- ══════ CALL DETAILS — LEAD (Coordinator) vs OPPORTUNITY (Manager) ══════ -->
+    <template if:true={hasCallSplit}>
+    <div class="card" style="margin-bottom:12px">
+      <div class="card-h"><lightning-icon icon-name="utility:call" size="xx-small"></lightning-icon>Call Details — Sales Coordinator vs Sales Manager</div>
+      <div class="tbl-formula">Calls are bucketed by the <b>call owner's profile</b>: owners on the <b>Sunpure Profile</b> → <b>Sales Coordinator</b>, owners on the <b>Sales Manager Sunpure Profile</b> → <b>Sales Manager</b>. <span style="background:#DCFCE7;color:#166534;border:1px solid #BBF7D0;border-radius:8px;padding:1px 6px">Connected</span> = ANSWER · CALL COMPLETE · etc. &nbsp;·&nbsp; <span style="background:#FEE2E2;color:#991B1B;border:1px solid #FECACA;border-radius:8px;padding:1px 6px">Missed</span> = everything else &nbsp;·&nbsp; click a row for the underlying calls &amp; recordings.</div>
+      <table class="tbl">
+        <thead><tr><th>Profile</th><th class="num-col">Total Calls</th><th class="num-col">Connected</th><th class="num-col">Missed</th></tr></thead>
+        <tbody>
+          <tr class="dd-clickable" onclick={onDrill} data-type="callCoord" data-label="Sales Coordinator calls (this period)">
+            <td><div class="orow"><span class="status-chip">Sales Coordinator</span></div></td>
+            <td class="num"><strong>{csCoordTotal}</strong></td>
+            <td class="num grn">{csCoordConn}</td>
+            <td class="num red-txt">{csCoordMissed}</td>
+          </tr>
+          <tr class="dd-clickable" onclick={onDrill} data-type="callMgr" data-label="Sales Manager calls (this period)">
+            <td><div class="orow"><span class="status-chip">Sales Manager</span></div></td>
+            <td class="num"><strong>{csMgrTotal}</strong></td>
+            <td class="num grn">{csMgrConn}</td>
+            <td class="num red-txt">{csMgrMissed}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    </template>
+
+    <!-- ══════ SECTION 8 — TEAM PERFORMANCE ══════ -->
+    <div class="sec"><lightning-icon icon-name="utility:people" size="xx-small"></lightning-icon>Team Performance<button class="view-all sec-view-all" onclick={onDrill} data-type="total" data-label="All Leads — by Owner">View all ↗</button></div>
+    <div class="card" style="margin-bottom:12px">
+      <div class="team-tab-bar">
+        <button class={coordTabCss} onclick={onCoordTab}>Sales Coordinators</button>
+        <button class={mgrTabCss}   onclick={onManagerTab}>Sales Managers</button>
+      </div>
+      <div class="tbl-formula">Sales Coordinator: Lead → SV = SV Done ÷ Leads × 100 (distinct leads with a visit) &nbsp;·&nbsp; Sales Manager: SV → Booking = Bookings ÷ SV Done × 100 &nbsp;·&nbsp; <span class="lg-top">● top 2</span> &nbsp; <span class="lg-bot">● bottom 2</span></div>
+      <template if:true={isCoordTab}>
+        <template if:true={hasSC}>
+          <div class="leader-list">
+            <template for:each={scRows} for:item="r">
+              <div key={r.name} class={r.leaderCls} role="button" tabindex="0" onclick={onDrill} data-type="owner" data-value={r.name} data-label={r.name}>
+                <div class="leader-id"><div class="av" style={r.avStyle}>{r.initials}</div><span class="leader-name">{r.name}</span></div>
+                <div class="leader-chips">
+                  <span class="lchip"><b>{r.assigned}</b> Leads</span>
+                  <span class="lchip amber"><b>{r.notContacted}</b> Not Contacted</span>
+                  <span class="lchip red"><b>{r.rnr}</b> RnR</span>
+                  <span class="lchip red"><b>{r.notInterested}</b> Not Interested</span>
+                  <span class="lchip blue"><b>{r.svScheduled}</b> SV Sched</span>
+                  <span class="lchip grn"><b>{r.svDone}</b> SV Done</span>
+                </div>
+                <div class="leader-conv"><div class="conv-bar"><div class="conv-fill" style={r.barStyle}></div></div><span class={r.convCss}>{r.convPct}%</span></div>
+              </div>
+            </template>
+            <div class="leader-row leader-total">
+              <div class="leader-id"><div class="av av-total">Σ</div><span class="leader-name">Total · {scCount}</span></div>
+              <div class="leader-chips">
+                <span class="lchip"><b>{scTotalAssigned}</b> Leads</span>
+                <span class="lchip amber"><b>{scTotalNotContacted}</b> Not Contacted</span>
+                <span class="lchip red"><b>{scTotalRnr}</b> RnR</span>
+                <span class="lchip red"><b>{scTotalNotInt}</b> Not Interested</span>
+                <span class="lchip blue"><b>{scTotalSvSched}</b> SV Sched</span>
+                <span class="lchip grn"><b>{scTotalSVDone}</b> SV Done</span>
+              </div>
+              <div class="leader-conv"><div class="conv-bar"><div class="conv-fill" style={scTotalConvStyle}></div></div><span class={scTotalConvCss}>{scTotalConv}%</span></div>
+            </div>
+          </div>
+        </template>
+        <template if:false={hasSC}><div class="empty">No data.</div></template>
+      </template>
+      <template if:true={isManagerTab}>
+        <template if:true={hasManagers}>
+          <div class="leader-list">
+            <template for:each={managerRows} for:item="r">
+              <div key={r.name} class={r.leaderCls} role="button" tabindex="0" onclick={onDrill} data-type="bookings" data-value={r.name} data-label={r.name}>
+                <div class="leader-id"><div class="av" style={r.avStyle}>{r.initials}</div><span class="leader-name">{r.name}</span></div>
+                <div class="leader-chips">
+                  <span class="lchip"><b>{r.scheduled}</b> SV</span>
+                  <span class="lchip grn"><b>{r.svDone}</b> Completed</span>
+                  <span class="lchip red"><b>{r.lost}</b> Lost</span>
+                  <span class="lchip amber"><b>{r.cancelled}</b> Cancelled</span>
+                  <span class="lchip blue"><b>{r.bookings}</b> Bookings</span>
+                </div>
+                <div class="leader-conv"><div class="conv-bar"><div class="conv-fill" style={r.barStyle}></div></div><span class={r.convCss}>{r.convPct}%</span></div>
+              </div>
+            </template>
+            <div class="leader-row leader-total">
+              <div class="leader-id"><div class="av av-total">Σ</div><span class="leader-name">Total · {mgrCount}</span></div>
+              <div class="leader-chips">
+                <span class="lchip"><b>{mgrTotalScheduled}</b> SV</span>
+                <span class="lchip grn"><b>{mgrTotalDone}</b> Completed</span>
+                <span class="lchip red"><b>{mgrTotalLost}</b> Lost</span>
+                <span class="lchip amber"><b>{mgrTotalCancelled}</b> Cancelled</span>
+                <span class="lchip blue"><b>{mgrTotalBookings}</b> Bookings</span>
+              </div>
+              <div class="leader-conv"><div class="conv-bar"><div class="conv-fill" style={mgrTotalConvStyle}></div></div><span class={mgrTotalConvCss}>{mgrTotalConv}%</span></div>
+            </div>
+          </div>
+        </template>
+        <template if:false={hasManagers}><div class="empty">No data.</div></template>
+      </template>
+    </div>
+
+    <!-- ══════ SECTION 10 — ATTENTION / ESCALATIONS ══════ -->
+    <template if:true={isToday}>
+    <div class="sec"><lightning-icon icon-name="utility:warning" size="xx-small"></lightning-icon>Attention — Escalations</div>
+    <div class="card" style="margin-bottom:12px">
+      <div class="team-tab-bar">
+        <button class={attnCoordCss} onclick={onAttnCoord}>Sales Coordinator</button>
+        <button class={attnMgrCss}   onclick={onAttnMgr}>Sales Manager</button>
+      </div>
+      <div class="al-tab-bar">
+        <template if:true={isAttnCoord}>
+          <button class={alertNCCss} onclick={onAlertNC}>Not Contacted<span class="al-tab-badge al-red">{ncTotal}</span></button>
+        </template>
+        <button class={alertFUCss} onclick={onAlertFU}>Follow-up Due Today<span class="al-tab-badge al-amber">{fuTotal}</span></button>
+        <button class={alertODCss} onclick={onAlertOD}>Overdue Follow-ups<span class="al-tab-badge al-orange">{odTotal}</span></button>
+        <template if:true={isAttnCoord}>
+          <button class={alertMCCss} onclick={onAlertMC}>Calls Missed Today<span class="al-tab-badge al-orange">{mcTotal}</span></button>
+        </template>
+      </div>
+      <div style="display:flex;justify-content:flex-end;padding:8px 4px 0">
+        <button class="view-all" onclick={onDrill} data-type={alertViewType} data-label={alertViewLabel}>View all ↗</button>
+      </div>
+      <template if:true={hasAlertBuckets}>
+        <div class="al-section">
+          <div class="al-section-title">Severity / SLA buckets</div>
+          <div class="bkt-chips bkt-chips-4">
+            <template for:each={alertBuckets} for:item="b"><div key={b.label} class={b.chipClass}><span class="bkt-chip-num">{b.count}</span><span class="bkt-chip-lbl">{b.label}</span></div></template>
+          </div>
+        </div>
+      </template>
+      <template if:true={hasAlertOwners}>
+        <div class="al-section">
+          <div class="al-section-title">{alertOwnerTitle}</div>
+          <template for:each={alertOwners} for:item="o">
+            <div key={o.name} class={o.rowClass}><div class="av av-sm" style={o.avStyle}>{o.initials}</div><span class="own-name">{o.name}</span><span class="own-subtitle">{o.subtitle}</span><span class={o.badgeClass}>{o.count}</span></div>
+          </template>
+        </div>
+      </template>
+      <template if:true={hasAlertRecords}>
+        <div class="al-section al-section-last">
+          <div class="al-section-title">Top 3 — most urgent</div>
+          <template for:each={alertRecords} for:item="r">
+            <div key={r.id} class="rec-row"><span class={r.dotClass}></span><div class="rec-body"><div class="rec-name">{r.leadName}</div><div class="rec-meta">{r.source} · {r.owner}</div></div><span class={r.ageClass}>{r.ageLabel}</span></div>
+          </template>
+        </div>
+      </template>
+      <template if:false={hasAlertRecords}><div class="al-ok">{alertOkLabel}</div></template>
+    </div>
+    </template>
+    <!-- END isToday guard (Attention only) -->
+
+    <!-- Team-member-wise — Sales Coordinator (lead tasks) / Sales Manager (opp tasks). Shown for all periods. -->
+    <div class="sec"><lightning-icon icon-name="utility:groups" size="xx-small"></lightning-icon>By Team Member — RnR &amp; Not Interested (Sales Coordinator) · SV Lost (Sales Manager)</div>
+    <div class="team-tab-bar" style="margin-bottom:12px">
+      <button class={tmCoordCss} onclick={onTmCoord}>Sales Coordinator</button>
+      <button class={tmMgrCss}   onclick={onTmMgr}>Sales Manager</button>
+    </div>
+    <div class="three">
+      <div class="card">
+        <div class="card-h">Max RnR · {tmRoleLabel}<span class="inv-badge">{periodTag}</span></div>
+        <div class="src-body">
+          <template if:true={hasTeamRnr}>
+            <template for:each={teamRnr} for:item="o"><div key={o.name} class="src-row"><span class="src-name">{o.name}</span><span class={o.cntCss}>{o.count}</span></div></template>
+          </template>
+          <template if:false={hasTeamRnr}><div class="empty">No RnR data.</div></template>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-h">Max Not Interested · {tmRoleLabel}<span class="inv-badge">{periodTag}</span></div>
+        <div class="src-body">
+          <template if:true={hasTeamNotInt}>
+            <template for:each={teamNotInt} for:item="o"><div key={o.name} class="src-row"><span class="src-name">{o.name}</span><span class={o.cntCss}>{o.count}</span></div></template>
+          </template>
+          <template if:false={hasTeamNotInt}><div class="empty">No data.</div></template>
+        </div>
+      </div>
+      <template if:true={isTmMgr}>
+      <div class="card">
+        <div class="card-h">Max SV Lost · Sales Manager<span class="inv-badge">{periodTag}</span></div>
+        <div class="src-body">
+          <template if:true={hasTeamSvLost}>
+            <template for:each={teamSvLost} for:item="o"><div key={o.name} class="src-row"><span class="src-name">{o.name}</span><span class={o.cntCss}>{o.count}</span></div></template>
+          </template>
+          <template if:false={hasTeamSvLost}><div class="empty">No data.</div></template>
+        </div>
+      </div>
+      </template>
+    </div>
+
+    <!-- ══════ SECTION 7b — SOURCE-WISE MATRIX (project wise + all-projects total) ══════ -->
+    <div class="sec"><lightning-icon icon-name="utility:table" size="xx-small"></lightning-icon>Source-Wise Performance — Project wise</div>
+
+    <template if:true={hasPsm}>
+    <!-- Grand total (always open) -->
+    <div class="card psm-card" style="margin-bottom:12px">
+      <div class="card-h"><lightning-icon icon-name="utility:summary" size="xx-small"></lightning-icon>All Projects — Total</div>
+      <div class="psm-scroll">
+        <table class="tbl psm-tbl">
+          <thead><tr>
+            <th>Source</th>
+            <template for:each={psmHeaderCols} for:item="c"><th key={c.key} class="num-col">{c.label}</th></template>
+          </tr></thead>
+          <tbody>
+            <template for:each={psmGrandRows} for:item="s">
+              <tr key={s.key}>
+                <td class="psm-metric">{s.label}</td>
+                <template for:each={s.values} for:item="v"><td key={v.key} class={v.cls}>{v.show}</td></template>
+              </tr>
+            </template>
+            <tr class="psm-total-row">
+              <td class="psm-metric">{psmGrandTotalRow.label}</td>
+              <template for:each={psmGrandTotalRow.values} for:item="v"><td key={v.key} class={v.cls}>{v.show}</td></template>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Expand-all control -->
+    <div style="display:flex;justify-content:flex-end;margin-bottom:8px">
+      <button class="view-all" onclick={onPsmExpandAll}>{psmExpandAllLabel}</button>
+    </div>
+
+    <!-- Project accordion -->
+    <div class="psm-proj-list">
+      <template for:each={psmProjects} for:item="p">
+        <div key={p.uiKey} class="psm-proj">
+          <div class="psm-proj-head" role="button" tabindex="0" onclick={onPsmToggle} data-proj={p.projectName}>
+            <span class="psm-chev">{p.chevron}</span>
+            <span class="psm-proj-name">{p.projectName}</span>
+            <span class="psm-proj-kpis">
+              <span class="psm-kpi"><b>{p.leads}</b> Leads</span>
+              <span class="psm-kpi grn"><b>{p.svDone}</b> SV Done</span>
+              <span class="psm-kpi blue"><b>{p.sale}</b> Sales</span>
+              <span class="psm-kpi"><b>{p.leadToSv}%</b> L→SV</span>
+            </span>
+          </div>
+          <template if:true={p.expanded}>
+            <div class="psm-scroll">
+              <table class="tbl psm-tbl">
+                <thead><tr>
+                  <th>Source</th>
+                  <template for:each={psmHeaderCols} for:item="c"><th key={c.key} class="num-col">{c.label}</th></template>
+                </tr></thead>
+                <tbody>
+                  <template for:each={p.sourceRows} for:item="s">
+                    <tr key={s.key}>
+                      <td class="psm-metric">{s.label}</td>
+                      <template for:each={s.values} for:item="v"><td key={v.key} class={v.cls}>{v.show}</td></template>
+                    </tr>
+                  </template>
+                  <tr class="psm-total-row">
+                    <td class="psm-metric">{p.totalRow.label}</td>
+                    <template for:each={p.totalRow.values} for:item="v"><td key={v.key} class={v.cls}>{v.show}</td></template>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </template>
+        </div>
+      </template>
+    </div>
+    </template>
+
+    <template if:false={hasPsm}>
+      <div class="card" style="margin-bottom:12px"><div class="empty">{psmEmptyMsg}</div></div>
+    </template>
+
+    <!-- ══════ SECTION 12 — LOST REPORTS + SOURCE RnR ══════ -->
+    <div class="sec"><lightning-icon icon-name="utility:close" size="xx-small"></lightning-icon>Lost Reports &amp; RnR Analysis</div>
+    <div class="three">
+      <div class="card">
+        <div class="card-h danger"><lightning-icon icon-name="utility:error" size="xx-small"></lightning-icon>Lead Loss Analysis<button class="view-all" onclick={onDrill} data-type="leadLostTask" data-label="Lead Lost — Not Interested">View all ↗</button></div>
+        <template if:true={hasLeadLost}>
+          <div class="loss-grid">
+            <div class="loss-metric dd-clickable" role="button" tabindex="0" onclick={onDrill} data-type="leadLostTask" data-label="Lead Lost — Not Interested">
+              <div class="lm-num">{leadLostCount}</div>
+              <div class="lm-cap">Not-Interested calls · {periodTag}</div>
+              <div class="lm-rate">{leadLostRate}% of all leads</div>
+            </div>
+            <div class="loss-reasons">
+              <div class="lr-head">By reason ({periodTag})</div>
+              <template for:each={enrichedLeadLostReasons} for:item="rs">
+                <div key={rs.reason} class="reason-bar-row dd-clickable" role="button" tabindex="0" onclick={onDrill} data-type="leadLostReason" data-value={rs.reason} data-label={rs.drillLabel}>
+                  <span class="rb-label" title={rs.reason}>{rs.reason}</span>
+                  <div class="rb-track"><div class="rb-fill" style={rs.barStyle}></div></div>
+                  <span class="rb-count">{rs.count}</span>
+                  <span class="rb-pct">{rs.pct}%</span>
+                </div>
+              </template>
+            </div>
+          </div>
+          <div class="loss-cats">
+            <div class="lr-head">Lost by category</div>
+            <template for:each={leadLostCategories} for:item="c">
+              <div key={c.key} class="reason-bar-row cat-row">
+                <span class="rb-label" title={c.label}>{c.label}</span>
+                <div class="rb-track"><div class="rb-fill cat-fill" style={c.barStyle}></div></div>
+                <span class="rb-count">{c.count}</span>
+                <span class="rb-pct">{c.pct}%</span>
+              </div>
+            </template>
+          </div>
+          <div class="loss-foot">
+            <template if:true={hasLeadLossOwner}><span class="lf-chip">⚠ Most lost by <b>{leadLossTopOwner.name}</b> ({leadLossTopOwner.count})</span></template>
+            <template if:true={hasLeadLossSource}><span class="lf-chip alt">Top source <b>{leadLossTopSource.name}</b> ({leadLossTopSource.count})</span></template>
+          </div>
+        </template>
+        <template if:false={hasLeadLost}><div class="empty">No leads lost in this period ✓</div></template>
+      </div>
+      <div class="card">
+        <div class="card-h danger"><lightning-icon icon-name="utility:error" size="xx-small"></lightning-icon>Site Visit Loss Analysis<button class="view-all" onclick={onDrill} data-type="svLost" data-label="SV Lost — Opportunity Closed Lost">View all ↗</button></div>
+        <template if:true={hasSVLost}>
+          <div class="loss-grid">
+            <div class="loss-metric dd-clickable" role="button" tabindex="0" onclick={onDrill} data-type="svLost" data-label="SV Lost — Opportunity Closed Lost">
+              <div class="lm-num">{svLostCount}</div>
+              <div class="lm-cap">SV lost · {periodTag}</div>
+              <div class="lm-rate">Opportunity Closed Lost</div>
+            </div>
+            <div class="loss-reasons">
+              <div class="lr-head">By reason ({periodTag})</div>
+              <template for:each={enrichedSVLostReasons} for:item="rs">
+                <div key={rs.reason} class="reason-bar-row dd-clickable" role="button" tabindex="0" onclick={onDrill} data-type="svLostReason" data-value={rs.reason} data-label={rs.drillLabel}>
+                  <span class="rb-label" title={rs.reason}>{rs.reason}</span>
+                  <div class="rb-track"><div class="rb-fill" style={rs.barStyle}></div></div>
+                  <span class="rb-count">{rs.count}</span>
+                  <span class="rb-pct">{rs.pct}%</span>
+                </div>
+              </template>
+            </div>
+          </div>
+          <div class="loss-foot">
+            <template if:true={hasSvLossOwner}><span class="lf-chip">⚠ Most lost by <b>{svLossTopOwner.name}</b> ({svLossTopOwner.count})</span></template>
+          </div>
+        </template>
+        <template if:false={hasSVLost}><div class="empty">No site visits lost in this period ✓</div></template>
+      </div>
+      <div class="card">
+        <div class="card-h"><lightning-icon icon-name="utility:phone_portrait" size="xx-small"></lightning-icon>Source — RnR · Lead Lost · SV Lost<button class="view-all" onclick={onDrill} data-type="dispoRnr" data-label="RnR dispositioned">View all ↗</button></div>
+        <div class="tbl-formula">Counts are <b>per call (task)</b>, not per lead — dispositions in the selected period (5:30 PM window). <b>RnR %</b> = RnR calls ÷ all calls · <b>Lead Lost</b> = lead calls marked Not Interested (Coordinator) · <b>SV Lost</b> = Opportunity Closed Lost with a single task marked Not Interested (Manager) · counted on Task <i>Last Modified</i> within the period · click any number to open the records</div>
+        <template if:true={hasSourceRnr}>
+          <table class="tbl">
+            <thead><tr>
+              <th>Source</th>
+              <th class="num-col">RnR / Calls</th>
+              <th class="num-col">RnR %</th>
+              <th class="num-col">Lead Lost</th>
+              <th class="num-col">SV Lost</th>
+            </tr></thead>
+            <tbody>
+              <template for:each={enrichedSourceRnr} for:item="r">
+                <tr key={r.source}>
+                  <td class="dd-clickable" role="button" tabindex="0" onclick={onDrill} data-type="source" data-value={r.source} data-label={r.source}><span class="src-name">{r.source}</span></td>
+                  <td class="num dd-clickable" role="button" tabindex="0" onclick={onDrill} data-type="srcRnr" data-value={r.source} data-label={r.rnrLabel}>{r.rnrCount}/{r.total}</td>
+                  <td class="num dd-clickable" role="button" tabindex="0" onclick={onDrill} data-type="srcRnr" data-value={r.source} data-label={r.rnrLabel}><span class={r.rnrPctCss}>{r.rnrPct}%</span></td>
+                  <td class="num dd-clickable" role="button" tabindex="0" onclick={onDrill} data-type="srcLeadLost" data-value={r.source} data-label={r.llLabel}>{r.leadLost}</td>
+                  <td class="num dd-clickable" role="button" tabindex="0" onclick={onDrill} data-type="srcSvLost" data-value={r.source} data-label={r.svlLabel}>{r.svLost}</td>
+                </tr>
+              </template>
+            </tbody>
+          </table>
+        </template>
+        <template if:false={hasSourceRnr}><div class="empty">No RnR data.</div></template>
+      </div>
+    </div>
+
+    <!-- ══════ SECTION 9 — BOOKINGS DONE ══════ -->
+    <div class="sec"><lightning-icon icon-name="utility:key" size="xx-small"></lightning-icon>Bookings Done</div>
+    <div class="bk-card">
+      <div class="bk-h"><lightning-icon icon-name="utility:key" size="xx-small"></lightning-icon>Bookings Done<span class="bk-badge">{bookingCount}</span><button class="view-all" onclick={onDrill} data-type="bookings" data-label="All Bookings">View all ↗</button></div>
+      <div class="bk-foot">
+        <div class="bk-stat dd-clickable" role="button" tabindex="0" onclick={onDrill} data-type="bookings" data-label="All Bookings"><div class="bk-sv">{bookingCount}</div><div class="bk-sl">Total bookings</div></div>
+        <div class="bk-divider"></div>
+        <div class="bk-stat"><div class="bk-sv grn">{cBookingValue}</div><div class="bk-sl">Total value</div></div>
+        <div class="bk-divider"></div>
+        <div class="bk-stat"><div class="bk-sv blue">{cOverall}%</div><div class="bk-sl">Lead → Booking</div></div>
+        <div class="bk-divider"></div>
+        <div class="bk-stat"><div class="bk-sv">{cDoneToBooking}%</div><div class="bk-sl">SV → Booking</div></div>
+      </div>
+      <template if:false={hasBookings}><div class="bk-empty">No bookings for this period</div></template>
+      <div class="bk-hint">Click <b>View all ↗</b> (or "Total bookings") to see every booking with project, block, lead, stage and value.</div>
+    </div>
+
+  </div>
+  </template>
+  <!-- END main filtered body -->
+
+  <!-- ══════ PERMANENT — PROJECT INVENTORY ══════ -->
+  <template if:false={loading}>
+  <div class="body" style="padding-top:0">
+    <div class="sec inv-sec"><lightning-icon icon-name="utility:list" size="xx-small"></lightning-icon>Project-Wise Inventory<span class="inv-badge">Live — not period filtered</span></div>
+    <div class="card" style="margin-bottom:12px">
+      <table class="tbl">
+        <thead><tr><th>Project</th><th class="num-col">Total Units</th><th class="num-col">Available</th><th class="num-col">Booked</th><th class="num-col">Blocked/Hold</th><th>Available %</th></tr></thead>
+        <tbody>
+          <template if:true={hasInventory}>
+            <template for:each={enrichedInventory} for:item="r">
+              <tr key={r.projectName}>
+                <td class="proj-name">{r.projectName}</td>
+                <td class="num">{r.total}</td>
+                <td class="num grn">{r.available}</td>
+                <td class="num blue">{r.booked}</td>
+                <td class="num amb">{r.blocked}</td>
+                <td><div class="conv-row"><div class="conv-bar"><div class="conv-fill" style={r.avStyle}></div></div><span class="conv-pct grn">{r.availPct}%</span></div></td>
+              </tr>
+            </template>
+          </template>
+          <template if:false={hasInventory}><tr><td colspan="6" class="empty">No inventory data.</td></tr></template>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  </template>
+
+  <!-- ══════ DRILL-DOWN DETAIL MODAL ══════ -->
+  <template if:true={showDetail}>
+    <section class="dd-backdrop" onclick={closeDetail}>
+      <div class="dd-modal" onclick={stopProp} role="dialog" aria-modal="true">
+        <div class="dd-head">
+          <div class="dd-head-l">
+            <lightning-icon icon-name="utility:table" size="x-small"></lightning-icon>
+            <div>
+              <div class="dd-title">{detailTitle}</div>
+              <div class="dd-sub">{filteredCount} of {detailCount} records · {rangeLabel}</div>
+            </div>
+          </div>
+          <button class="dd-close" onclick={closeDetail} title="Close">✕</button>
+        </div>
+
+        <div class="dd-toolbar">
+          <div class="dd-search">
+            <lightning-icon icon-name="utility:search" size="xx-small"></lightning-icon>
+            <input type="text" placeholder="Search name, phone, email, source…" oninput={onDetailSearch} />
+          </div>
+        </div>
+
+        <div class="dd-body">
+          <template if:true={detailLoading}>
+            <div class="dd-loader"><lightning-spinner alternative-text="Loading" size="small"></lightning-spinner></div>
+          </template>
+
+          <template if:true={hasDetailError}>
+            <div class="dd-error">⚠ {detailError}</div>
+          </template>
+
+          <template if:false={detailLoading}>
+            <template if:true={hasDetailRows}>
+              <table class="dd-tbl">
+                <thead>
+                  <tr><th>Name</th><th>Phone</th><th>Project</th><th>City</th><th>Source</th><th>Status</th><th>Response</th><th>Owner / Rep</th><th>Date</th><th></th></tr>
+                </thead>
+                <tbody>
+                  <template for:each={filteredDetailRows} for:item="r">
+                    <tr key={r.id}>
+                      <td><div class="dd-name-cell"><span class="av av-sm" style={r.avStyle}>{r.initials}</span><span class="dd-name">{r.name}</span></div></td>
+                      <td class="dd-mono">{r.phoneShow}</td>
+                      <td>{r.projectShow}</td>
+                      <td>{r.cityShow}</td>
+                      <td><span class="dd-chip">{r.sourceShow}</span></td>
+                      <td>{r.statusShow}</td>
+                      <td>{r.responseShow}</td>
+                      <td>{r.ownerShow}</td>
+                      <td class="dd-date">{r.dateShow}</td>
+                      <td>
+                        <template if:true={r.recUrl}><a href={r.recUrl} target="_blank" class="dd-rec" title="Play recording">▶ Rec</a></template>
+                        <template if:true={r.recordUrl}><a href={r.recordUrl} target="_blank" class="dd-open" title="Open record">↗</a></template>
+                      </td>
+                    </tr>
+                  </template>
+                </tbody>
+              </table>
+            </template>
+            <template if:true={noDetailRows}><div class="dd-empty">{detailEmptyMsg}</div></template>
+          </template>
+        </div>
+      </div>
+    </section>
+  </template>
+
+</div>
+
+</template>

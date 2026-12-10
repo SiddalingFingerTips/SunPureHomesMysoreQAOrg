@@ -11,6 +11,10 @@
         <value xsi:type="xsd:boolean">true</value>
     </values>
     <values>
+        <field>Closure_Optional__c</field>
+        <value xsi:type="xsd:boolean">false</value>
+    </values>
+    <values>
         <field>Context__c</field>
         <value xsi:nil="true"/>
     </values>
@@ -44,7 +48,7 @@
     </values>
     <values>
         <field>Sort_Order__c</field>
-        <value xsi:type="xsd:double">402.0</value>
+        <value xsi:type="xsd:double">502.0</value>
     </values>
     <values>
         <field>Visit_Cancellation_Reason__c</field>

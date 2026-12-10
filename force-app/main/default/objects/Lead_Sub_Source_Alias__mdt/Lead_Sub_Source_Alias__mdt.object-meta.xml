@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Words that incoming leads (website, WhatsApp, partner APIs) use for a Lead Sub Source, e.g. fb / instagram -&gt; Facebook / Instagram Ads. Used only when the value is allowed for the lead&apos;s Source. The Fallback record is used when nothing matches.</description>
+    <label>Lead Sub Source Alias</label>
+    <pluralLabel>Lead Sub Source Aliases</pluralLabel>
+    <visibility>Public</visibility>
+</CustomObject>

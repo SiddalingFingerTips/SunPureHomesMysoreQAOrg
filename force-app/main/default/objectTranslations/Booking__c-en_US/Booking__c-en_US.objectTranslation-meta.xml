@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObjectTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <caseValues>
+        <plural>false</plural>
+        <value>Booking</value>
+    </caseValues>
+    <caseValues>
+        <plural>true</plural>
+        <value>Bookings</value>
+    </caseValues>
+    <layouts>
+        <layout>Booking Layout</layout>
+        <sections>
+            <label><!-- 1st Applicant Info --></label>
+            <section>1st Applicant Info</section>
+        </sections>
+        <sections>
+            <label><!-- 2nd Applicant Info (If any) --></label>
+            <section>2nd Applicant Info (If any)</section>
+        </sections>
+        <sections>
+            <label><!-- 3rd Applicant Info --></label>
+            <section>3rd Applicant Info</section>
+        </sections>
+        <sections>
+            <label><!-- Address --></label>
+            <section>Address</section>
+        </sections>
+        <sections>
+            <label><!-- Custom Links --></label>
+            <section>Custom Links</section>
+        </sections>
+        <sections>
+            <label><!-- Declarations --></label>
+            <section>Declarations</section>
+        </sections>
+        <sections>
+            <label><!-- Personal Details --></label>
+            <section>Personal Details</section>
+        </sections>
+        <sections>
+            <label><!-- Source of Booking --></label>
+            <section>Source of Booking</section>
+        </sections>
+        <sections>
+            <label><!-- Source of Funding --></label>
+            <section>Source of Funding</section>
+        </sections>
+    </layouts>
+    <quickActions>
+        <label><!-- Booking Form --></label>
+        <name>Booking_Form</name>
+    </quickActions>
+    <quickActions>
+        <label><!-- Call Customer --></label>
+        <name>Call_Customer</name>
+    </quickActions>
+    <quickActions>
+        <label><!-- Cancel Booking --></label>
+        <name>Cancel_Booking</name>
+    </quickActions>
+    <quickActions>
+        <label><!-- Cancel Booking Request --></label>
+        <name>Cancel_Booking_Request</name>
+    </quickActions>
+    <quickActions>
+        <label><!-- Cancellation &amp; Refund --></label>
+        <name>Cancellation_Refund</name>
+    </quickActions>
+    <quickActions>
+        <label><!-- Generate Demand Note --></label>
+        <name>Generate_Demand_Note</name>
+    </quickActions>
+    <quickActions>
+        <label><!-- New Booking Form --></label>
+        <name>New_Booking_Form</name>
+    </quickActions>
+    <quickActions>
+        <label><!-- SAP Customer Sync --></label>
+        <name>SAP_Customer_Sync</name>
+    </quickActions>
+    <quickActions>
+        <label><!-- Send Booking Form Link --></label>
+        <name>Send_Booking_Form_Link</name>
+    </quickActions>
+    <quickActions>
+        <label><!-- Send Welcome Email --></label>
+        <name>Send_Welcome_Email</name>
+    </quickActions>
+    <quickActions>
+        <label><!-- Send for Booking Form eSign --></label>
+        <name>Send_for_Booking_Form_eSign</name>
+    </quickActions>
+    <quickActions>
+        <label><!-- Submit For Approval --></label>
+        <name>Submit_For_Approval</name>
+    </quickActions>
+    <quickActions>
+        <label><!-- Swap Approval Request --></label>
+        <name>Swap_Approval_Request</name>
+    </quickActions>
+    <startsWith>Consonant</startsWith>
+    <validationRules>
+        <errorMessage><!-- Record is under Process with Leegality --></errorMessage>
+        <name>Lock_Record_When_eSign_Sent</name>
+    </validationRules>
+    <validationRules>
+        <errorMessage><!-- You can not modify the Booking if it is Cancelled or Swapped. --></errorMessage>
+        <name>Prevent_Modification_Cancelled_Swap</name>
+    </validationRules>
+    <validationRules>
+        <errorMessage><!-- Once the Booking has moved past Pre Booking Approval, Sales Manager profile cannot edit this record. Please contact your Admin or CRM team for changes. --></errorMessage>
+        <name>lock_Edit_Post_Booking_Sales_Manager</name>
+    </validationRules>
+    <webLinks>
+        <label><!-- DemandNote --></label>
+        <name>DemandNote</name>
+    </webLinks>
+    <webLinks>
+        <label><!-- H4AllotmentLetter --></label>
+        <name>H4AllotmentLetter</name>
+    </webLinks>
+    <webLinks>
+        <label><!-- Receipt_VF --></label>
+        <name>Receipt_VF</name>
+    </webLinks>
+    <webLinks>
+        <label><!-- V4_AllotmentLetter --></label>
+        <name>V4_AllotmentLetter</name>
+    </webLinks>
+    <workflowTasks>
+        <description><!-- Booking Amount is been rejected by the Finance team. Please do the Needful ASAP. --></description>
+        <name>Booking_Rejected_Follow_up_with_Finance_Team</name>
+        <subject><!-- Booking Rejected - Follow up with Finance Team --></subject>
+    </workflowTasks>
+    <workflowTasks>
+        <description><!-- The Finance Team has approved the booking amount. Please complete the booking form to close the Booking and mark the Stage as Booked. --></description>
+        <name>Finance_Approved_Finalize_Booking</name>
+        <subject><!-- Finance Approved – Finalize Booking --></subject>
+    </workflowTasks>
+</CustomObjectTranslation>

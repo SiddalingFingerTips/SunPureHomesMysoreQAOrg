@@ -10,7 +10,8 @@
  * assignment and change is logged in Integration_Log__c in the same transaction.
  *
  *  Lead credit (C-3, Q-4)
- *   - on-site Walkin created by a Sales Manager            -> that Sales Manager
+ *   - on-site walk-in (Lead Source in Custom Label Walk_In_Visit_Sources, e.g. Walkin /
+ *     Channel Partner) created by a Sales Manager           -> that Sales Manager
  *   - GRE walk-in (GreReceptionService)                      -> the chosen Sales Manager
  *   - every other lead                                       -> first Sales Co-ordinator after all
  *                                                               assignment automation (Assign_To__c
@@ -168,17 +169,33 @@ public without sharing class SalesCreditService {
     // =====================================================================
 
     /**
-     * C-1 / Q-4 / Q-12: a new Walkin lead created by a Sales Manager with "Customer is on site
-     * now", not flagged duplicate and without an Assign To agent. Such a lead keeps the Sales
-     * Manager as Owner (RoundRobinService.assignLeads skips it).
+     * C-1 / Q-4 / Q-12: a new on-site walk-in lead (Lead Source in Walk_In_Visit_Sources) created
+     * by a Sales Manager, not flagged duplicate and without an Assign To agent. The customer is at
+     * the site: the lead keeps the Sales Manager as Owner (RoundRobinService.assignLeads skips it)
+     * and gets a Completed first visit.
      */
     public static Boolean keepsManagerOwner(Lead l) {
         return isOnSiteWalkIn(l) && l.Is_Duplicate__c != true;
     }
 
     private static Boolean isOnSiteWalkIn(Lead l) {
-        return l.Customer_On_Site__c == true && l.LeadSource == WALKIN && l.Assign_To__c == null
-            && currentUserIs(ROLE_SM);
+        return isOnSiteEnquiry(l) && l.Assign_To__c == null;
+    }
+
+    /**
+     * A Sales Manager entering a walk-in source (Custom Label Walk_In_Visit_Sources, e.g. Walkin,
+     * Channel Partner): the customer is at the site (also used for an existing customer's repeat
+     * walk-in, LeadEnquiryService). No tick box needed.
+     */
+    public static Boolean isOnSiteEnquiry(Lead l) {
+        return l != null && walkInSources().contains(l.LeadSource) && currentUserIs(ROLE_SM);
+    }
+
+    private static Set<String> walkInSources;
+    @TestVisible
+    private static Set<String> walkInSources() {
+        if (walkInSources == null) walkInSources = SiteVisitNotificationService.csv(Label.Walk_In_Visit_Sources);
+        return walkInSources;
     }
 
     /** Before insert, after LeadEnquiryService.handleBeforeInsert and before RoundRobinService.assignLeads. */
@@ -342,6 +359,21 @@ public without sharing class SalesCreditService {
             Visit_Source__c = SOURCE_SM, Scheduled_Date_Time__c = now, Completed_Date_Time__c = now,
             Completed_By_Scan__c = true, Scanned_At__c = now, Customer_Check_In__c = now,
             Checked_In_By__c = UserInfo.getUserId());
+    }
+
+    /**
+     * Q-10 for enquiries matched to an existing customer (New Lead form): primary Lead -> the
+     * on-site enquiry. The project's open visit is completed, else a Completed visit is created.
+     */
+    public static void completeOnSiteVisits(Map<Id, Lead> enquiryByPrimary) {
+        if (enquiryByPrimary == null || enquiryByPrimary.isEmpty()) return;
+        List<Site_Visit__c> toCreate = visitsForExistingLeads(enquiryByPrimary);
+        if (toCreate.isEmpty()) return;
+        try {
+            insert toCreate;
+        } finally {
+            firstVisitBypass.clear();
+        }
     }
 
     /** SiteVisitNotificationService.guardFirstVisit: system-created first visit (C-1 / R-4). */

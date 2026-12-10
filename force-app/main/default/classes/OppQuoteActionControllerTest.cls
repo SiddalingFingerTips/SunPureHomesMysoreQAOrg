@@ -107,6 +107,37 @@ private class OppQuoteActionControllerTest {
     }
 
     @isTest
+    static void roundFiguresWithLastStageTakingRest() {
+        List<QuotePaymentScheduleService.Row> rows = new List<QuotePaymentScheduleService.Row>();
+        for (Decimal a : new List<Decimal>{ 100.40, 200.60, 300.75 }) {
+            QuotePaymentScheduleService.Row r = new QuotePaymentScheduleService.Row();
+            r.part = 'Construction';
+            r.amount = a;
+            r.planPercent = 15;
+            rows.add(r);
+        }
+        QuotePaymentScheduleService.finish(rows);
+        System.assertEquals(100, rows[0].amount);
+        System.assertEquals(201, rows[1].amount);
+        System.assertEquals(300.75, rows[2].amount);   // 601.75 - 301: last stage takes the rest
+        System.assertEquals(15, rows[0].percent);      // the plan's round percent
+        System.assertEquals(70, rows[2].percent);      // 100 - 15 - 15
+
+        Id planId = makePlan();
+        Id oppId = opp('Plot Opp').Id;
+        Unit__c u = [SELECT Id FROM Unit__c WHERE Name = '10'];
+        Id quoteId = OpportunityQuoteQuickActionController.saveQuote(oppId, u.Id, planId, 0).quoteId;
+        List<Payment_Schedule__c> saved = [SELECT Id FROM Payment_Schedule__c WHERE Quote__c = :quoteId ORDER BY S_No__c];
+        Payment_Schedule__c first = saved[0];
+        update new List<Payment_Schedule__c>{   // old paise figures, same total (200)
+            new Payment_Schedule__c(Id = first.Id, Amount__c = 49.60, Payment_Percent__c = 24.8),
+            new Payment_Schedule__c(Id = saved[2].Id, Amount__c = 100.40)
+        };
+        System.assertEquals(2, QuotePaymentScheduleService.roundSaved(new Set<Id>{ quoteId }));
+        System.assertEquals(50, [SELECT Amount__c FROM Payment_Schedule__c WHERE Id = :first.Id].Amount__c);
+    }
+
+    @isTest
     static void saveFinishAndPreviewQuote() {
         Id planId = makePlan();
         Id oppId = opp('Plot Opp').Id;
@@ -258,7 +289,7 @@ private class OppQuoteActionControllerTest {
                 quoteId, channel(), 'Approved by Sales Head on call', new List<Id>{ docId });
         } catch (AuraHandledException e) {
             // email deliverability is off in this org: the Quote is not approved and nothing is logged
-            System.assertEquals(0, [SELECT COUNT() FROM EmailMessage WHERE RelatedToId = :quoteId]);
+            System.assertEquals(0, [SELECT COUNT() FROM Activity_Log__c WHERE Related_Record_Id__c = :quoteId]);
             System.assert(OpportunityQuoteQuickActionController.getPreAuthorization(quoteId).pending);
             return;
         }
@@ -268,11 +299,13 @@ private class OppQuoteActionControllerTest {
         // Notice to the Sales Head, logged on the Quote with the proof attached
         System.assertEquals(1, invocations);
         Quote numbered = [SELECT QuoteNumber FROM Quote WHERE Id = :quoteId];
-        EmailMessage notice = [SELECT Id, Subject, HtmlBody, ToAddress FROM EmailMessage WHERE RelatedToId = :quoteId];
-        System.assert(notice.Subject.contains(numbered.QuoteNumber), notice.Subject);
-        System.assert(notice.HtmlBody.contains('Approved by Sales Head on call'), 'the notice carries the remarks');
-        System.assert(!notice.HtmlBody.contains('[['), 'all details are filled in');
-        System.assert(String.isNotBlank(notice.ToAddress));
+        Activity_Log__c notice = [SELECT Id, Subject__c, Details__c, Type__c FROM Activity_Log__c WHERE Related_Record_Id__c = :quoteId];
+        System.assertEquals(ActivityLogService.EMAIL, notice.Type__c);
+        System.assert(notice.Subject__c.contains(numbered.QuoteNumber), notice.Subject__c);
+        System.assert(notice.Details__c.contains('Approved by Sales Head on call'), 'the notice carries the remarks');
+        System.assert(!notice.Details__c.contains('[['), 'all details are filled in');
+        System.assert(notice.Details__c.contains('To: '));
+        System.assertEquals(0, [SELECT COUNT() FROM Task WHERE WhatId = :quoteId], 'no Tasks');
         System.assertEquals(1, [SELECT COUNT() FROM ContentDocumentLink WHERE LinkedEntityId = :notice.Id AND ContentDocumentId = :docId]);
 
         Quote q = [SELECT Status FROM Quote WHERE Id = :quoteId];
@@ -381,7 +414,7 @@ private class OppQuoteActionControllerTest {
         } catch (AuraHandledException e) {
             System.assertEquals(Label.Quote_CostSheet_No_Message, e.getMessage());
         }
-        System.assertEquals(0, [SELECT COUNT() FROM EmailMessage WHERE RelatedToId = :quoteId]);
+        System.assertEquals(0, [SELECT COUNT() FROM Activity_Log__c WHERE Related_Record_Id__c = :quoteId]);
         System.assert(![SELECT Cost_Sheet_Sent__c FROM Quote WHERE Id = :quoteId].Cost_Sheet_Sent__c);
 
         update new Project__c(Id = [SELECT Id FROM Project__c WHERE Name = 'Plot Project'].Id, Property_Type__c = null);
@@ -402,7 +435,7 @@ private class OppQuoteActionControllerTest {
             sentTo = OpportunityQuoteQuickActionController.sendCostSheet(quoteId, '<p>Dear Buyer, edited message.</p>');
         } catch (AuraHandledException e) {
             // email deliverability is off in this org: nothing may be logged or marked as sent
-            System.assertEquals(0, [SELECT COUNT() FROM EmailMessage WHERE RelatedToId = :quoteId]);
+            System.assertEquals(0, [SELECT COUNT() FROM Activity_Log__c WHERE Related_Record_Id__c = :quoteId]);
             System.assert(![SELECT Cost_Sheet_Sent__c FROM Quote WHERE Id = :quoteId].Cost_Sheet_Sent__c);
             return;
         }
@@ -411,10 +444,10 @@ private class OppQuoteActionControllerTest {
 
         System.assertEquals('buyer@example.com', sentTo);
         System.assertEquals(1, invocations);
-        EmailMessage logged = [SELECT Id, ToAddress, Subject, HtmlBody FROM EmailMessage WHERE RelatedToId = :quoteId];
-        System.assertEquals('buyer@example.com', logged.ToAddress);
-        System.assert(String.isNotBlank(logged.Subject));
-        System.assert(logged.HtmlBody.contains('edited message'), logged.HtmlBody);
+        Activity_Log__c logged = [SELECT Id, Subject__c, Details__c FROM Activity_Log__c WHERE Related_Record_Id__c = :quoteId];
+        System.assert(logged.Details__c.contains('To: buyer@example.com'), logged.Details__c);
+        System.assert(String.isNotBlank(logged.Subject__c));
+        System.assert(logged.Details__c.contains('edited message'), logged.Details__c);
         System.assert([SELECT Cost_Sheet_Sent__c FROM Quote WHERE Id = :quoteId].Cost_Sheet_Sent__c, 'Quote marked as sent');
         System.assertEquals(1, [SELECT COUNT() FROM ContentDocumentLink WHERE LinkedEntityId = :logged.Id]);
     }

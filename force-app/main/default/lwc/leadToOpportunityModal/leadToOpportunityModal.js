@@ -25,6 +25,8 @@ export default class LeadToOpportunityModal extends LightningModal {
     // Open or booked Opportunity: the Lead cannot be qualified now
     blockedMessage;
     errorMessage;
+    /** Save error of one field: shown under that field. */
+    fieldError;
     isLoading = true;
     isSaving = false;
 
@@ -58,6 +60,28 @@ export default class LeadToOpportunityModal extends LightningModal {
         } finally {
             this.isLoading = false;
         }
+    }
+
+    /** Sections with the field error (editable field first, else the greyed Lead field of that name). */
+    get viewSections() {
+        const fe = this.fieldError;
+        let target;
+        if (fe) {
+            const all = this.sections.flatMap((s) => s.fields);
+            target = all.find((f) => f.name === fe.field && !f.readOnly) || all.find((f) => f.name === fe.field);
+        }
+        return this.sections.map((s) => ({
+            ...s,
+            fields: s.fields.map((f) => ({
+                ...f,
+                error: f === target ? fe.message : null,
+                cls: 'slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-horizontal_x-small' + (f === target ? ' slds-has-error' : '')
+            }))
+        }));
+    }
+
+    handleFieldChange() {
+        if (this.fieldError) this.fieldError = undefined;
     }
 
     get isBusy() {
@@ -111,6 +135,7 @@ export default class LeadToOpportunityModal extends LightningModal {
     async save(fields) {
         if (this.isSaving) return;
         this.errorMessage = undefined;
+        this.fieldError = undefined;
         this.isSaving = true;
         try {
             const opportunityId = await createOpportunity({
@@ -119,10 +144,25 @@ export default class LeadToOpportunityModal extends LightningModal {
             });
             this.close({ opportunityId, reopened: this.reopen });
         } catch (error) {
-            this.errorMessage = this.reduceError(error);
+            this.showSaveError(this.reduceError(error));
         } finally {
             this.isSaving = false;
         }
+    }
+
+    /** {"field","message"} from the server: under that field when it is in the window, else the banner. */
+    showSaveError(msg) {
+        let parsed;
+        try { parsed = JSON.parse(msg); } catch (e) { parsed = undefined; }
+        if (!parsed || !parsed.message) { this.errorMessage = msg; return; }
+        const onForm = this.sections.some((s) => s.fields.some((f) => f.name === parsed.field));
+        if (!onForm) { this.errorMessage = parsed.message; return; }
+        this.fieldError = { field: parsed.field, message: parsed.message };
+        // eslint-disable-next-line @lwc/lwc/no-async-operation
+        requestAnimationFrame(() => {
+            const el = this.template.querySelector('.slds-has-error');
+            if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        });
     }
 
     reduceError(error) {

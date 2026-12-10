@@ -124,9 +124,10 @@ private class LeadIntakeServiceTest {
         Map<String, Object> m = (Map<String, Object>) JSON.deserializeUntyped(out);
         System.assertEquals('success', m.get('status'));
         System.assertEquals('Lead created successfully', m.get('message'));
-        Lead ld = [SELECT LastName, LeadSource, Company, Project__c FROM Lead WHERE Id = :(String) m.get('leadId')];
+        Lead ld = [SELECT LastName, LeadSource, Lead_Sub_Source__c, Company, Project__c FROM Lead WHERE Id = :(String) m.get('leadId')];
         System.assertEquals('Meena R', ld.LastName);
-        System.assertEquals('housing.com', ld.LeadSource);
+        System.assertEquals('Property Portal', ld.LeadSource);
+        System.assertEquals('Housing', ld.Lead_Sub_Source__c);
         System.assertEquals('Housing Lead', ld.Company);
         System.assertNotEquals(null, ld.Project__c);
     }
@@ -363,6 +364,121 @@ private class LeadIntakeServiceTest {
         System.assertEquals(1.5, LeadIntakeService.budgetInCr('1.5 Cr'));
         System.assertEquals(0.8, LeadIntakeService.budgetInCr('80 lakh'));
         System.assertEquals(null, LeadIntakeService.budgetInCr('no idea'));
+
+        // Closest picklist value, else null (strict) / raw text (unrestricted fallback)
+        String tl = String.valueOf(Lead.Timeline_to_Buy__c);
+        Schema.PicklistEntry firstTl = Lead.Timeline_to_Buy__c.getDescribe().getPicklistValues()[0];
+        System.assertEquals(firstTl.getValue(), LeadIntakeService.matchPicklist(tl, 'Within ' + firstTl.getLabel() + ' please'));
+        System.assertEquals(null, LeadIntakeService.matchPicklist(tl, 'zz'));
+        System.assertEquals(null, LeadIntakeService.matchPicklist(tl, null));
+
+        // Field map: payload keys -> blank Lead fields, converted to the field type
+        LeadIntakeService.intakeFieldMapOverride = new List<Lead_Intake_Field_Map__mdt>{
+            new Lead_Intake_Field_Map__mdt(Lead_Field__c = String.valueOf(Lead.Occupation__c), Payload_Keys__c = 'occupation,job'),
+            new Lead_Intake_Field_Map__mdt(Lead_Field__c = String.valueOf(Lead.Seconday_Email_Id__c), Payload_Keys__c = 'altEmail'),
+            new Lead_Intake_Field_Map__mdt(Lead_Field__c = String.valueOf(Lead.PostalCode), Payload_Keys__c = 'pin_code'),
+            new Lead_Intake_Field_Map__mdt(Lead_Field__c = String.valueOf(Lead.City__c), Payload_Keys__c = 'city'),
+            new Lead_Intake_Field_Map__mdt(Lead_Field__c = 'Not_A_Field__c', Payload_Keys__c = 'x')
+        };
+        Lead mapped = new Lead(City__c = 'Mysore');
+        LeadIntakeService.applyFieldMap(mapped, new Map<String, Object>{
+            'Job' => 'Engineer', 'alt_email' => 'bad email', 'Pin Code' => '570001', 'city' => 'Other', 'x' => 'y'
+        });
+        System.assertEquals('Engineer', mapped.Occupation__c, 'second key matched, case/space ignored');
+        System.assertEquals(null, mapped.Seconday_Email_Id__c, 'invalid email skipped');
+        System.assertEquals('570001', mapped.PostalCode);
+        System.assertEquals('Mysore', mapped.City__c, 'filled field not overwritten');
+        LeadIntakeService.applyFieldMap(mapped, null);
+        LeadIntakeService.intakeFieldMapOverride = null;
+
+        Map<String, Schema.SObjectField> lf = Lead.SObjectType.getDescribe().fields.getMap();
+        System.assertEquals('a@b.co', LeadIntakeService.convertTo(lf.get('Email').getDescribe(), ' a@b.co '));
+        System.assertEquals(true, LeadIntakeService.convertTo(lf.get('HasOptedOutOfEmail').getDescribe(), 'Yes'));
+        System.assertEquals(5, LeadIntakeService.convertTo(lf.get('NumberOfEmployees').getDescribe(), '5 people'));
+        System.assertEquals(null, LeadIntakeService.convertTo(lf.get('NumberOfEmployees').getDescribe(), 'many'));
+        System.assertEquals(null, LeadIntakeService.convertTo(lf.get('OwnerId').getDescribe(), 'x'));
+
+        // Shared last step: lookingFor routing, Budget Range from budget text, blanks only
+        Lead c1 = new Lead();
+        LeadIntakeService.completeLead(c1, new Map<String, Object>{ 'lookingFor' => 'Investment', 'budget' => '80 lakh' }, null);
+        System.assertEquals('Investment', c1.Purpose_of_Purchase__c);
+        System.assertEquals('80 lakh', c1.Price_Range__c, 'budget key via field map');
+        System.assertNotEquals(null, c1.Budget_Ranges__c, 'range derived from budget text');
+        Lead c2 = new Lead();
+        LeadIntakeService.completeLead(c2, new Map<String, Object>{ 'Looking For' => 'Villa' }, null);
+        System.assertEquals('Villa', c2.Interested_In__c);
+        Lead c3 = new Lead(Size__c = '2 BHK');
+        LeadIntakeService.completeLead(c3, new Map<String, Object>{ 'lookingFor' => '3 BHK' }, null);
+        System.assertEquals('2 BHK', c3.Size__c, 'filled field kept');
+        Lead c4 = new Lead();
+        LeadIntakeService.mapLookingFor(c4, '4 BHK');
+        System.assertEquals('4 BHK', c4.Size__c);
+        LeadIntakeService.completeLead(new Lead(), null, new Project__c(Name = 'P'));
+        // WhatsApp Number: from the payload when sent, else the mobile
+        Lead w1 = new Lead(Primary_Phone_No__c = '9876500001');
+        LeadIntakeService.completeLead(w1, new Map<String, Object>(), null);
+        System.assertEquals('9876500001', w1.WhatsApp_Number__c, 'mobile used when none sent');
+        Lead w2 = new Lead(Primary_Phone_No__c = '9876500001');
+        LeadIntakeService.completeLead(w2, new Map<String, Object>{ 'whatsappNumber' => '9876500002' }, null);
+        System.assertEquals('9876500002', w2.WhatsApp_Number__c, 'sent WhatsApp number kept');
+
+        insert new List<Project__c>{ new Project__c(Name = 'The Zephyr Heights'),
+            new Project__c(Name = 'Orchid A'), new Project__c(Name = 'Orchid B') };
+        System.assertEquals('The Zephyr Heights', LeadIntakeService.findProject('zephyr', true).Name, 'single partial match');
+        System.assertEquals(null, LeadIntakeService.findProject('Orchid', true), 'ambiguous partial match');
+        System.assertEquals(null, LeadIntakeService.findProject('Ze', true), 'too short for partial');
+
+        // Sub Source follows the Lead Source dependency; aliases map vendor words; Others is the fallback
+        LeadIntakeService.aliasOverride = new List<Lead_Sub_Source_Alias__mdt>{
+            new Lead_Sub_Source_Alias__mdt(Sub_Source__c = 'Housing', Aliases__c = 'housing,housingcom'),
+            new Lead_Sub_Source_Alias__mdt(Sub_Source__c = 'Facebook / Instagram Ads', Aliases__c = 'facebook,fb,instagram,ig'),
+            new Lead_Sub_Source_Alias__mdt(Sub_Source__c = 'Others', Aliases__c = 'others', Is_Fallback__c = true) };
+        Lead s1 = new Lead(LeadSource = 'Property Portal', Lead_Sub_Source__c = 'Housing Premium');
+        LeadIntakeService.alignSubSource(s1);
+        System.assertEquals('Housing', s1.Lead_Sub_Source__c, 'alias inside the vendor text');
+        System.assertEquals(null, s1.Other_Sub_Source__c);
+        Lead s2 = new Lead(LeadSource = 'Website', Lead_Sub_Source__c = 'google ads');
+        LeadIntakeService.alignSubSource(s2);
+        System.assertEquals('Google Ads', s2.Lead_Sub_Source__c, 'exact value');
+        Lead s3 = new Lead(LeadSource = 'Website', Lead_Sub_Source__c = 'Website');
+        LeadIntakeService.alignSubSource(s3);
+        System.assertEquals(null, s3.Lead_Sub_Source__c, 'repeat of the source dropped');
+        System.assertEquals(null, s3.Other_Sub_Source__c);
+        Lead s4 = new Lead(LeadSource = 'WhatsApp', Lead_Sub_Source__c = 'Instagram');
+        LeadIntakeService.alignSubSource(s4);
+        System.assertEquals('Facebook / Instagram Ads', s4.Lead_Sub_Source__c, 'alias');
+        Lead s4b = new Lead(LeadSource = 'WhatsApp', Lead_Sub_Source__c = 'Newspaper');
+        LeadIntakeService.alignSubSource(s4b);
+        System.assertEquals('Others', s4b.Lead_Sub_Source__c, 'fallback');
+        System.assertEquals('Newspaper', s4b.Other_Sub_Source__c, 'text kept');
+        Lead s4c = new Lead(LeadSource = 'Walkin', Lead_Sub_Source__c = 'ig');
+        LeadIntakeService.alignSubSource(s4c);
+        System.assertEquals('Others', s4c.Lead_Sub_Source__c, 'alias value not allowed for Walkin -> fallback');
+        Lead s5 = new Lead(Lead_Sub_Source__c = 'Google');
+        LeadIntakeService.alignSubSource(s5);
+        System.assertEquals('Google', s5.Lead_Sub_Source__c, 'no source: unchanged');
+        System.assert(LeadIntakeService.allowedSubSources('Third Party Agency').contains('Aajneeti'));
+        System.assertEquals(0, LeadIntakeService.allowedSubSources('No Such Source').size());
+
+        List<Decimal> a = LeadIntakeService.amountsInCr('25-50 lakh');
+        System.assertEquals(0.25, a[0], 'unit taken from the next number');
+        System.assertEquals(0.5, a[1]);
+        System.assertEquals(1.2, LeadIntakeService.amountsInCr('Rs 1.2 Cr')[0]);
+        System.assertEquals(0.5, LeadIntakeService.amountsInCr('Below 50')[0], 'no unit: 10+ is lakh');
+        System.assertEquals(0, LeadIntakeService.amountsInCr('no idea').size());
+
+        System.assertEquals(null, LeadIntakeService.budgetRange('no idea'));
+        System.assertEquals(null, LeadIntakeService.budgetRange(null));
+        for (Schema.PicklistEntry pe : Lead.Budget_Ranges__c.getDescribe().getPicklistValues()) {
+            if (!pe.isActive()) continue;
+            System.assertEquals(pe.getValue(), LeadIntakeService.budgetRange(pe.getLabel()), 'exact value');
+            List<Decimal> b = LeadIntakeService.amountsInCr(pe.getLabel());
+            if (b.size() == 2) {
+                String below = 'Below ' + (b[1] * 100).stripTrailingZeros().toPlainString() + ' lakh';
+                System.assertEquals(pe.getValue(), LeadIntakeService.budgetRange(below), below);
+            }
+            break;
+        }
 
         System.assertEquals('Rare Earth', LeadIntakeService.recommendProject('Plot', null));
         System.assertEquals('H4', LeadIntakeService.recommendProject('Villa', 2.5));

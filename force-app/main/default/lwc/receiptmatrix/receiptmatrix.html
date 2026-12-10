@@ -1,0 +1,118 @@
+<template>
+    <div class="tracker-wrapper">
+        <div class="tracker-header">
+            <div class="header-left">
+                <lightning-icon icon-name="standard:cash_equivalent" size="small" class="header-icon"></lightning-icon>
+                <div>
+                    <div class="header-title">{monthLabel}</div>
+                    <div class="header-subtitle">{rowCountLabel}</div>
+                </div>
+            </div>
+
+            <div class="header-right">
+                <lightning-combobox
+                    name="month"
+                    label="Month"
+                    variant="label-hidden"
+                    value={selectedMonthStr}
+                    options={monthOptions}
+                    onchange={handleMonthChange}
+                    class="month-picker"
+                ></lightning-combobox>
+                <lightning-combobox
+                    name="year"
+                    label="Year"
+                    variant="label-hidden"
+                    value={selectedYearStr}
+                    options={yearOptions}
+                    onchange={handleYearChange}
+                    class="year-picker"
+                ></lightning-combobox>
+                <lightning-button
+                    icon-name="utility:refresh"
+                    label="Refresh"
+                    variant="brand-outline"
+                    onclick={handleRefresh}
+                    class="refresh-btn"
+                ></lightning-button>
+            </div>
+        </div>
+
+        <div class="table-card">
+            <template if:true={isLoading}>
+                <div class="loading-overlay">
+                    <lightning-spinner alternative-text="Loading" size="medium"></lightning-spinner>
+                </div>
+            </template>
+
+            <div class="table-wrap">
+                <template if:true={hasRows}>
+                    <table class="matrix-table">
+                        <thead>
+                            <tr>
+                                <th class="fixed-col">Project</th>
+                                <th class="fixed-col">SR</th>
+                                <th class="fixed-col">Unit No.</th>
+                                <th class="fixed-col">Customer</th>
+                                <th class="fixed-col num total-col">Received Total</th>
+                                <template for:each={dayHeaders} for:item="day">
+                                    <th key={day.key} class="day-col">{day.label}</th>
+                                </template>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <template for:each={rows} for:item="row">
+                                <tr key={row.key}>
+                                    <td class="fixed-col">{row.project}</td>
+                                    <td class="fixed-col">{row.sr}</td>
+                                    <td class="fixed-col">{row.unitNo}</td>
+                                    <td class="fixed-col">{row.customerName}</td>
+                                    <td class="fixed-col num total-col">{row.totalDisplay}</td>
+                                    <template for:each={row.cells} for:item="cell">
+                                        <td key={cell.key} class="num day-col">{cell.display}</td>
+                                    </template>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                </template>
+
+                <template if:false={hasRows}>
+                    <div class="empty-state">
+                        <lightning-icon icon-name="utility:info" size="small" variant="warning"></lightning-icon>
+                        <span>No bookings found.</span>
+                    </div>
+                </template>
+
+                <template if:true={error}>
+                    <div class="error-state">
+                        Error loading receipts: {error.body.message}
+                    </div>
+                </template>
+            </div>
+
+            <template if:true={hasRows}>
+                <div class="pagination-bar">
+                    <span class="pagination-label">{paginationLabel}</span>
+                    <div class="pagination-controls">
+                        <lightning-button
+                            label="Previous"
+                            icon-name="utility:chevronleft"
+                            variant="neutral"
+                            disabled={isFirstPage}
+                            onclick={handlePrevPage}
+                        ></lightning-button>
+                        <lightning-button
+                            label="Next"
+                            icon-name="utility:chevronright"
+                            icon-position="right"
+                            variant="neutral"
+                            disabled={isLastPage}
+                            onclick={handleNextPage}
+                        ></lightning-button>
+                    </div>
+                </div>
+            </template>
+        </div>
+    </div>
+</template>

@@ -1,7 +1,16 @@
-trigger ReceiptTrigger on Receipt__c (after insert) {
-    List<Id> receiptIds = new List<Id>();
+trigger ReceiptTrigger on Receipt__c (after update) {
+    // When Finance approves a receipt: allocate it to the Payment Schedule lines
+    // (Receipt Line Items), then email the receipt PDF to the customer (BRD 9.2 / P2).
+    ReceiptAllocationService.allocateOnApproval(Trigger.new, Trigger.oldMap);
+
+    List<Id> approvedReceiptIds = new List<Id>();
     for (Receipt__c r : Trigger.new) {
-        receiptIds.add(r.Id);
+        Receipt__c old = Trigger.oldMap.get(r.Id);
+        if (r.Approval_Status__c == 'Approved' && old.Approval_Status__c != 'Approved') {
+            approvedReceiptIds.add(r.Id);
+        }
     }
-    System.enqueueJob(new ReceiptEmailQueueable(receiptIds));
+    if (!approvedReceiptIds.isEmpty()) {
+        System.enqueueJob(new ReceiptEmailQueueable(approvedReceiptIds));
+    }
 }

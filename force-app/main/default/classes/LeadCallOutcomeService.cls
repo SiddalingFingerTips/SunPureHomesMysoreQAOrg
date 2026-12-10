@@ -30,9 +30,11 @@ public with sharing class LeadCallOutcomeService {
         @AuraEnabled public String key;          // custom metadata DeveloperName
         @AuraEnabled public String visitCondition;   // Open Visit / No Open Visit / blank (Visit_Condition__c)
         @AuraEnabled public String response;
+        @AuraEnabled public String responseLabel;   // picklist label of the response (e.g. RnR -> RNR)
         @AuraEnabled public String detail;
         @AuraEnabled public String leadStatus;
         @AuraEnabled public Boolean needsFollowUp;
+        @AuraEnabled public Boolean closureOptional = false;   // RnR: the Lead Closure Date past-date check is skipped
         @AuraEnabled public Boolean setsReason;   // detail saved as Lost/Unqualified Reason
         @AuraEnabled public Boolean schedulesVisit;   // asks for the site visit date and creates the visit
         @AuraEnabled public Boolean cancelsPlans;     // closing response: open follow-ups / visits are cancelled
@@ -56,6 +58,23 @@ public with sharing class LeadCallOutcomeService {
         @AuraEnabled public Id openVisitId;
         @AuraEnabled public Integer openFollowUps = 0;   // open follow-ups not yet due
         @AuraEnabled public String openOpportunity;      // name of the lead's open Opportunity
+        // one open follow-up / visit per project: the popup shows the chosen project's one and saving moves it
+        @AuraEnabled public List<Planned> plannedFollowUps = new List<Planned>();
+        @AuraEnabled public List<Planned> openVisits = new List<Planned>();
+    }
+
+    /** An open follow-up or site visit of one project (shown in the popup, rescheduled on save). */
+    public class Planned {
+        @AuraEnabled public Id id;
+        @AuraEnabled public String name;
+        @AuraEnabled public Id projectId;
+        @AuraEnabled public Datetime scheduledAt;
+        @AuraEnabled public String subject;
+        @AuraEnabled public String status;
+        Planned(Id id, String name, Id projectId, Datetime scheduledAt, String subject, String status) {
+            this.id = id; this.name = name; this.projectId = projectId;
+            this.scheduledAt = scheduledAt; this.subject = subject; this.status = status;
+        }
     }
 
     @AuraEnabled
@@ -85,6 +104,8 @@ public with sharing class LeadCallOutcomeService {
             List<String> openFu = new List<String>(LeadSlaService.csv(LeadSlaService.setting().Follow_Up_Open_Statuses__c));
             Datetime now = System.now();
             f.openFollowUps = [SELECT COUNT() FROM Follow_Up__c WHERE Lead__c = :leadId AND Status__c IN :openFu AND Scheduled_Date__c > :now];
+            f.plannedFollowUps = plannedFollowUps(leadId, null, openFu);
+            f.openVisits = openVisitsByProject(leadId);
             for (Opportunity opp : [SELECT Name FROM Opportunity WHERE Lead__c = :leadId AND IsClosed = false WITH SYSTEM_MODE LIMIT 1]) f.openOpportunity = opp.Name;
             return f;
         } catch (Exception e) {
@@ -101,9 +122,9 @@ public with sharing class LeadCallOutcomeService {
         Opportunity opp = opportunityOf(opportunityId);
         Form f = getForm(opp.Lead__c);
         f.isOpportunity = true;
-        // the Opportunity is one project's deal: its project is fixed in the popup
+        // the Opportunity's project comes first; a visit can be scheduled for any project
         f.defaultProjectId = opp.Project__c;
-        f.projectLocked = true;
+        f.projectLocked = false;
         // Customer Requirement is collected by the Sales Coordinator on the Lead: not asked again here
         f.fields = new List<String>();
         f.currentStatus = opp.StageName;
@@ -112,6 +133,12 @@ public with sharing class LeadCallOutcomeService {
         Site_Visit__c v = openVisit(opp.Lead__c, opp.Id);
         f.openVisitId = v == null ? null : v.Id;
         f.openVisitAt = v == null ? null : v.Scheduled_Date_Time__c;
+        // open visits per project: this Opportunity's own for its project, the lead's others for the rest
+        f.openVisits = new List<Planned>();
+        for (Planned p : openVisitsByProject(opp.Lead__c)) if (p.projectId != opp.Project__c) f.openVisits.add(p);
+        if (v != null) f.openVisits.add(new Planned(v.Id, v.Name, opp.Project__c, v.Scheduled_Date_Time__c, null, v.Status__c));
+        f.plannedFollowUps = plannedFollowUps(opp.Lead__c, opp.Project__c,
+            new List<String>(LeadSlaService.csv(LeadSlaService.setting().Follow_Up_Open_Statuses__c)));
         f.options = forVisitState(options(CONTEXT_OPPORTUNITY), f.openVisitId != null);
         // stages only move forward: the popup previews a change only for stages ahead of the current one
         Set<String> ahead = new Set<String>();
@@ -140,21 +167,27 @@ public with sharing class LeadCallOutcomeService {
             Id leadId = opp.Lead__c;
             Option o = null;
             for (Option x : options(CONTEXT_OPPORTUNITY)) if (x.key == optionKey) o = x;
-            if (o == null) throw new CallOutcomeException(Label.Call_Outcome_Pick_Response);
-            if (o.needsFollowUp && nextFollowUp == null) throw new CallOutcomeException(Label.Call_Outcome_Follow_Up_Required);
-            if (nextFollowUp != null && nextFollowUp < System.now()) throw new CallOutcomeException(Label.Call_Outcome_Follow_Up_Past);
+            if (o == null) throw fieldError(F_DETAIL, Label.Call_Outcome_Pick_Response);
+            if (o.needsFollowUp && nextFollowUp == null) throw fieldError(F_FOLLOW_UP, Label.Call_Outcome_Follow_Up_Required);
+            if (nextFollowUp != null && nextFollowUp < System.now()) throw fieldError(F_FOLLOW_UP, Label.Call_Outcome_Follow_Up_Past);
+            // Lead Closure Date / Closure Reason are never required; a date that is entered cannot be in the past
+            // (checked for follow-up responses that reached the customer, not RnR / Closure Optional)
+            if (o.needsFollowUp && !o.closureOptional) checkClosure(fieldsJson, nextFollowUp);
             // visit options: no open visit -> new visit; open visit + new date -> re-scheduled
-            Site_Visit__c existingVisit = o.schedulesVisit ? openVisit(leadId, opp.Id) : null;
+            // (any project: the Opportunity's own visit for its project, the lead's open visit of another project)
+            Id visitProjectId = visitProject != null ? visitProject : opp.Project__c;
+            Site_Visit__c existingVisit = !o.schedulesVisit ? null
+                : visitProjectId == opp.Project__c ? openVisit(leadId, opp.Id) : openVisitOfProject(leadId, visitProjectId);
             Boolean createVisit = o.schedulesVisit && existingVisit == null;
             Boolean moveVisit = existingVisit != null && siteVisitAt != null
                 && !sameMinute(siteVisitAt, existingVisit.Scheduled_Date_Time__c);
-            if (o.visitCondition == VISIT_OPEN && existingVisit == null) throw new CallOutcomeException(Label.Call_Outcome_No_Open_Visit);
-            if (o.visitCondition == VISIT_OPEN && !moveVisit) throw new CallOutcomeException(Label.Call_Outcome_Postpone_New_Date);
-            if (createVisit && siteVisitAt == null) throw new CallOutcomeException(Label.Call_Outcome_Site_Visit_Required);
-            if ((createVisit || moveVisit) && siteVisitAt < System.now()) throw new CallOutcomeException(Label.Call_Outcome_Site_Visit_Past);
+            if (o.visitCondition == VISIT_OPEN && existingVisit == null) throw fieldError(F_VISIT, Label.Call_Outcome_No_Open_Visit);
+            if (o.visitCondition == VISIT_OPEN && !moveVisit) throw fieldError(F_VISIT, Label.Call_Outcome_Postpone_New_Date);
+            if (createVisit && siteVisitAt == null) throw fieldError(F_VISIT, Label.Call_Outcome_Site_Visit_Required);
+            if ((createVisit || moveVisit) && siteVisitAt < System.now()) throw fieldError(F_VISIT, Label.Call_Outcome_Site_Visit_Past);
             if (existingVisit != null && !moveVisit && existingVisit.Scheduled_Date_Time__c != null
                     && existingVisit.Scheduled_Date_Time__c < System.now()) {
-                throw new CallOutcomeException(Label.Call_Outcome_Visit_Date_Passed);
+                throw fieldError(F_VISIT, Label.Call_Outcome_Visit_Date_Passed);
             }
 
             List<String> open = new List<String>(LeadSlaService.csv(LeadSlaService.setting().Follow_Up_Open_Statuses__c));
@@ -166,19 +199,21 @@ public with sharing class LeadCallOutcomeService {
             scopeOppId = null;
             scopeProjectId = null;
             if (nextFollowUp != null) {
-                Database.insert(new Follow_Up__c(Lead__c = leadId, Opportunity__c = opp.Id, Project__c = opp.Project__c,
+                planFollowUp(new Follow_Up__c(Lead__c = leadId, Opportunity__c = opp.Id, Project__c = opp.Project__c,
                     Scheduled_Date__c = nextFollowUp,
                     Follow_Up_Type__c = SiteVisitNotificationService.setting().Follow_Up_Type__c, Status__c = open.isEmpty() ? SiteVisitNotificationService.setting().Follow_Up_Status__c : open[0],
                     Subject__c = followUpSubject(followUpSubject, opp.Name),
                     Remarks__c = (o.response + ' - ' + o.detail + (String.isBlank(remarks) ? '' : ': ' + remarks)).abbreviate(32000)),
-                    AccessLevel.USER_MODE);
+                    followUpSubject, open);
             }
 
             // the Lead: requirement fields + next follow-up date only (its response stays the Lead's own)
             Lead l = new Lead(Id = leadId);
             applyFields(l, fieldsJson);
             if (nextFollowUp != null) l.Next_Follow_Up_Date__c = nextFollowUp;
-            l.Call_Remarks_History__c = remarksHistory(leadId, o, remarks, opp.Name);
+            // call log written by the action (read-only for Sales Managers)
+            Database.update(new Lead(Id = leadId, Call_Remarks_History__c = remarksHistory(leadId, o, remarks, opp.Name)),
+                AccessLevel.SYSTEM_MODE);
             Database.update(l, AccessLevel.USER_MODE);
 
             // the Opportunity: response, remarks, stage
@@ -198,15 +233,14 @@ public with sharing class LeadCallOutcomeService {
             }
 
             String subject = String.format(Label.Call_Outcome_Task_Subject, new List<Object>{ o.response, o.detail });
-            Task t = new Task(WhoId = leadId, Subject = subject.abbreviate(255), TaskSubtype = 'Call',
-                              Status = 'Completed', Priority = 'Normal', ActivityDate = Date.today(), OwnerId = UserInfo.getUserId(),
-                              Description = (String.isBlank(remarks) ? '' : remarks).abbreviate(32000));
-            Database.insert(t, AccessLevel.USER_MODE);
+            Activity_Log__c t = callLog(leadId, subject, o, remarks, nextFollowUp, siteVisitAt);
+            t.Opportunity__c = opp.Id;
+            Database.insert(t, AccessLevel.SYSTEM_MODE);
 
             // revisit: the visit trigger links it to the Lead's one Opportunity (open: linked, lost:
             // re-opened, booked: linked) with the Lead's Sales Manager; an open visit already -> stage only
             if (createVisit) {
-                Database.insert(new Site_Visit__c(Lead__c = leadId, Project__c = opp.Project__c, Scheduled_Date_Time__c = siteVisitAt), AccessLevel.USER_MODE);
+                Database.insert(new Site_Visit__c(Lead__c = leadId, Project__c = visitProjectId, Scheduled_Date_Time__c = siteVisitAt), AccessLevel.USER_MODE);
             } else if (moveVisit) {
                 rescheduleVisit(existingVisit, siteVisitAt, o, remarks);
             } else if (o.schedulesVisit && !opp.IsClosed) {
@@ -217,8 +251,94 @@ public with sharing class LeadCallOutcomeService {
         } catch (Exception e) {
             Database.rollback(sp);
             String message = e instanceof DmlException ? ((DmlException) e).getDmlMessage(0) : e.getMessage();
-            throw auraError(message);
+            throw auraError(message, errorField(e));
         }
+    }
+
+    // ---------------------------------------------------------------- call details on the Call activity
+
+    /** What happened on the phone (from the popup): number, time, placed or not, MCUBE message. */
+    public class CallInfo {
+        public Boolean dialed = false;
+        public Boolean connected = false;
+        public String calledNumber;
+        public Datetime calledAt;
+        public String message;
+    }
+    @TestVisible private static CallInfo callInfo;
+
+    /**
+     * Lead Closure Date + Closure Reason (Customer Requirement fields of the popup, saved on the Lead):
+     * both are optional at every stage; a date that is entered cannot be in the past.
+     */
+    private static void checkClosure(String fieldsJson, Datetime nextFollowUp) {
+        if (nextFollowUp == null || String.isBlank(fieldsJson)) return;
+        Map<String, Object> values = (Map<String, Object>) JSON.deserializeUntyped(fieldsJson);
+        String dateField = Schema.Lead.Lead_Closure_Date__c.getDescribe().getName();
+        if (!values.containsKey(dateField)) return;   // not shown in the popup
+        Object d = values.get(dateField);
+        if (d == null || String.isBlank(String.valueOf(d))) return;   // optional
+        if (Date.valueOf(String.valueOf(d)) < Date.today()) throw fieldError(dateField, Label.Call_Outcome_Closure_Past);
+    }
+
+    private static void readCallInfo(String callJson) {
+        callInfo = null;
+        if (String.isBlank(callJson)) return;
+        try {
+            callInfo = (CallInfo) JSON.deserialize(callJson, CallInfo.class);
+        } catch (Exception e) {
+            callInfo = null;   // details are extra: never block the save
+        }
+    }
+
+    /** Lead popup save with the call details shown on the Call activity. */
+    @AuraEnabled
+    public static Id saveCallWithDetails(Id leadId, String optionKey, String remarks, Datetime nextFollowUp, Datetime siteVisitAt,
+                                         String fieldsJson, String followUpSubject, Id followUpProject, Id visitProject, String callJson) {
+        readCallInfo(callJson);
+        return saveCall(leadId, optionKey, remarks, nextFollowUp, siteVisitAt, fieldsJson, followUpSubject, followUpProject, visitProject);
+    }
+
+    /** Opportunity popup save with the call details shown on the Call activity. */
+    @AuraEnabled
+    public static Id saveOpportunityCallWithDetails(Id opportunityId, String optionKey, String remarks, Datetime nextFollowUp,
+                                                    Datetime siteVisitAt, String fieldsJson, String followUpSubject,
+                                                    Id followUpProject, Id visitProject, String callJson) {
+        readCallInfo(callJson);
+        return saveOpportunityCall(opportunityId, optionKey, remarks, nextFollowUp, siteVisitAt, fieldsJson, followUpSubject,
+                                   followUpProject, visitProject);
+    }
+
+    /**
+     * Call activity body (opens from the Activity timeline): when and which number was called and
+     * whether the call was placed, the customer's response, remarks, next follow-up / site visit.
+     */
+    @TestVisible
+    /** The call on the lead's Activity tab (Activity Log, type Call); counts as the first call for the SLA. */
+    private static Activity_Log__c callLog(Id leadId, String subject, Option o, String remarks, Datetime nextFollowUp, Datetime siteVisitAt) {
+        Activity_Log__c a = ActivityLogService.row(leadId, ActivityLogService.CALL, subject,
+            callBody(o, remarks, nextFollowUp, siteVisitAt), null);
+        a.Call_Direction__c = callInfo != null && callInfo.dialed ? 'Outbound' : null;
+        a.Call_Result__c = (o.response + ' - ' + o.detail).abbreviate(255);
+        return a;
+    }
+
+    private static String callBody(Option o, String remarks, Datetime nextFollowUp, Datetime siteVisitAt) {
+        List<String> lines = new List<String>();
+        if (callInfo != null && callInfo.dialed) {
+            String calledWhen = (callInfo.calledAt == null ? System.now() : callInfo.calledAt).format('dd MMM yyyy, h:mm a');
+            lines.add(String.format(callInfo.connected ? Label.Call_Activity_Placed : Label.Call_Activity_Not_Placed,
+                new List<Object>{ String.isBlank(callInfo.calledNumber) ? '-' : callInfo.calledNumber, calledWhen,
+                                  String.isBlank(callInfo.message) ? '' : callInfo.message }));
+        } else {
+            lines.add(String.format(Label.Call_Activity_No_Call, new List<Object>{ System.now().format('dd MMM yyyy, h:mm a') }));
+        }
+        lines.add(String.format(Label.Call_Activity_Response, new List<Object>{ o.response, o.detail }));
+        if (String.isNotBlank(remarks)) lines.add(String.format(Label.Call_Activity_Remarks, new List<Object>{ remarks }));
+        if (nextFollowUp != null) lines.add(String.format(Label.Call_Activity_Next_Follow_Up, new List<Object>{ nextFollowUp.format('dd MMM yyyy, h:mm a') }));
+        if (siteVisitAt != null) lines.add(String.format(Label.Call_Activity_Site_Visit, new List<Object>{ siteVisitAt.format('dd MMM yyyy, h:mm a') }));
+        lines.add(String.format(Label.Call_Activity_By, new List<Object>{ UserInfo.getName() }));
+        return String.join(lines, '\n');
     }
 
     public static final String CONTEXT_OPPORTUNITY = 'Opportunity';
@@ -255,28 +375,38 @@ public with sharing class LeadCallOutcomeService {
         try {
             Option o = null;
             for (Option x : options()) if (x.key == optionKey) o = x;
-            if (o == null) throw new CallOutcomeException(Label.Call_Outcome_Pick_Response);
-            if (o.needsFollowUp && nextFollowUp == null) throw new CallOutcomeException(Label.Call_Outcome_Follow_Up_Required);
-            if (nextFollowUp != null && nextFollowUp < System.now()) throw new CallOutcomeException(Label.Call_Outcome_Follow_Up_Past);
+            if (o == null) throw fieldError(F_DETAIL, Label.Call_Outcome_Pick_Response);
+            if (o.needsFollowUp && nextFollowUp == null) throw fieldError(F_FOLLOW_UP, Label.Call_Outcome_Follow_Up_Required);
+            if (nextFollowUp != null && nextFollowUp < System.now()) throw fieldError(F_FOLLOW_UP, Label.Call_Outcome_Follow_Up_Past);
+            // Lead Closure Date / Closure Reason are never required; a date that is entered cannot be in the past
+            // (checked for follow-up responses that reached the customer, not RnR / Closure Optional)
+            if (o.needsFollowUp && !o.closureOptional) checkClosure(fieldsJson, nextFollowUp);
             // visit options: no open visit -> new visit; open visit + new date -> re-scheduled
             Id leadProject = [SELECT Project__c FROM Lead WHERE Id = :leadId WITH SYSTEM_MODE].Project__c;
             Id visitProjectId = visitProject != null ? visitProject : leadProject;
             // Direct Purchase: the project of the deal (popup project, else the Lead's) is required
-            if (o.createsOpportunity && visitProjectId == null) throw new CallOutcomeException(Label.Call_Outcome_Project_Required);
+            if (o.createsOpportunity && visitProjectId == null) throw fieldError(F_VISIT_PROJECT, Label.Call_Outcome_Project_Required);
             Site_Visit__c existingVisit = o.schedulesVisit ? openVisitOfProject(leadId, visitProjectId) : null;
             Boolean createVisit = o.schedulesVisit && existingVisit == null;
             Boolean moveVisit = existingVisit != null && siteVisitAt != null
                 && !sameMinute(siteVisitAt, existingVisit.Scheduled_Date_Time__c);
-            if (o.visitCondition == VISIT_OPEN && existingVisit == null) throw new CallOutcomeException(Label.Call_Outcome_No_Open_Visit);
-            if (o.visitCondition == VISIT_OPEN && !moveVisit) throw new CallOutcomeException(Label.Call_Outcome_Postpone_New_Date);
-            if (createVisit && siteVisitAt == null) throw new CallOutcomeException(Label.Call_Outcome_Site_Visit_Required);
-            if ((createVisit || moveVisit) && siteVisitAt < System.now()) throw new CallOutcomeException(Label.Call_Outcome_Site_Visit_Past);
+            if (o.visitCondition == VISIT_OPEN && existingVisit == null) throw fieldError(F_VISIT, Label.Call_Outcome_No_Open_Visit);
+            if (o.visitCondition == VISIT_OPEN && !moveVisit) throw fieldError(F_VISIT, Label.Call_Outcome_Postpone_New_Date);
+            if (createVisit && siteVisitAt == null) throw fieldError(F_VISIT, Label.Call_Outcome_Site_Visit_Required);
+            if ((createVisit || moveVisit) && siteVisitAt < System.now()) throw fieldError(F_VISIT, Label.Call_Outcome_Site_Visit_Past);
             if (existingVisit != null && !moveVisit && existingVisit.Scheduled_Date_Time__c != null
                     && existingVisit.Scheduled_Date_Time__c < System.now()) {
-                throw new CallOutcomeException(Label.Call_Outcome_Visit_Date_Passed);
+                throw fieldError(F_VISIT, Label.Call_Outcome_Visit_Date_Passed);
             }
 
             Lead current = [SELECT Id, Name, Status FROM Lead WHERE Id = :leadId WITH USER_MODE];
+
+            // first connected call: the lead passes the "contacted" step (saved before any follow-up exists,
+            // so the step is kept in the status history) and then moves to this outcome's status
+            String contactedStep = contactedStepFor(current.Status, o);
+            if (contactedStep != null) {
+                Database.update(new Lead(Id = leadId, Status = contactedStep), AccessLevel.USER_MODE);
+            }
 
             // this call settles the lead's open follow-ups that were already due
             List<String> open = new List<String>(LeadSlaService.csv(LeadSlaService.setting().Follow_Up_Open_Statuses__c));
@@ -291,28 +421,27 @@ public with sharing class LeadCallOutcomeService {
                     Status__c = open.isEmpty() ? SiteVisitNotificationService.setting().Follow_Up_Status__c : open[0],
                     Subject__c = followUpSubject(followUpSubject, current.Name),
                     Remarks__c = (o.response + ' - ' + o.detail + (String.isBlank(remarks) ? '' : ': ' + remarks)).abbreviate(32000));
-                Database.insert(f, AccessLevel.USER_MODE);
+                planFollowUp(f, followUpSubject, open);
             }
 
             // the lead: response (status + rating follow through the flow), remarks, qualification
             Lead l = new Lead(Id = leadId);
             applyFields(l, fieldsJson);
             l.Customer_Response__c = o.response;
-            l.Customer_Response_Detail__c = o.detail;
             if (String.isNotBlank(remarks)) l.Customer_Response_Description__c = remarks.abbreviate(32768);
             if (nextFollowUp != null) l.Next_Follow_Up_Date__c = nextFollowUp;
             if (o.setsReason) l.Lost_Unqualified_Reason__c = o.detail;
             // Direct Purchase: a qualified Lead needs a project (rule Project_Required_To_Progress)
             if (o.createsOpportunity && leadProject == null) l.Project__c = visitProjectId;
-            l.Call_Remarks_History__c = remarksHistory(leadId, o, remarks, null);
+            // response detail + call log are written by the action (read-only for Sales Managers)
+            Database.update(new Lead(Id = leadId, Customer_Response_Detail__c = o.detail,
+                Call_Remarks_History__c = remarksHistory(leadId, o, remarks, null)), AccessLevel.SYSTEM_MODE);
             Database.update(l, AccessLevel.USER_MODE);
 
             // the call on the lead's activity timeline (counts as the first call for the SLA)
             String subject = String.format(Label.Call_Outcome_Task_Subject, new List<Object>{ o.response, o.detail });
-            Task t = new Task(WhoId = leadId, Subject = subject.abbreviate(255), TaskSubtype = 'Call',
-                              Status = 'Completed', Priority = 'Normal', ActivityDate = Date.today(), OwnerId = UserInfo.getUserId(),
-                              Description = (String.isBlank(remarks) ? '' : remarks).abbreviate(32000));
-            Database.insert(t, AccessLevel.USER_MODE);
+            Activity_Log__c t = callLog(leadId, subject, o, remarks, nextFollowUp, siteVisitAt);
+            Database.insert(t, AccessLevel.SYSTEM_MODE);
 
             if (o.createsOpportunity) {
                 // Direct Purchase: Lead qualified, the project's Opportunity at the option's stage (Create Quote)
@@ -337,7 +466,7 @@ public with sharing class LeadCallOutcomeService {
         } catch (Exception e) {
             Database.rollback(sp);
             String message = e instanceof DmlException ? ((DmlException) e).getDmlMessage(0) : e.getMessage();
-            throw auraError(message);
+            throw auraError(message, errorField(e));
         }
     }
 
@@ -420,22 +549,15 @@ public with sharing class LeadCallOutcomeService {
     }
 
     /**
-     * New date for the open visit - same as the visit's "Re-schedule Site Visit" action: the current
-     * visit is Cancelled (reason Customer Postponed) and a copy is created as Rescheduled on the new
-     * date (the visit trigger links it to the Opportunity and moves the stage).
+     * New date for the open visit (BRD 6.2): the SAME visit is edited - status Rescheduled, the new
+     * date and the reason. The previous date / time stays in the visit's field history; nothing is
+     * cancelled and no second visit is created.
      */
     private static void rescheduleVisit(Site_Visit__c v, Datetime at, Option o, String remarks) {
         String reason = (o.response + ' - ' + o.detail + (String.isBlank(remarks) ? '' : ': ' + remarks)).abbreviate(255);
-        LeadVisitProgressService.rescheduling = true;   // cancel + create: the Lead keeps its status
-        Database.update(new Site_Visit__c(Id = v.Id, Status__c = Label.PSR_Visit_Cancelled_Status,
-            Cancellation_Reason__c = Label.Call_Outcome_Reschedule_Cancel_Reason, Reason_for_Rescheduling__c = reason,
-            Cancelled_Reason__c = reason, Cancelled_Date__c = Date.today(), Cancelled_By__c = UserInfo.getUserId()),
+        Database.update(new Site_Visit__c(Id = v.Id, Status__c = Label.Call_Outcome_Rescheduled_Status,
+            Scheduled_Date_Time__c = at, Re_scheduled_Date_Time__c = at, Reason_for_Rescheduling__c = reason),
             AccessLevel.SYSTEM_MODE);
-        Database.insert(new Site_Visit__c(Lead__c = v.Lead__c, Scheduled_Date_Time__c = at, Re_scheduled_Date_Time__c = at,
-            Status__c = Label.Call_Outcome_Rescheduled_Status, Reason_for_Rescheduling__c = reason, Site_Visit_Remarks__c = reason,
-            OwnerId = v.OwnerId, Project__c = v.Project__c, Lead_Source__c = v.Lead_Source__c, Email__c = v.Email__c,
-            Phone__c = v.Phone__c, Visit_Type__c = v.Visit_Type__c), AccessLevel.SYSTEM_MODE);
-        LeadVisitProgressService.rescheduling = false;
     }
 
     private static Boolean sameMinute(Datetime a, Datetime b) {
@@ -511,13 +633,65 @@ public with sharing class LeadCallOutcomeService {
         return out;
     }
 
-    /** The Lead's open site visit, whatever its project (one open visit per Lead). */
+    /** The Lead's open site visit of the project (one open visit per Lead + Project); no project: any. */
     private static Site_Visit__c openVisitOfProject(Id leadId, Id projectId) {
         Set<String> open = LeadSlaService.csv(SiteVisitNotificationService.setting().Open_Visit_Statuses__c);
         if (open.isEmpty()) return null;
-        List<Site_Visit__c> v = [SELECT Id, Lead__c, Scheduled_Date_Time__c, OwnerId, Project__c, Lead_Source__c, Email__c, Phone__c, Visit_Type__c
-               FROM Site_Visit__c WHERE Lead__c = :leadId AND Status__c IN :open ORDER BY Scheduled_Date_Time__c DESC LIMIT 1];
+        List<Site_Visit__c> v = projectId == null
+            ? [SELECT Id, Lead__c, Scheduled_Date_Time__c, OwnerId, Project__c, Lead_Source__c, Email__c, Phone__c, Visit_Type__c
+               FROM Site_Visit__c WHERE Lead__c = :leadId AND Status__c IN :open ORDER BY Scheduled_Date_Time__c DESC LIMIT 1]
+            : [SELECT Id, Lead__c, Scheduled_Date_Time__c, OwnerId, Project__c, Lead_Source__c, Email__c, Phone__c, Visit_Type__c
+               FROM Site_Visit__c WHERE Lead__c = :leadId AND Project__c = :projectId AND Status__c IN :open
+               ORDER BY Scheduled_Date_Time__c DESC LIMIT 1];
         return v.isEmpty() ? null : v[0];
+    }
+
+    /** The Lead's open site visits, the latest per project (popup: shown for the chosen project). */
+    private static List<Planned> openVisitsByProject(Id leadId) {
+        Set<String> open = LeadSlaService.csv(SiteVisitNotificationService.setting().Open_Visit_Statuses__c);
+        Map<String, Planned> byProject = new Map<String, Planned>();
+        if (open.isEmpty()) return byProject.values();
+        for (Site_Visit__c v : [SELECT Id, Name, Project__c, Scheduled_Date_Time__c, Status__c FROM Site_Visit__c
+                                WHERE Lead__c = :leadId AND Status__c IN :open ORDER BY Scheduled_Date_Time__c ASC]) {
+            byProject.put(String.valueOf(v.Project__c), new Planned(v.Id, v.Name, v.Project__c, v.Scheduled_Date_Time__c, null, v.Status__c));
+        }
+        return byProject.values();
+    }
+
+    /**
+     * Open follow-ups still ahead (not due), the latest per project, of the person the popup's
+     * follow-ups go to (the Lead owner: a new follow-up on a Lead is owned by it). Sales Manager
+     * follow-ups (other owner) are never shown or moved. projectId: only that project.
+     */
+    @TestVisible
+    private static List<Planned> plannedFollowUps(Id leadId, Id projectId, List<String> open) {
+        Map<String, Planned> byProject = new Map<String, Planned>();
+        if (open == null || open.isEmpty()) return byProject.values();
+        Id owner = [SELECT OwnerId FROM Lead WHERE Id = :leadId WITH SYSTEM_MODE].OwnerId;
+        Datetime now = System.now();
+        for (Follow_Up__c f : [SELECT Id, Name, Project__c, Scheduled_Date__c, Subject__c, Status__c FROM Follow_Up__c
+                               WHERE Lead__c = :leadId AND OwnerId = :owner AND Status__c IN :open AND Scheduled_Date__c > :now
+                               WITH SYSTEM_MODE ORDER BY Scheduled_Date__c ASC]) {
+            if (projectId != null && f.Project__c != projectId) continue;
+            byProject.put(String.valueOf(f.Project__c), new Planned(f.Id, f.Name, f.Project__c, f.Scheduled_Date__c, f.Subject__c, f.Status__c));
+        }
+        return byProject.values();
+    }
+
+    /**
+     * One open follow-up per Lead + Project (+ owner): the project's open follow-up still ahead is
+     * moved to the new date (subject only when one was typed); its status, response and remarks
+     * are kept and the earlier date stays in its field history. None open: the new one is created.
+     */
+    private static void planFollowUp(Follow_Up__c fresh, String typedSubject, List<String> open) {
+        for (Planned p : plannedFollowUps(fresh.Lead__c, null, open)) {
+            if (p.projectId != fresh.Project__c) continue;
+            Follow_Up__c moved = new Follow_Up__c(Id = p.id, Scheduled_Date__c = fresh.Scheduled_Date__c);
+            if (String.isNotBlank(typedSubject)) moved.Subject__c = typedSubject.trim().abbreviate(255);
+            Database.update(moved, AccessLevel.USER_MODE);
+            return;
+        }
+        Database.insert(fresh, AccessLevel.USER_MODE);
     }
 
     /** The lead's open site visit (Site Visit Setting open statuses), if any. */
@@ -532,12 +706,12 @@ public with sharing class LeadCallOutcomeService {
     private static Site_Visit__c openVisit(Id leadId, Id opportunityId) {
         Set<String> open = LeadSlaService.csv(SiteVisitNotificationService.setting().Open_Visit_Statuses__c);
         if (open.isEmpty()) return null;
-        // one open visit per Lead, whatever its project
+        // the lead's latest open visit (any project; per project: openVisitOfProject)
         List<Site_Visit__c> v = opportunityId == null
-            ? [SELECT Id, Lead__c, Scheduled_Date_Time__c, OwnerId, Project__c, Lead_Source__c, Email__c, Phone__c, Visit_Type__c
+            ? [SELECT Id, Name, Status__c, Lead__c, Scheduled_Date_Time__c, OwnerId, Project__c, Lead_Source__c, Email__c, Phone__c, Visit_Type__c
                FROM Site_Visit__c WHERE Lead__c = :leadId AND Status__c IN :open
                ORDER BY Scheduled_Date_Time__c DESC LIMIT 1]
-            : [SELECT Id, Lead__c, Scheduled_Date_Time__c, OwnerId, Project__c, Lead_Source__c, Email__c, Phone__c, Visit_Type__c
+            : [SELECT Id, Name, Status__c, Lead__c, Scheduled_Date_Time__c, OwnerId, Project__c, Lead_Source__c, Email__c, Phone__c, Visit_Type__c
                FROM Site_Visit__c WHERE Status__c IN :open
                AND (Opportunity__c = :opportunityId OR (Lead__c = :leadId AND Opportunity__c = null))
                ORDER BY Scheduled_Date_Time__c DESC LIMIT 1];
@@ -577,18 +751,24 @@ public with sharing class LeadCallOutcomeService {
     @TestVisible
     private static List<Option> options(String context) {
         Boolean opp = context == CONTEXT_OPPORTUNITY;
-        List<Call_Response_Option__mdt> rows = [SELECT DeveloperName, Response__c, Detail__c, Visit_Condition__c, Lead_Status__c, Needs_Follow_Up__c, Sets_Lost_Reason__c, Schedules_Site_Visit__c, Cancels_Open_Plans__c, Visit_Cancellation_Reason__c, Opportunity_Stage__c, Context__c, Sort_Order__c
+        List<Call_Response_Option__mdt> rows = [SELECT DeveloperName, Response__c, Detail__c, Visit_Condition__c, Lead_Status__c, Needs_Follow_Up__c, Closure_Optional__c, Sets_Lost_Reason__c, Schedules_Site_Visit__c, Cancels_Open_Plans__c, Visit_Cancellation_Reason__c, Opportunity_Stage__c, Context__c, Sort_Order__c
                                                 FROM Call_Response_Option__mdt WHERE Active__c = true ORDER BY Sort_Order__c, DeveloperName];
         List<Option> out = new List<Option>();
         Set<String> qualified = opp ? new Set<String>() : convertedStatuses();
+        Map<String, String> labelOf = new Map<String, String>();
+        for (Schema.PicklistEntry e : (opp ? Opportunity.Customer_Response__c : Lead.Customer_Response__c).getDescribe().getPicklistValues()) {
+            labelOf.put(e.getValue(), e.getLabel());
+        }
         for (Call_Response_Option__mdt m : rows) {
             if ((m.Context__c == CONTEXT_OPPORTUNITY) != opp) continue;
             Option o = new Option();
             o.key = m.DeveloperName;
             o.response = m.Response__c;
+            o.responseLabel = labelOf.containsKey(m.Response__c) ? labelOf.get(m.Response__c) : m.Response__c;
             o.detail = m.Detail__c;
             o.leadStatus = m.Lead_Status__c;
             o.needsFollowUp = m.Needs_Follow_Up__c == true;
+            o.closureOptional = m.Closure_Optional__c == true;
             o.setsReason = m.Sets_Lost_Reason__c == true;
             o.schedulesVisit = m.Schedules_Site_Visit__c == true;
             o.cancelsPlans = m.Cancels_Open_Plans__c == true;
@@ -601,6 +781,24 @@ public with sharing class LeadCallOutcomeService {
             out.add(o);
         }
         return out;
+    }
+
+    /**
+     * The "contacted" step for a first connected call: the Lead Status right after the default
+     * status (Setup order, e.g. New -> Contacted). Null when the lead is past the default status,
+     * the outcome keeps the status (RnR) or the outcome's status is that step itself.
+     */
+    @TestVisible
+    private static String contactedStepFor(String currentStatus, Option o) {
+        if (o == null || String.isBlank(o.leadStatus)) return null;
+        List<LeadStatus> steps = [SELECT ApiName, IsDefault FROM LeadStatus ORDER BY SortOrder];
+        for (Integer i = 0; i < steps.size() - 1; i++) {
+            if (!steps[i].IsDefault) continue;
+            if (currentStatus != steps[i].ApiName) return null;
+            String next = steps[i + 1].ApiName;
+            return next == o.leadStatus ? null : next;
+        }
+        return null;
     }
 
     /** Qualified (converted-flagged) statuses: the flow no longer changes the status there. */
@@ -640,11 +838,40 @@ public with sharing class LeadCallOutcomeService {
         }
     }
 
-    public class CallOutcomeException extends Exception {}
+    /** The popup field an error belongs to (popup inputs; Lead fields use their API name). */
+    public class CallOutcomeException extends Exception { public String field; }
 
-    private static AuraHandledException auraError(String message) {
-        AuraHandledException e = new AuraHandledException(message);
-        e.setMessage(message);
+    @TestVisible private static final String F_DETAIL = 'detail';
+    @TestVisible private static final String F_FOLLOW_UP = 'fuDate';
+    @TestVisible private static final String F_VISIT = 'visitAt';
+    @TestVisible private static final String F_VISIT_PROJECT = 'visitProject';
+
+    private static CallOutcomeException fieldError(String field, String message) {
+        CallOutcomeException e = new CallOutcomeException(message);
+        e.field = field;
+        return e;
+    }
+
+    /** Field of a popup check, or of a validation rule / field error on save (e.g. Project__c). */
+    @TestVisible
+    private static String errorField(Exception e) {
+        if (e instanceof CallOutcomeException) return ((CallOutcomeException) e).field;
+        if (e instanceof DmlException) {
+            List<String> names = ((DmlException) e).getDmlFieldNames(0);
+            if (names != null && !names.isEmpty()) return names[0];
+        }
+        return null;
+    }
+
+    private static AuraHandledException auraError(String message) { return auraError(message, null); }
+
+    /** With a field, the message is {"field":..,"message":..} so the popup shows it under that field. */
+    @TestVisible
+    private static AuraHandledException auraError(String message, String field) {
+        String body = String.isBlank(field) ? message
+            : JSON.serialize(new Map<String, String>{ 'field' => field, 'message' => message });
+        AuraHandledException e = new AuraHandledException(body);
+        e.setMessage(body);
         return e;
     }
 }

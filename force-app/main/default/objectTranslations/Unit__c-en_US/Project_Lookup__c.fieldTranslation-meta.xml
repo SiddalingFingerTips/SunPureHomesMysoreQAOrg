@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <help><!-- ALL TYPES (required): the project of this unit. For plots and villas the Floor is filled from it automatically. --></help>
+    <label><!-- Project Lookup --></label>
+    <name>Project_Lookup__c</name>
+    <relationshipLabel><!-- Units --></relationshipLabel>
+</CustomFieldTranslation>

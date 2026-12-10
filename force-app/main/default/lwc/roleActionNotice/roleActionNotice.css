@@ -1,0 +1,38 @@
+.notice {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 1.5rem 1rem 1rem;
+}
+.notice__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 4rem;
+    height: 4rem;
+    border-radius: 50%;
+    background: #eef4ff;
+    margin-bottom: 1rem;
+    --slds-c-icon-color-foreground-default: #0176d3;
+}
+.notice__title {
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: #181818;
+    margin-bottom: 0.5rem;
+}
+.notice__text {
+    color: #444;
+    max-width: 30rem;
+    margin-bottom: 1rem;
+}
+.notice__contact {
+    display: inline-flex;
+    align-items: center;
+    background: #f3f3f3;
+    border-radius: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    color: #181818;
+    margin-bottom: 1.25rem;
+}

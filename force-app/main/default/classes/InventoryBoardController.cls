@@ -90,7 +90,7 @@ public with sharing class InventoryBoardController {
         return b;
     }
 
-    @AuraEnabled(cacheable=true)
+    @AuraEnabled
     public static List<UnitRow> getUnits(Id projectId) {
         Map<String, Schema.SObjectField> unitFields = Schema.SObjectType.Unit__c.fields.getMap();
         List<Schema.FieldSetMember> members = cardFields(unitFields);

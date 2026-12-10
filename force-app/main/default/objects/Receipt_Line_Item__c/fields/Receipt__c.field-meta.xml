@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Receipt__c</fullName>
+    <deleteConstraint>Restrict</deleteConstraint>
+    <description>The approved Receipt this line belongs to. Lookup, not master-detail, because Receipt is already a junction object (Booking and Milestone).</description>
+    <label>Receipt</label>
+    <referenceTo>Receipt__c</referenceTo>
+    <relationshipLabel>Receipt Line Items</relationshipLabel>
+    <relationshipName>Receipt_Line_Items</relationshipName>
+    <required>true</required>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>

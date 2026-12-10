@@ -286,4 +286,60 @@ private class UserAvailabilityServiceTest {
         UserAvailabilityService.alertNoneAvailable(RoundRobinService.SALES_COORDINATOR, 1, null);
         UserAvailabilityService.alertNoneAvailable(RoundRobinService.SALES_COORDINATOR, 1, UserInfo.getUserId());
     }
+
+    // ------------------------------------------------------------------ planned leave
+
+    private static Round_Robin_Member__c member(Id userId) {
+        return [SELECT Working__c, Leave_From__c, Leave_To__c FROM Round_Robin_Member__c WHERE User__c = :userId LIMIT 1];
+    }
+
+    @isTest
+    static void leaveCoveringTodayStartsNowAndDailyJobEndsIt() {
+        Map<String, User> u = setup();
+        Id rep = u.get('rep1').Id;
+        Test.startTest();
+        System.runAs(u.get('mgr')) {
+            UserAvailabilityService.State s = UserAvailabilityService.setLeave(rep, Date.today(), Date.today().addDays(2));
+            Boolean shown = false;
+            for (UserAvailabilityService.Member m : s.team) if (m.userId == rep && m.leaveTo == Date.today().addDays(2)) shown = true;
+            System.assert(shown, 'leave dates shown on the dashboard');
+        }
+        System.assertEquals(UserAvailabilityService.STATUS_LEAVE, member(rep).Working__c, 'on leave from today');
+        // the day after the last day: back to Working, dates cleared
+        UserAvailabilityService.applyLeaveDates(Date.today().addDays(3));
+        Test.stopTest();
+        Round_Robin_Member__c m = member(rep);
+        System.assertEquals(UserAvailabilityService.STATUS_WORKING, m.Working__c);
+        System.assertEquals(null, m.Leave_To__c);
+    }
+
+    @isTest
+    static void futureLeaveStartsOnItsFirstDay() {
+        Map<String, User> u = setup();
+        Id rep = u.get('rep2').Id;
+        Test.startTest();
+        System.runAs(u.get('mgr')) {
+            UserAvailabilityService.setLeave(rep, Date.today().addDays(5), Date.today().addDays(6));
+        }
+        System.assert(UserAvailabilityService.isWorking(member(rep)), 'still Working before the leave');
+        UserAvailabilityService.applyLeaveDates(Date.today().addDays(5));
+        System.assertEquals(UserAvailabilityService.STATUS_LEAVE, member(rep).Working__c, 'leave starts on its first day');
+        new UserLeaveScheduler().execute(null);
+        Test.stopTest();
+    }
+
+    @isTest
+    static void wrongLeaveDatesAreRefusedAndClearEndsLeave() {
+        Map<String, User> u = setup();
+        Id rep = u.get('rep1').Id;
+        System.runAs(u.get('mgr')) {
+            Boolean refused = false;
+            try { UserAvailabilityService.setLeave(rep, Date.today().addDays(3), Date.today().addDays(1)); }
+            catch (AuraHandledException e) { refused = true; }
+            System.assert(refused, 'From after To is refused');
+            UserAvailabilityService.setLeave(rep, Date.today(), Date.today().addDays(1));
+            UserAvailabilityService.setLeave(rep, null, null);
+        }
+        System.assertEquals(UserAvailabilityService.STATUS_WORKING, member(rep).Working__c, 'clearing a running leave ends it');
+    }
 }

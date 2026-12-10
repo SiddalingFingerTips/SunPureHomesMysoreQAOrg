@@ -50,8 +50,12 @@
     <aura:attribute name="countryCodes" type="Object" />
     <aura:attribute name="countryCode" type="String" />
     <aura:attribute name="countryCodeLabel" type="String" />
-    <!-- Referral / Other is shown only for Lead Source Referral or Other -->
+    <!-- Referral / Other is shown for Lead Source Other or Sub Source Referral -->
     <aura:attribute name="showReferral" type="Boolean" default="false" />
+    <!-- Other Sub Source (typed detail) is shown for Sub Source Others -->
+    <aura:attribute name="showOtherSubSource" type="Boolean" default="false" />
+    <aura:attribute name="leadSource" type="String" />
+    <aura:attribute name="subSource" type="String" />
     <!-- Lead Source Channel Partner (Custom Label Lead_Source_Channel_Partner):
          Channel Partner lookup (Active partners only, lookup filter) in place of Sub Source -->
     <aura:attribute name="showChannelPartner" type="Boolean" default="false" />
@@ -125,7 +129,7 @@
                         <div class="slds-section__content">
                             <lightning:layout multipleRows="true">
                                 <lightning:layoutItem size="12" mediumDeviceSize="6" padding="horizontal-small">
-                                    <lightning:inputField fieldName="Salutation" />
+                                    <lightning:inputField variant="label-stacked" fieldName="Salutation" />
                                     <lightning:input aura:id="vfield" name="FirstName" label="First Name"
                                                      value="{!v.firstName}" maxlength="40" />
                                     <lightning:input aura:id="vfield" name="LastName" label="Last Name" required="true"
@@ -133,8 +137,8 @@
                                 </lightning:layoutItem>
                                 <lightning:layoutItem size="12" mediumDeviceSize="6" padding="horizontal-small">
                                     <!-- A new Lead always starts as New -->
-                                    <lightning:inputField fieldName="Status" value="New" disabled="true" />
-                                    <lightning:inputField fieldName="Rating" />
+                                    <lightning:inputField variant="label-stacked" fieldName="Status" value="New" disabled="true" />
+                                    <lightning:inputField variant="label-stacked" fieldName="Rating" />
                                 </lightning:layoutItem>
                             </lightning:layout>
                         </div>
@@ -149,7 +153,7 @@
                             <lightning:layout multipleRows="true">
                                 <!-- Country of the phone number; the Country Code follows it and cannot be edited -->
                                 <lightning:layoutItem size="12" mediumDeviceSize="6" padding="horizontal-small">
-                                    <lightning:inputField aura:id="country" fieldName="Country__c" value="{!v.country}"
+                                    <lightning:inputField variant="label-stacked" aura:id="country" fieldName="Country__c" value="{!v.country}"
                                                           onchange="{!c.handleCountryChange}" />
                                 </lightning:layoutItem>
                                 <lightning:layoutItem size="12" mediumDeviceSize="6" padding="horizontal-small">
@@ -173,10 +177,10 @@
                                                      checked="{!v.sameAsPrimary}" onchange="{!c.handleSameAsPrimary}" />
                                 </lightning:layoutItem>
                                 <lightning:layoutItem size="12" mediumDeviceSize="6" padding="horizontal-small">
-                                    <lightning:inputField fieldName="Primary_Email_Id__c" />
+                                    <lightning:inputField variant="label-stacked" fieldName="Primary_Email_Id__c" />
                                 </lightning:layoutItem>
                                 <lightning:layoutItem size="12" mediumDeviceSize="6" padding="horizontal-small">
-                                    <lightning:inputField aura:id="secondaryEmail" fieldName="Seconday_Email_Id__c" />
+                                    <lightning:inputField variant="label-stacked" aura:id="secondaryEmail" fieldName="Seconday_Email_Id__c" />
                                 </lightning:layoutItem>
                             </lightning:layout>
                         </div>
@@ -191,7 +195,7 @@
                             <lightning:layout multipleRows="true">
                                 <lightning:layoutItem size="12" mediumDeviceSize="6" padding="horizontal-small">
                                     <!-- Choose the property type first: the Project list depends on it -->
-                                    <lightning:inputField fieldName="Interested_In__c" required="true"
+                                    <lightning:inputField variant="label-stacked" fieldName="Interested_In__c" required="true"
                                                           onchange="{!c.handleInterestedInChange}" />
                                 </lightning:layoutItem>
                                 <lightning:layoutItem size="12" mediumDeviceSize="6" padding="horizontal-small">
@@ -204,7 +208,7 @@
                                                         placeholder="{!v.projectPlaceholder}" />
                                 </lightning:layoutItem>
                                 <lightning:layoutItem size="12" mediumDeviceSize="6" padding="horizontal-small">
-                                    <lightning:inputField fieldName="Budget_Ranges__c" />
+                                    <lightning:inputField variant="label-stacked" fieldName="Budget_Ranges__c" />
                                 </lightning:layoutItem>
                             </lightning:layout>
                         </div>
@@ -218,28 +222,35 @@
                         <div class="slds-section__content">
                             <lightning:layout multipleRows="true">
                                 <lightning:layoutItem size="12" mediumDeviceSize="6" padding="horizontal-small">
-                                    <lightning:inputField aura:id="leadSource" fieldName="LeadSource" required="true"
+                                    <lightning:inputField variant="label-stacked" aura:id="leadSource" fieldName="LeadSource" required="true"
                                                           onchange="{!c.handleSourceChange}" />
                                 </lightning:layoutItem>
                                 <!-- Channel Partner source: search and pick the partner (no Sub Source) -->
                                 <aura:if isTrue="{!v.showChannelPartner}">
                                     <lightning:layoutItem size="12" mediumDeviceSize="6" padding="horizontal-small">
-                                        <lightning:inputField aura:id="channelPartner" fieldName="Channel_Partner__c" required="true" />
+                                        <lightning:inputField variant="label-stacked" aura:id="channelPartner" fieldName="Channel_Partner__c" required="true" />
                                     </lightning:layoutItem>
                                     <aura:set attribute="else">
                                         <lightning:layoutItem size="12" mediumDeviceSize="6" padding="horizontal-small">
-                                            <lightning:inputField fieldName="Lead_Sub_Source__c" />
+                                            <lightning:inputField variant="label-stacked" fieldName="Lead_Sub_Source__c"
+                                                                  onchange="{!c.handleSubSourceChange}" />
                                         </lightning:layoutItem>
                                     </aura:set>
                                 </aura:if>
-                                <!-- Referral / Other: only for Lead Source Referral or Other -->
+                                <!-- Referral / Other: Lead Source Other or Sub Source Referral -->
                                 <aura:if isTrue="{!v.showReferral}">
                                     <lightning:layoutItem size="12" mediumDeviceSize="6" padding="horizontal-small">
-                                        <lightning:inputField fieldName="Referral_Name__c" required="true" />
+                                        <lightning:inputField variant="label-stacked" fieldName="Referral_Name__c" required="true" />
+                                    </lightning:layoutItem>
+                                </aura:if>
+                                <!-- Other Sub Source: Sub Source Others, type the detail -->
+                                <aura:if isTrue="{!v.showOtherSubSource}">
+                                    <lightning:layoutItem size="12" mediumDeviceSize="6" padding="horizontal-small">
+                                        <lightning:inputField variant="label-stacked" fieldName="Other_Sub_Source__c" required="true" />
                                     </lightning:layoutItem>
                                 </aura:if>
                                 <lightning:layoutItem size="12" mediumDeviceSize="6" padding="horizontal-small">
-                                    <lightning:inputField fieldName="Campaign_Name__c" />
+                                    <lightning:inputField variant="label-stacked" fieldName="Campaign_Name__c" />
                                 </lightning:layoutItem>
                             </lightning:layout>
                         </div>

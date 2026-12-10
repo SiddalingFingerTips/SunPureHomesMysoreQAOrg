@@ -286,13 +286,7 @@ private class TeamCallDashboardControllerTest {
         );
         insert testLead;
 
-        Task respTask = new Task(
-            WhoId         = testLead.Id,
-            Subject       = 'Call',
-            Sub_Status__c = 'RnR',
-            Status        = 'Completed',
-            ActivityDate  = Date.today()
-        );
+        Activity_Log__c respTask = CallLogData.call(testLead.Id, null, 'RnR', 'Not reachable', null);
         insert respTask;
 
         List<Call_Detail__c> calls = new List<Call_Detail__c>{
@@ -322,7 +316,7 @@ private class TeamCallDashboardControllerTest {
         Boolean foundMissed    = false;
         for (TeamCallDashboardController.CallDetailRow r : rows) {
             Assert.areEqual('RnR', r.response,
-                'Response should reflect the latest Task.Sub_Status__c on the linked Lead');
+                'Response should reflect the latest call response on the linked Lead');
             Assert.isNotNull(r.dateShow, 'dateShow should be formatted');
             Assert.isNotNull(r.recordUrl, 'recordUrl should be populated');
             if (r.isConnected) foundConnected = true; else foundMissed = true;

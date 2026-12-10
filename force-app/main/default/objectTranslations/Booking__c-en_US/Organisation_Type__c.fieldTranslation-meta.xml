@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label><!-- Organisation Type --></label>
+    <name>Organisation_Type__c</name>
+    <picklistValues>
+        <masterLabel>Govt</masterLabel>
+        <translation><!-- Govt --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Public Ltd.</masterLabel>
+        <translation><!-- Public Ltd. --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Pvt. Ltd.</masterLabel>
+        <translation><!-- Pvt. Ltd. --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Self Employed / Business</masterLabel>
+        <translation><!-- Self Employed / Business --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Self Employed Professional</masterLabel>
+        <translation><!-- Self Employed Professional --></translation>
+    </picklistValues>
+</CustomFieldTranslation>

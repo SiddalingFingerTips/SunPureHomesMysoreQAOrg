@@ -30,15 +30,14 @@
             <!-- Sections from field-set pairs (LeadOpportunityService.SECTIONS):
                  editable Opportunity fields first, then read-only (greyed) Lead fields -->
             <template lwc:if={showForm}>
-                <template for:each={sections} for:item="section">
+                <template for:each={viewSections} for:item="section">
                     <div key={section.key} class="window-section">
                         <h3 class="slds-section__title slds-theme_shade slds-p-horizontal_small slds-m-vertical_x-small">
                             {section.label}
                         </h3>
                         <div class="slds-grid slds-wrap">
                             <template for:each={section.fields} for:item="field">
-                                <div key={field.key}
-                                     class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-horizontal_x-small">
+                                <div key={field.key} class={field.cls}>
                                     <template lwc:if={field.readOnly}>
                                         <lightning-record-edit-form object-api-name={field.objectApiName}
                                                                     record-id={leadId}>
@@ -51,9 +50,12 @@
                                         <lightning-record-edit-form object-api-name={field.objectApiName}
                                                                     class="opportunity-form" onsubmit={handleSubmit}>
                                             <lightning-input-field class="opportunity-field" field-name={field.name}
-                                                                   value={field.value}>
+                                                                   value={field.value} onchange={handleFieldChange}>
                                             </lightning-input-field>
                                         </lightning-record-edit-form>
+                                    </template>
+                                    <template lwc:if={field.error}>
+                                        <div class="slds-form-element__help slds-text-color_error" role="alert">{field.error}</div>
                                     </template>
                                 </div>
                             </template>

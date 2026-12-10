@@ -4,7 +4,9 @@
  * Lead.Projects_Interested__c = every project the customer is dealing with:
  *   "<main project> (main)[ - <stage>] · <other project>[ - <stage>] · ..."
  * Main = the Lead's Project. Others come from the Lead's Opportunities (one deal per project,
- * shown with its stage), Related Sources (enquiries) and Site Visits, oldest first.
+ * shown with its stage), Related Sources (enquiries) and Site Visits, oldest first, then the
+ * projects named by the latest enquiry of a lead channel (Projects Requested: API key
+ * projectsInterested) - matched to a Project like the intake does, else shown as sent.
  * Refreshed after Related Source / Opportunity / Site Visit saves and when the Lead's Project
  * changes - asynchronously when possible (the Lead update runs the Lead automation).
  */
@@ -41,7 +43,7 @@ public without sharing class ProjectsInterestedService implements Queueable {
     }
 
     public static void refreshNow(Set<Id> ids) {
-        Map<Id, Lead> leads = new Map<Id, Lead>([SELECT Id, Project__c, Project__r.Name, Projects_Interested__c FROM Lead WHERE Id IN :ids]);
+        Map<Id, Lead> leads = new Map<Id, Lead>([SELECT Id, Project__c, Project__r.Name, Projects_Interested__c, Projects_Requested__c FROM Lead WHERE Id IN :ids]);
         if (leads.isEmpty()) return;
         // per Lead: project order (oldest first) and the deal stage of each project
         Map<Id, List<Id>> order = new Map<Id, List<Id>>();
@@ -65,6 +67,21 @@ public without sharing class ProjectsInterestedService implements Queueable {
                                 WHERE Lead__c IN :ids AND Project__c != null ORDER BY CreatedDate]) {
             add(order, names, v.Lead__c, v.Project__c, v.Project__r.Name);
         }
+        // projects named by the latest enquiry: after the recorded ones, unknown names as sent
+        Map<Id, List<String>> unmatched = new Map<Id, List<String>>();
+        List<Project__c> allProjects;
+        for (Lead l : leads.values()) {
+            if (String.isBlank(l.Projects_Requested__c)) continue;
+            if (allProjects == null) allProjects = [SELECT Id, Name FROM Project__c];
+            unmatched.put(l.Id, new List<String>());
+            for (String raw : l.Projects_Requested__c.split('[,;|\\n·]')) {
+                String name = raw.trim();
+                if (String.isBlank(name)) continue;
+                Project__c p = match(name, allProjects);
+                if (p != null) add(order, names, l.Id, p.Id, p.Name);
+                else if (!unmatched.get(l.Id).contains(name)) unmatched.get(l.Id).add(name);
+            }
+        }
         List<Lead> updates = new List<Lead>();
         for (Lead l : leads.values()) {
             List<String> parts = new List<String>();
@@ -77,6 +94,7 @@ public without sharing class ProjectsInterestedService implements Queueable {
                 if (p == main) continue;
                 parts.add(part(names.get(p), stageOf.get(l.Id).get(p)));
             }
+            if (unmatched.containsKey(l.Id)) parts.addAll(unmatched.get(l.Id));
             String value = parts.isEmpty() ? null : String.join(parts, ' · ').abbreviate(255);
             if (value != l.Projects_Interested__c) updates.add(new Lead(Id = l.Id, Projects_Interested__c = value));
         }
@@ -95,6 +113,21 @@ public without sharing class ProjectsInterestedService implements Queueable {
         if (!order.containsKey(leadId)) return;
         names.put(projectId, name);
         if (!order.get(leadId).contains(projectId)) order.get(leadId).add(projectId);
+    }
+
+    /** Project by name like the lead intake: exact (any case), else the only project containing it. */
+    @TestVisible
+    private static Project__c match(String name, List<Project__c> projects) {
+        String key = name.trim().toLowerCase();
+        for (Project__c p : projects) if (p.Name != null && p.Name.trim().toLowerCase() == key) return p;
+        if (key.length() < 3) return null;
+        Project__c hit;
+        for (Project__c p : projects) {
+            if (p.Name == null || !p.Name.toLowerCase().contains(key)) continue;
+            if (hit != null) return null;   // more than one project contains it
+            hit = p;
+        }
+        return hit;
     }
 
     private static String part(String name, String stage) {

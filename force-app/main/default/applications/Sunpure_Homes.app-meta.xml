@@ -109,6 +109,7 @@
     <tabs>standard-Dashboard</tabs>
     <tabs>Follow_Up__c</tabs>
     <tabs>Channel_Partner__c</tabs>
+    <tabs>Payment_Schedule__c</tabs>
     <uiType>Lightning</uiType>
     <utilityBar>Sunpure_Homes_UtilityBar</utilityBar>
 </CustomApplication>

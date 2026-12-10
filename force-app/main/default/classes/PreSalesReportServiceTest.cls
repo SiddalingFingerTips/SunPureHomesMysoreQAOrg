@@ -40,7 +40,7 @@ private class PreSalesReportServiceTest {
         insert new Follow_Up__c(Lead__c = leads[2].Id, Scheduled_Date__c = now.addDays(-1), Status__c = 'Planned', Follow_Up_Type__c = 'Call');
         insert new Call_Detail__c(Lead__c = leads[0].Id, Start_Time__c = now.addMinutes(-50));
         // calls = logged Call activities (same rule as report Day_Wise_Call_Activity)
-        insert new Task(WhoId = leads[0].Id, Subject = 'Call', TaskSubtype = 'Call', Status = 'Completed', ActivityDate = Date.today());
+        insert ActivityLogService.row(leads[0].Id, ActivityLogService.CALL, 'Call', null, null);
 
         Test.startTest();
         PreSalesReportService.Result r = PreSalesReportService.getData('THIS_MONTH', null, null);

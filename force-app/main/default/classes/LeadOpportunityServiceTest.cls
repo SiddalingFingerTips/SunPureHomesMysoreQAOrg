@@ -352,4 +352,19 @@ private class LeadOpportunityServiceTest {
         System.assertEquals(null, LeadOpportunityService.blockedMessage(lost));
         System.assertEquals(new List<String>{ 'Unqualified', 'Lost' }, LeadOpportunityService.labelList(' Unqualified, Lost ,'));
     }
+
+    /** Save errors that name a field go to the window as {"field","message"}; others stay plain. */
+    @isTest
+    static void saveErrorsNameTheirField() {
+        DmlException dml;
+        try { insert new Lead(); } catch (DmlException e) { dml = e; }
+        String field = LeadOpportunityService.dmlField(dml);
+        System.assertNotEquals(null, field);
+        Map<String, Object> body = (Map<String, Object>) JSON.deserializeUntyped(
+            LeadOpportunityService.auraError('Fix it', field).getMessage());
+        System.assertEquals(field, body.get('field'));
+        System.assertEquals('Fix it', body.get('message'));
+        System.assertEquals(null, LeadOpportunityService.dmlField(new MathException('x')));
+        System.assertEquals('plain', LeadOpportunityService.auraError('plain', null).getMessage());
+    }
 }

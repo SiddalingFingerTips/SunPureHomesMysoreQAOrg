@@ -67,9 +67,16 @@ export default class LeadLostReasonModal extends LightningModal {
         const output = detail.output || {};
         const messages = [];
         (output.errors || []).forEach((e) => messages.push(e.message));
-        Object.values(output.fieldErrors || {}).forEach((list) => list.forEach((e) => messages.push(e.message)));
+        // field errors of the window's own fields show under those fields (record edit form);
+        // only errors of other fields go to the banner
+        const onForm = new Set([...this.template.querySelectorAll('lightning-input-field')].map((f) => f.fieldName));
+        const fieldErrors = output.fieldErrors || {};
+        Object.keys(fieldErrors).forEach((name) => {
+            if (!onForm.has(name)) fieldErrors[name].forEach((e) => messages.push(e.message));
+        });
+        const hasFieldError = Object.keys(fieldErrors).some((name) => onForm.has(name));
         this.errorMessage = messages.length
             ? messages.join(' ')
-            : detail.detail || detail.message || 'The status could not be saved. Please try again.';
+            : hasFieldError ? undefined : detail.detail || detail.message || 'The status could not be saved. Please try again.';
     }
 }

@@ -8,11 +8,11 @@
     <columns>LEAD.UNREAD</columns>
     <columns>LEAD.CREATED_DATE</columns>
     <columns>CORE.USERS.ALIAS</columns>
-    <filterScope>Mine</filterScope>
+    <filterScope>Everything</filterScope>
     <filters>
-        <field>Is_Re_Enquiries__c</field>
+        <field>Lead_Type__c</field>
         <operation>equals</operation>
-        <value>1</value>
+        <value>Re-Engaged</value>
     </filters>
     <label>Re-Enquiry</label>
 </ListView>

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <help><!-- ALL TYPES: Available = open for sale. Temporarily Blocked = held for a customer for a limited time. Booking Pending = awaiting pricing/payment check. Booked = approved. Agreement Executed / Registered / Handed Over = post-sales. On Hold = withheld from sale. Booking Cancelled = approved cancellation. --></help>
+    <label><!-- Booking Status --></label>
+    <name>Booking_Status__c</name>
+    <picklistValues>
+        <masterLabel>Agreement Executed</masterLabel>
+        <translation><!-- Agreement Executed --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Available</masterLabel>
+        <translation><!-- Available --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Booked</masterLabel>
+        <translation><!-- Booked --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Booking Cancelled</masterLabel>
+        <translation><!-- Booking Cancelled --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Booking Pending</masterLabel>
+        <translation><!-- Booking Pending --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Handed Over</masterLabel>
+        <translation><!-- Handed Over --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>On Hold</masterLabel>
+        <translation><!-- On Hold --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Registered</masterLabel>
+        <translation><!-- Registered --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Temporarily Blocked</masterLabel>
+        <translation><!-- Temporarily Blocked --></translation>
+    </picklistValues>
+</CustomFieldTranslation>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <help><!-- ALL TYPES (auto): block name, taken from the Floor after saving. --></help>
+    <label><!-- Block --></label>
+    <name>Block__c</name>
+</CustomFieldTranslation>

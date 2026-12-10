@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label><!-- Sub Sources --></label>
+    <name>Sub_Sources__c</name>
+    <picklistValues>
+        <masterLabel>99 acres</masterLabel>
+        <translation><!-- 99 acres --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Aajneeti</masterLabel>
+        <translation><!-- Aajneeti --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Buds</masterLabel>
+        <translation><!-- Buds --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Calls</masterLabel>
+        <translation><!-- Calls --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Channel Partner</masterLabel>
+        <translation><!-- Channel Partner --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>CloveBuild</masterLabel>
+        <translation><!-- CloveBuild --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Direction Boards</masterLabel>
+        <translation><!-- Direction Boards --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Events</masterLabel>
+        <translation><!-- Events --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Exhibition</masterLabel>
+        <translation><!-- Exhibition --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Eyebird</masterLabel>
+        <translation><!-- Eyebird --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Facebook</masterLabel>
+        <translation><!-- Facebook --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Facebook - In House EA</masterLabel>
+        <translation><!-- Facebook - In House EA --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Facebook / Instagram Ads</masterLabel>
+        <translation><!-- Facebook / Instagram Ads --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Google</masterLabel>
+        <translation><!-- Google --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Google Ads</masterLabel>
+        <translation><!-- Google Ads --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Hoarding</masterLabel>
+        <translation><!-- Hoarding --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Housing</masterLabel>
+        <translation><!-- Housing --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Insider CRM</masterLabel>
+        <translation><!-- Insider CRM --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Organic</masterLabel>
+        <translation><!-- Organic --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Other</masterLabel>
+        <translation><!-- Other --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Others</masterLabel>
+        <translation><!-- Others --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Property Portal</masterLabel>
+        <translation><!-- Property Portal --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Referral</masterLabel>
+        <translation><!-- Referral --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Saboor</masterLabel>
+        <translation><!-- Saboor --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Website</masterLabel>
+        <translation><!-- Website --></translation>
+    </picklistValues>
+</CustomFieldTranslation>

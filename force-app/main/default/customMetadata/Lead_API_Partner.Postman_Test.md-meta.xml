@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>Postman Test</label>
+    <protected>false</protected>
+    <values>
+        <field>API_Key_Hash__c</field>
+        <value xsi:type="xsd:string">e9fd6bc7604b2faac67a766d64d364d7003a6fa80bdc6974c0fe46d3aa8c5500</value>
+    </values>
+    <values>
+        <field>Active__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>Lead_Source__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Lead_Sub_Source__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Partner_Name__c</field>
+        <value xsi:type="xsd:string">Postman Test</value>
+    </values>
+</CustomMetadata>

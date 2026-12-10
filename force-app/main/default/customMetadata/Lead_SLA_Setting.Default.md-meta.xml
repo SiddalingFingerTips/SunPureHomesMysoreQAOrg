@@ -36,7 +36,7 @@
     </values>
     <values>
         <field>Closed_Statuses__c</field>
-        <value xsi:type="xsd:string">Unqualified,Lost,Qualified</value>
+        <value xsi:type="xsd:string">Unqualified,Qualified</value>
     </values>
     <values>
         <field>Escalation_After_Minutes__c</field>
@@ -120,7 +120,7 @@
     </values>
     <values>
         <field>Reminder_Interval_Minutes__c</field>
-        <value xsi:type="xsd:double">90.0</value>
+        <value xsi:type="xsd:double">30.0</value>
     </values>
     <values>
         <field>Roster_Business_Hours__c</field>

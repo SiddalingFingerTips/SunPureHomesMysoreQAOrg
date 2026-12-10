@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <help><!-- APARTMENT: choose the building (block) of the project first, then the floor of that building. PLOT / VILLA: filled automatically. --></help>
+    <label><!-- Block / Building --></label>
+    <lookupFilter>
+        <errorMessage><!-- This block belongs to a different project. Choose a block of the selected project. --></errorMessage>
+        <informationalMessage><!-- Showing blocks of the selected project only. --></informationalMessage>
+    </lookupFilter>
+    <name>Block_Lookup__c</name>
+    <relationshipLabel><!-- Units --></relationshipLabel>
+</CustomFieldTranslation>

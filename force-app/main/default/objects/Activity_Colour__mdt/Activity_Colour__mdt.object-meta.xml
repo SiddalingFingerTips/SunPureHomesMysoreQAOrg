@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Colours of the activity timeline (Lead and Opportunity pages). The first active row (lowest Sort Order) whose Kind and subject words match an entry gives its colour and category. Admins add / change rows here; no code change needed.</description>
+    <label>Activity Colour</label>
+    <pluralLabel>Activity Colours</pluralLabel>
+    <visibility>Public</visibility>
+</CustomObject>

@@ -192,7 +192,7 @@ public with sharing class TeamCallDashboardController {
             ORDER BY CreatedDate DESC
         ];
 
-        // Latest Task.Sub_Status__c per Lead — same "Response" logic as
+        // Latest call response per Lead (Activity Log) — same "Response" logic as
         // AdminDashboardController.leadDetails() (the working reference).
         Set<Id> leadIds = new Set<Id>();
         for (Call_Detail__c c : calls) {
@@ -201,16 +201,8 @@ public with sharing class TeamCallDashboardController {
         Map<Id,String> latestResponseByLead = new Map<Id,String>();
         if (!leadIds.isEmpty()) {
             try {
-                for (Task tk : [
-                    SELECT WhoId, Sub_Status__c FROM Task
-                    WHERE WhoId IN :leadIds AND WhoId != null
-                    ORDER BY CreatedDate DESC, Id DESC
-                ]) {
-                    if (!latestResponseByLead.containsKey(tk.WhoId)) {
-                        latestResponseByLead.put(tk.WhoId, tk.Sub_Status__c);
-                    }
-                }
-            } catch (Exception e) { /* Task/Sub_Status__c unavailable — response stays blank */ }
+                latestResponseByLead = CallLogData.latestLeadResponse(leadIds);
+            } catch (Exception e) { /* calls unavailable — response stays blank */ }
         }
 
         for (Call_Detail__c c : calls) {

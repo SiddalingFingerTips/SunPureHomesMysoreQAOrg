@@ -2,9 +2,25 @@
     // ---------- Validation rules (checked in the form only) ----------
 
     // Aura helpers may only contain functions, so the rules are returned by one.
+    // Referral / Other name shown for Lead Source Other or Sub Source Referral;
+    // Other Sub Source (typed detail) shown for Sub Source Others.
+    updateReferral: function (component) {
+        var r = this.rules();
+        var source = component.get("v.leadSource");
+        var sub = component.get("v.subSource");
+        component.set("v.showReferral", r.sourcesNeedingReferral.indexOf(source) !== -1
+            || (!component.get("v.showChannelPartner") && r.subSourcesNeedingReferral.indexOf(sub) !== -1));
+        component.set("v.showOtherSubSource", !component.get("v.showChannelPartner")
+            && r.subSourcesNeedingDetail.indexOf(sub) !== -1);
+    },
+
     rules: function () {
         return {
-            sourcesNeedingReferral: ["Referral", "Other"],
+            // Referral / Other name: Lead Source Other, or Sub Source Referral (any source)
+            sourcesNeedingReferral: ["Other"],
+            subSourcesNeedingReferral: ["Referral"],
+            // Other Sub Source (typed detail): Sub Source Others
+            subSourcesNeedingDetail: ["Others"],
             // Mobile rule by Country Code (same as the Lead validation rules Primary /
             // Secondary Phone and WhatsApp Format):
             // India (91): 10 digits starting 6-9, optional +91 / 91 / 0.
@@ -128,6 +144,9 @@
         fields.Company = fields.Company || "N/A";   // standard required field, not used for home buyers
         if (!component.get("v.showReferral")) {
             delete fields.Referral_Name__c;
+        }
+        if (!component.get("v.showOtherSubSource")) {
+            delete fields.Other_Sub_Source__c;
         }
         // Channel Partner only for the Channel Partner source; no Sub Source with it
         if (component.get("v.showChannelPartner")) {
@@ -268,6 +287,9 @@
         component.set("v.country", this.rules().indiaCountry);
         this.applyCountryCode(component);
         component.set("v.showReferral", false);
+        component.set("v.showOtherSubSource", false);
+        component.set("v.leadSource", null);
+        component.set("v.subSource", null);
         component.set("v.showChannelPartner", false);
         component.set("v.errorMessage", null);
         component.set("v.isSaving", false);

@@ -296,7 +296,7 @@
             <targetReference>Get_Current_Site_Visit</targetReference>
         </connector>
     </start>
-    <status>Obsolete</status>
+    <status>Draft</status>
     <variables>
         <name>recordId</name>
         <dataType>String</dataType>

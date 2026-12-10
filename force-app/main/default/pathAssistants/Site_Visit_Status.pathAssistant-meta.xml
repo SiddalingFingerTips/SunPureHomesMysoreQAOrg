@@ -4,17 +4,5 @@
     <entityName>Site_Visit__c</entityName>
     <fieldName>Status__c</fieldName>
     <masterLabel>Site Visit Status</masterLabel>
-    <pathAssistantSteps>
-        <picklistValueName>Cancelled</picklistValueName>
-    </pathAssistantSteps>
-    <pathAssistantSteps>
-        <picklistValueName>Completed</picklistValueName>
-    </pathAssistantSteps>
-    <pathAssistantSteps>
-        <picklistValueName>Rescheduled</picklistValueName>
-    </pathAssistantSteps>
-    <pathAssistantSteps>
-        <picklistValueName>Scheduled</picklistValueName>
-    </pathAssistantSteps>
     <recordTypeName>__MASTER__</recordTypeName>
 </PathAssistant>

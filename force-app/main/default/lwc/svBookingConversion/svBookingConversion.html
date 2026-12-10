@@ -1,0 +1,53 @@
+<template>
+    <lightning-card>
+        <div slot="title">Site Visit → Booking Conversion</div>
+        <span slot="actions" class="formula">Bookings ÷ SV Done × 100</span>
+
+        <template if:true={isLoading}>
+            <div class="spinner-wrap">
+                <lightning-spinner alternative-text="Loading" size="small"></lightning-spinner>
+            </div>
+        </template>
+
+        <template if:false={isLoading}>
+            <template if:true={error}>
+                <div class="error-wrap">
+                    <lightning-icon icon-name="utility:error" variant="error" size="small"></lightning-icon>
+                    <span class="error-msg">Failed to load conversion data.</span>
+                </div>
+            </template>
+
+            <template if:false={error}>
+                <div class="container">
+                    <!-- Today -->
+                    <div class="kpi-box today">
+                        <div class="period">Today</div>
+                        <lightning-progress-ring value={todayRatio} size="large"></lightning-progress-ring>
+                        <div class="percentage">{todayRatio}%</div>
+                        <div class="stats">{todayBookings} Bookings / {todaySVDone} SV Done</div>
+                        <div class="stats-sub">today's closures</div>
+                        <span class={todayBadgeClass}>{todayBadgeLabel}</span>
+                    </div>
+                    <!-- This Month -->
+                    <div class="kpi-box month">
+                        <div class="period">This Month</div>
+                        <lightning-progress-ring value={monthRatio} size="large"></lightning-progress-ring>
+                        <div class="percentage">{monthRatio}%</div>
+                        <div class="stats">{monthBookings} Bookings / {monthSVDone} SV Done</div>
+                        <div class="stats-sub">monthly pace</div>
+                        <span class={monthBadgeClass}>{monthBadgeLabel}</span>
+                    </div>
+                    <!-- YTD -->
+                    <div class="kpi-box ytd">
+                        <div class="period">YTD</div>
+                        <lightning-progress-ring value={ytdRatio} size="large"></lightning-progress-ring>
+                        <div class="percentage">{ytdRatio}%</div>
+                        <div class="stats">{ytdBookings} Bookings / {ytdSVDone} SV Done</div>
+                        <div class="stats-sub">year to date</div>
+                        <span class={ytdBadgeClass}>{ytdBadgeLabel}</span>
+                    </div>
+                </div>
+            </template>
+        </template>
+    </lightning-card>
+</template>

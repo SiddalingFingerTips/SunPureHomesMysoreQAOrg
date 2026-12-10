@@ -1,0 +1,305 @@
+<template>
+    <div class="dash-wrap">
+
+        <!-- ── Header ─────────────────────────────────────────────── -->
+        <div class="dash-header">
+            <div class="head-left">
+                <div class="head-logo">📞</div>
+                <div>
+                    <h1 class="dash-title">Call Details — Management Dashboard</h1>
+                    <p class="dash-sub">Live data · <span class="live-dot"></span> Cutoff 5:30 PM → 5:30 PM (IST)
+                        <template lwc:if={asOf}>&nbsp;· as of {asOf}</template>
+                    </p>
+                </div>
+            </div>
+
+            <div class="head-right">
+                <div class="seg-group">
+                    <template for:each={periodButtons} for:item="p">
+                        <button key={p.value} class={p.cls} data-period={p.value} onclick={handlePeriod}>
+                            {p.label}
+                        </button>
+                    </template>
+                </div>
+
+                <template lwc:if={showWeekFilter}>
+                    <span class="filter-label">From</span>
+                    <input type="date" class="filter-input" value={weekFrom} onchange={handleWeekFrom} />
+                    <span class="filter-label">To</span>
+                    <input type="date" class="filter-input" value={weekTo} onchange={handleWeekTo} />
+                </template>
+
+                <template lwc:if={showMonthFilter}>
+                    <select class="filter-input" onchange={handleMonth}>
+                        <template for:each={monthOptions} for:item="m">
+                            <option key={m.value} value={m.value} selected={m.selected}>{m.label}</option>
+                        </template>
+                    </select>
+                    <select class="filter-input" onchange={handleYear}>
+                        <template for:each={yearOptions} for:item="y">
+                            <option key={y.value} value={y.value} selected={y.selected}>{y.label}</option>
+                        </template>
+                    </select>
+                </template>
+
+                <button class="refresh-btn" title="Refresh" onclick={handleRefresh}>⟳</button>
+            </div>
+
+            <p class="dash-window">{windowLabel}</p>
+        </div>
+
+        <template lwc:if={loadError}>
+            <div class="err-banner"><strong>Dashboard load failed:</strong>&nbsp;{loadError}</div>
+        </template>
+
+        <template lwc:if={isLoading}>
+            <div class="spinner-holder">
+                <lightning-spinner alternative-text="Loading" size="medium"></lightning-spinner>
+            </div>
+        </template>
+
+        <template lwc:else>
+
+            <!-- ── Calls by Agent ─────────────────────────────────── -->
+            <div class="section-row">
+                <span class="section-bar"></span>
+                <span class="section-icon">📞</span>
+                <span class="section-head">CALL DETAILS — AGENT WISE</span>
+                <span class="section-rule"></span>
+                <button class="viewall-btn" onclick={handleViewAll}>View all ↗</button>
+            </div>
+            <p class="section-note">
+                <strong>How the split is derived</strong> — two fields: <strong>Call_Type</strong> decides direction
+                (contains "Inbound/Incoming" → Inbound, otherwise → Outbound), and <strong>Status</strong> decides outcome.
+                <span class="chip chip-green">Connected</span> = ANSWER · ANSWERED · CONNECTED · CALL COMPLETE · COMPLETED ·
+                <span class="chip chip-red">Missed</span> = everything else (Customer Busy · NOANSWER · CONNECTING · CANCEL · Originate…) ·
+                <strong>Total Calls</strong> = Inbound + Outbound = the By Status chips added up ·
+                In/Out Missed = that direction's calls that weren't Connected ·
+                Connect % = Connected ÷ Total × 100 ·
+                chips are coloured green (connected) / red (missed) ·
+                <span class="rnr-note">● highest RnR (needs attention)</span> ·
+                click a row (or View all) for that agent's calls, statuses &amp; recordings
+            </p>
+
+            <template lwc:if={hasAgents}>
+                <div class="table-card">
+                    <table class="agent-table">
+                        <thead>
+                            <tr>
+                                <th class="th-agent">AGENT</th>
+                                <th class="num">TOTAL CALLS</th>
+                                <th class="num">INBOUND RECVD</th>
+                                <th class="num">IN MISSED</th>
+                                <th class="num">OUTBOUND MADE</th>
+                                <th class="num">OUT CONNECTED</th>
+                                <th class="num">OUT MISSED</th>
+                                <th class="num">MINS</th>
+                                <th class="th-status">BY STATUS</th>
+                                <th class="num">CONNECT %</th>
+                            </tr>
+                        </thead>
+
+                        <template for:each={roleGroups} for:item="g">
+                            <tbody key={g.key}>
+                                <tr class="group-row">
+                                    <td colspan="10">{g.label}</td>
+                                </tr>
+                                <template for:each={g.rows} for:item="a">
+                                    <tr key={a.key} class={a.rowCls}
+                                        data-agent={a.name} onclick={handleAgentClick}>
+                                        <td>
+                                            <div class="td-agent">
+                                                <span class="avatar">{a.initials}</span>
+                                                <span class="agent-name">{a.name}</span>
+                                                <template lwc:if={a.showRnrBadge}>
+                                                    <span class="rnr-badge">⚠ highest RnR</span>
+                                                </template>
+                                            </div>
+                                        </td>
+                                        <td class="num strong">{a.total}</td>
+                                        <td class="num blue">{a.inbound}</td>
+                                        <td class="num">{a.inboundMissed}</td>
+                                        <td class="num">{a.outbound}</td>
+                                        <td class="num green">{a.outboundConnected}</td>
+                                        <td class="num">{a.outboundMissed}</td>
+                                        <td class="num">{a.minutesDisp}</td>
+                                        <td class="chips-cell">
+                                            <template for:each={a.chips} for:item="c">
+                                                <span key={c.key} class={c.cls}>{c.label}&nbsp;<b>{c.count}</b></span>
+                                            </template>
+                                        </td>
+                                        <td class="num">
+                                            <div class="pct-wrap">
+                                                <div class="pct-track"><div class="pct-bar" style={a.barStyle}></div></div>
+                                                <span class="pct-val">{a.connectPct}%</span>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </template>
+                                <tr class="subtotal-row">
+                                    <td>{g.subLabel}</td>
+                                    <td class="num strong">{g.subtotal.total}</td>
+                                    <td class="num blue">{g.subtotal.inbound}</td>
+                                    <td class="num">{g.subtotal.inboundMissed}</td>
+                                    <td class="num">{g.subtotal.outbound}</td>
+                                    <td class="num green">{g.subtotal.outboundConnected}</td>
+                                    <td class="num">{g.subtotal.outboundMissed}</td>
+                                    <td class="num">{g.subtotal.minutesDisp}</td>
+                                    <td></td>
+                                    <td></td>
+                                </tr>
+                            </tbody>
+                        </template>
+
+                        <tfoot>
+                            <tr class="total-row">
+                                <td><strong>Total</strong></td>
+                                <td class="num strong">{grandTotal.total}</td>
+                                <td class="num blue">{grandTotal.inbound}</td>
+                                <td class="num">{grandTotal.inboundMissed}</td>
+                                <td class="num">{grandTotal.outbound}</td>
+                                <td class="num green">{grandTotal.outboundConnected}</td>
+                                <td class="num">{grandTotal.outboundMissed}</td>
+                                <td class="num">{grandTotal.minutesDisp}</td>
+                                <td></td>
+                                <td class="num">
+                                    <div class="pct-wrap">
+                                        <div class="pct-track"><div class="pct-bar" style={grandTotal.barStyle}></div></div>
+                                        <span class="pct-val">{grandTotal.connectPct}%</span>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </template>
+            <template lwc:else>
+                <div class="table-card"><p class="split-empty">No calls in this period.</p></div>
+            </template>
+
+            <!-- ── SC vs SM split ─────────────────────────────────── -->
+            <div class="section-row slds-m-top_large">
+                <span class="section-bar"></span>
+                <span class="section-icon">👥</span>
+                <span class="section-head">CALL DETAILS — SALES COORDINATOR VS SALES MANAGER</span>
+                <span class="section-rule"></span>
+            </div>
+            <p class="section-note">
+                Calls are bucketed by the <strong>call owner's profile</strong>: owners on the
+                <strong>Sunpure Profile</strong> → Sales Coordinator, owners on the
+                <strong>Sales Manager Sunpure Profile</strong> → Sales Manager ·
+                <span class="chip chip-green">Connected</span> = ANSWER · CALL COMPLETE · etc. ·
+                <span class="chip chip-red">Missed</span> = everything else ·
+                click a row for the underlying calls &amp; recordings.
+            </p>
+
+            <div class="table-card">
+                <table class="agent-table">
+                    <thead>
+                        <tr>
+                            <th class="th-agent">PROFILE</th>
+                            <th class="num">TOTAL CALLS</th>
+                            <th class="num">CONNECTED</th>
+                            <th class="num">MISSED</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="agent-row row-click" data-role="coord" onclick={handleRoleClick}>
+                            <td><span class="role-pill">Sales Coordinator</span></td>
+                            <td class="num strong">{split.coordTotal}</td>
+                            <td class="num green">{split.coordConnected}</td>
+                            <td class="num red">{split.coordMissed}</td>
+                        </tr>
+                        <tr class="agent-row row-click" data-role="mgr" onclick={handleRoleClick}>
+                            <td><span class="role-pill">Sales Manager</span></td>
+                            <td class="num strong">{split.mgrTotal}</td>
+                            <td class="num green">{split.mgrConnected}</td>
+                            <td class="num red">{split.mgrMissed}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </template>
+
+       <!-- ── Drill-down modal ───────────────────────────────────── -->
+        <template lwc:if={drillOpen}>
+            <div class="drill-backdrop" onclick={closeDrill}>
+                <div class="drill-panel" onclick={stopProp}>
+                    <div class="drill-head drill-head-dark">
+                        <div>
+                            <span class="drill-title">{drillTitle}</span>
+                            <p class="drill-sub">{drillCountLabel} · {drillWindowLabel}</p>
+                        </div>
+                        <button class="drill-close" onclick={closeDrill}>✕</button>
+                    </div>
+
+                    <div class="drill-search-wrap">
+                        <input type="text" class="drill-search"
+                               placeholder="Search lead, agent, phone, status, type..."
+                               value={drillSearch} oninput={handleDrillSearch} />
+                                <button class="drill-download-btn" onclick={handleDownload}
+                                disabled={drillEmpty} title="Download as CSV">
+                            <lightning-icon icon-name="utility:download" size="xx-small"></lightning-icon>
+                            <span>Download</span>
+                        </button>
+                        <a class="drill-hidden-anchor" style="display:none;"></a>
+                    </div>
+
+                    <template lwc:if={drillLoading}>
+                        <div class="spinner-holder">
+                            <lightning-spinner alternative-text="Loading" size="small"></lightning-spinner>
+                        </div>
+                    </template>
+
+                    <template lwc:elseif={drillEmpty}>
+                        <p class="split-empty">No calls found for this selection.</p>
+                    </template>
+
+                    <template lwc:else>
+                        <div class="drill-body">
+                            <table class="agent-table drill-table">
+                                <thead>
+                                    <tr>
+                                        <th class="th-agent">LEAD / CALL</th>
+                                        <th class="th-agent">AGENT</th>
+                                        <th class="th-agent">STATUS</th>
+                                        <th class="th-agent">TYPE</th>
+                                        <th class="th-agent">TIME</th>
+                                        <th class="num">DURATION</th>
+                                        <th class="th-agent">RECORDING</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <template for:each={drillRows} for:item="d">
+                                        <tr key={d.key} class="agent-row">
+                                            <td class="strong-cell">{d.leadName}</td>
+                                            <td>{d.owner}</td>
+                                            <td><span class={d.statusCls}>{d.status}</span></td>
+                                            <td>{d.callType}</td>
+                                            <td>{d.stamp}</td>
+                                            <td class="num">{d.minutes}</td>
+                                            <td>
+                                                <template lwc:if={d.hasRec}>
+                                                    <a href={d.recUrl} target="_blank" rel="noopener"
+                                                       class="rec-link">▶ Play</a>
+                                                </template>
+                                                <template lwc:else><span class="rec-none">—</span></template>
+                                            </td>
+                                            <td>
+                                                <a href={d.openUrl} target="_blank" rel="noopener"
+                                                   class="rec-open" title="Open call record">↗</a>
+                                            </td>
+                                        </tr>
+                                    </template>
+                                </tbody>
+                            </table>
+                        </div>
+                    </template>
+                </div>
+            </div>
+        </template>
+
+    </div>
+</template>

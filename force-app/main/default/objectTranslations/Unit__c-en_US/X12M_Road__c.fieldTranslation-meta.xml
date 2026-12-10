@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <help><!-- PLOT: tick if on a 12 m road (information only - enter the amount in 12M Road Price). --></help>
+    <label><!-- 12M Road --></label>
+    <name>X12M_Road__c</name>
+</CustomFieldTranslation>

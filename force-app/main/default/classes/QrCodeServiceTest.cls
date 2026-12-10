@@ -1,3 +1,22 @@
+/**
+ * @description  Tests for QrCodeService: QR encoder and PNG output (byte-for-byte against a reference that was
+ *               decoded with the scanners' jsQR), visit QR life cycle (create, clone, regenerate, reschedule,
+ *               revoke), the QR file owner fix for Sales Co-ordinators / Sales Managers, and the company logo
+ *               (level H, safety guard, missing or unreadable logo resource).
+ *               Test users come from RoundRobinTestData and exist only inside the test run.
+ *
+ * @author       Basavaraju H S
+ * @group        Site Visit QR
+ * @since        2026-11-27
+ *
+ * Change history
+ * --------------------------------------------------------------------------------------------------------------
+ * Date        Author           Change
+ * 2026-11-27  Basavaraju H S   First version: encoder, PNG reference, visit QR life cycle.
+ * 2026-12-09  Basavaraju H S   QR file owner (Sales Co-ordinator / Sales Manager) and company logo tests.
+ * 2026-12-09  Basavaraju H S   Round logo with black ring: new byte-for-byte reference for the logo QR.
+ * --------------------------------------------------------------------------------------------------------------
+ */
 @isTest
 private class QrCodeServiceTest {
 
@@ -148,5 +167,180 @@ private class QrCodeServiceTest {
                       'QR pass emailed after the background finish: ' + SiteVisitNotificationService.sent);
         Site_Visit__c row = [SELECT Email__c, Lead__r.Email, Lead__r.Primary_Email_Id__c FROM Site_Visit__c WHERE Id = :v.Id];
         System.assertEquals('primary.qr@example.com', SiteVisitNotificationService.customerEmail(row), 'Lead Primary Email first');
+    }
+
+    // =================================================================================================== Owner fix
+
+    /** Logs written by QrCodeService in this test. */
+    private static List<String> qrLogs() {
+        List<String> messages = new List<String>();
+        for (Integration_Log__c l : [SELECT Error_Message__c FROM Integration_Log__c WHERE Apex_Class__c = 'QrCodeService' WITH SYSTEM_MODE]) {
+            messages.add(l.Error_Message__c);
+        }
+        return messages;
+    }
+
+    /** True when one of the logs starts with the given text. */
+    private static Boolean logged(String prefix) {
+        for (String m : qrLogs()) {
+            if (m != null && m.startsWith(prefix)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * @description Saves a visit as the given sales user and checks its QR: image URL and public link are made,
+     *              the file is not attached to the visit and no file error is logged.
+     *              The file itself is not queried: it sits in the QR file owner's private library, which the
+     *              test user is not allowed to read (the same reason sales users do not see it in Files).
+     *              Which owner took the file is recorded only when the fallback is used (Integration Log).
+     */
+    private static void assertSalesUserGetsQr(String lastName, String phone) {
+        // Arrange
+        User salesUser = [SELECT Id FROM User WHERE LastName = :lastName LIMIT 1];
+        Site_Visit__c v = newVisit(phone);
+
+        // Act
+        Test.startTest();
+        System.runAs(salesUser) {
+            insert v;
+        }
+        Test.stopTest();
+
+        // Assert
+        Site_Visit__c saved = reload(v.Id);
+        Assert.isNotNull(saved.QR_Code_Image_URL__c, 'QR image made for ' + lastName + ': ' + qrLogs());
+        String title = 'SV QR ' + saved.QR_Token_Hash__c;
+        Assert.areEqual(1, [SELECT COUNT() FROM ContentDistribution WHERE Name = :title], 'public link made');
+        Assert.areEqual(0, [SELECT COUNT() FROM ContentDocumentLink WHERE LinkedEntityId = :v.Id], 'file not attached to the visit');
+        Assert.isFalse(logged('QR file / link failed'), 'no failed file: ' + qrLogs());
+        Assert.isFalse(logged('QR generation failed'), 'no failed generation: ' + qrLogs());
+    }
+
+    /** @description A Sales Co-ordinator saving a visit gets its QR (the private-library owner issue). */
+    @isTest
+    static void salesCoordinatorGetsTheVisitQr() {
+        assertSalesUserGetsQr('QrCoord 0', '9111100309');
+    }
+
+    /** @description A Sales Manager saving a visit gets its QR (the private-library owner issue). */
+    @isTest
+    static void salesManagerGetsTheVisitQr() {
+        assertSalesUserGetsQr('QrMgr 0', '9111100310');
+    }
+
+    // =================================================================================================== Logo
+
+    private static final String VISIT_CODE = 'a1b2c3d4e5f60718293a4b5c6d7e8f90';
+
+    /** Site Visit Setting with only the logo resource set (the logo code reads nothing else). */
+    private static void useLogo(String resourceName) {
+        SiteVisitNotificationService.settingOverride = new Site_Visit_Setting__mdt(Active__c = true, QR_Logo_Resource__c = resourceName);
+    }
+
+    /** PNG colour type byte (IHDR): 0 = grey (plain QR), 3 = palette (logo QR). */
+    private static Integer colourType(Blob image) {
+        // byte 25 = signature (8) + length (4) + "IHDR" (4) + width (4) + height (4) + bit depth (1);
+        // the value is 0 or 3, so its two hex digits read the same in decimal
+        return Integer.valueOf(EncodingUtil.convertToHex(image).substring(50, 52));
+    }
+
+    /**
+     * @description The logo QR equals, byte for byte, the reference image that was decoded with the scanners'
+     *              jsQR (camera "dontInvert" and upload "attemptBoth" modes, also shrunk to email size, blurred
+     *              and re-compressed) before this release.
+     */
+    @isTest
+    static void logoQrMatchesTheVerifiedReference() {
+        // Arrange
+        useLogo('SunpureQrLogo');
+
+        // Act
+        Blob image = QrCodeService.passPng(VISIT_CODE);
+
+        // Assert
+        Assert.areEqual(3, colourType(image), 'palette PNG with logo colours');
+        Assert.areEqual('dfd4298b4140af1c97889432d6d61a87857bb1cb846989a1c403b8598a2bbcaa', sha(image),
+                        'logo QR (level H, version 4, 410 px) equals the verified reference');
+        Assert.isFalse(logged('QR logo skipped'), 'logo used: ' + qrLogs());
+    }
+
+    /** @description Level H keeps the visit code small: version 4, 33 x 33 modules. */
+    @isTest
+    static void levelHUsesVersionFourForAVisitCode() {
+        QrCodeService.Matrix m = QrCodeService.encode(QrCodeService.newToken(), QrCodeService.EcLevel.H);
+        Assert.areEqual(4, m.version, 'version 4 at level H');
+        Assert.areEqual(33, m.size, '33 modules');
+        Assert.areEqual(QrCodeService.EcLevel.H, m.level, 'level H');
+    }
+
+    /** @description Without a configured logo the pass is the original plain QR. */
+    @isTest
+    static void noLogoConfiguredGivesThePlainQr() {
+        useLogo(null);
+        Blob image = QrCodeService.passPng(VISIT_CODE);
+        Assert.areEqual(sha(QrCodeService.png(VISIT_CODE)), sha(image), 'plain QR, level M');
+        Assert.areEqual(0, colourType(image), '1-bit grey PNG');
+    }
+
+    /** @description A missing logo resource never blocks the QR: plain QR and a log row. */
+    @isTest
+    static void missingLogoResourceGivesThePlainQrAndALog() {
+        useLogo('No_Such_Qr_Logo_Resource');
+        Blob image = QrCodeService.passPng(VISIT_CODE);
+        Assert.areEqual(sha(QrCodeService.png(VISIT_CODE)), sha(image), 'plain QR');
+        Assert.isTrue(logged('QR logo skipped: static resource "No_Such_Qr_Logo_Resource" was not found.'), 'logged: ' + qrLogs());
+    }
+
+    /** @description An image that is not the expected badge PNG is refused with a clear reason. */
+    @isTest
+    static void unreadableLogoIsRefused() {
+        String reason;
+        try {
+            QrCodeService.parseLogoBadge(Blob.valueOf('not a png'));
+        } catch (QrCodeService.QrException e) {
+            reason = e.getMessage();
+        }
+        Assert.areEqual('is not a PNG image.', reason, 'refused with the reason');
+    }
+
+    /** @description The badge generator output is readable and within the guard. */
+    @isTest
+    static void badgeResourceIsReadableAndFitsSafely() {
+        StaticResource res = [SELECT Body FROM StaticResource WHERE Name = 'SunpureQrLogo' LIMIT 1];
+        QrCodeService.LogoBadge badge = QrCodeService.parseLogoBadge(res.Body);
+        Assert.areEqual(90, badge.width, 'badge width');
+        Assert.areEqual(90 * 90, badge.pixels.size(), 'one palette index per pixel');
+        QrCodeService.Matrix m = QrCodeService.encode(VISIT_CODE, QrCodeService.EcLevel.H);
+        Assert.isNull(QrCodeService.badgeRefusal(m, badge), 'badge fits the visit QR safely');
+    }
+
+    /** @description A badge that is too large is refused (and the plain QR would be used instead). */
+    @isTest
+    static void oversizedLogoIsRefused() {
+        QrCodeService.LogoBadge badge = new QrCodeService.LogoBadge();
+        badge.width = 200;
+        badge.height = 200;
+        badge.rgb = new List<Integer>{ 255, 255, 255 };
+        badge.opaque = new List<Boolean>{ true };
+        QrCodeService.Matrix m = QrCodeService.encode(VISIT_CODE, QrCodeService.EcLevel.H);
+        String reason = QrCodeService.badgeRefusal(m, badge);
+        Assert.isNotNull(reason, 'refused');
+        Assert.isTrue(reason.contains('wider than 30%'), reason);
+    }
+
+    /** @description A badge that would cover a finder / timing / alignment pattern is refused (small code). */
+    @isTest
+    static void logoOverAFunctionPatternIsRefused() {
+        QrCodeService.LogoBadge badge = new QrCodeService.LogoBadge();
+        badge.width = 50;
+        badge.height = 50;
+        badge.rgb = new List<Integer>{ 255, 255, 255 };
+        badge.opaque = new List<Boolean>{ true };
+        QrCodeService.Matrix m = QrCodeService.encode('HELLO', QrCodeService.EcLevel.H);   // version 1, 21 modules
+        String reason = QrCodeService.badgeRefusal(m, badge);
+        Assert.areEqual('the logo would cover a finder, timing or alignment pattern.', reason, 'refused');
     }
 }

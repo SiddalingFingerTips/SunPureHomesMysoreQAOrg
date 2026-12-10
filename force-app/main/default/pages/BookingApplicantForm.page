@@ -1,0 +1,35 @@
+<apex:page showHeader="false" sidebar="false" standardStylesheets="false" applyHtmlTag="true"
+           applyBodyTag="false" docType="html-5.0" cache="false" title="Sunpure Homes - Booking Form">
+    <head>
+        <meta charset="utf-8"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1"/>
+        <title>Sunpure Homes - Booking Form</title>
+        <style>
+            html, body { margin: 0; padding: 0; background: #f3f3f3; }
+            #bookingFormLoading { font-family: Arial, sans-serif; text-align: center; padding: 48px 16px; color: #444; }
+        </style>
+    </head>
+    <body>
+        <apex:includeLightning />
+        <div id="bookingFormLoading">Loading the Booking Form...</div>
+        <div id="bookingForm"></div>
+        <script>
+            (function () {
+                var token = "{!JSENCODE($CurrentPage.parameters.t)}";
+                var siteUrl = "{!JSENCODE($Site.BaseUrl)}";
+                var done = function () {
+                    var loading = document.getElementById("bookingFormLoading");
+                    if (loading) { loading.style.display = "none"; }
+                };
+                var start = function () {
+                    $Lightning.createComponent("c:bookingApplicantForm", { token: token }, "bookingForm", done);
+                };
+                if (siteUrl) {
+                    $Lightning.use("c:BookingApplicantFormApp", start, siteUrl);
+                } else {
+                    $Lightning.use("c:BookingApplicantFormApp", start);
+                }
+            })();
+        </script>
+    </body>
+</apex:page>

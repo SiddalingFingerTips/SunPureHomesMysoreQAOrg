@@ -1,0 +1,64 @@
+.customTable {
+    width:100%;
+    border-collapse:collapse;
+    background:white;
+    font-family:"Salesforce Sans",Arial;
+}
+
+
+.customTable th {
+
+    background:#16325c;
+    color:white;
+    padding:12px;
+    text-align:center;
+    border:1px solid #314b72;
+    font-size:12px;
+
+}
+
+
+.customTable td {
+
+    padding:12px;
+    text-align:center;
+    border:1px solid #dfe3eb;
+    font-size:13px;
+
+}
+
+
+.customTable tbody tr:nth-child(even){
+
+    background:#fafbfc;
+
+}
+
+
+.customTable tbody tr:hover{
+
+    background:#f4f8ff;
+
+}
+
+
+.customTable td:first-child {
+
+    min-width:160px;
+
+    color:#16325c;
+
+}
+
+
+.customTable td:nth-child(2){
+
+    text-align:left;
+
+    min-width:150px;
+
+}
+.totalsRow td {
+    background-color: #e8f0fe;
+    font-weight: bold;
+}

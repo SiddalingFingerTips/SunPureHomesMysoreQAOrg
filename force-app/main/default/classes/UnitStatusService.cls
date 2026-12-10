@@ -29,7 +29,7 @@ public without sharing class UnitStatusService {
         return out;
     }
 
-    private static Set<String> csv(String v) {
+    public static Set<String> csv(String v) {
         Set<String> out = new Set<String>();
         if (String.isBlank(v)) return out;
         for (String s : v.split(',')) if (String.isNotBlank(s)) out.add(s.trim());
@@ -45,6 +45,7 @@ public without sharing class UnitStatusService {
             Map<Id, Integer> target = new Map<Id, Integer>();
             Map<Id, Id> oppOf = new Map<Id, Id>();
             Set<Id> releaseUnits = new Set<Id>();
+            String src = Label.Unit_History_Source_Quote;
             for (Quote q : quotes) {
                 if (q.Unit__c == null) continue;
                 Quote old = oldMap == null ? null : oldMap.get(q.Id);
@@ -53,8 +54,10 @@ public without sharing class UnitStatusService {
                 if (holding.contains(q.Status)) {
                     target.put(q.Unit__c, BLOCKED);
                     oppOf.put(q.Unit__c, q.OpportunityId);
+                    UnitInventoryService.note(q.Unit__c, new UnitInventoryService.Cause(src, null, q.Id, q.OpportunityId));
                 } else if (released.contains(q.Status)) {
                     releaseUnits.add(q.Unit__c);
+                    UnitInventoryService.note(q.Unit__c, new UnitInventoryService.Cause(src, null, q.Id, q.OpportunityId));
                 }
             }
             advance(target, oppOf);
@@ -106,6 +109,7 @@ public without sharing class UnitStatusService {
                 if (!changed) continue;
                 if (!target.containsKey(b.Unit__c) || target.get(b.Unit__c) < step) target.put(b.Unit__c, step);
                 if (b.Opportunity__c != null) oppOf.put(b.Unit__c, b.Opportunity__c);
+                UnitInventoryService.note(b.Unit__c, new UnitInventoryService.Cause(Label.Unit_History_Source_Booking, b.Id, null, b.Opportunity__c));
             }
             advance(target, oppOf);
         } catch (Exception e) {

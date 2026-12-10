@@ -46,4 +46,42 @@ public without sharing class LeadVisitProgressService {
             }
         }
     }
+
+    /**
+     * A booked customer reopened by a new enquiry (Lead.Reopened_From_Booking_On__c filled, cleared
+     * when a NEW visit is completed - LeadOpportunityService.resumeAfterNewVisit) needs a new site
+     * visit: its older completed visits do not count. While the field is filled, Site Visit Completed
+     * is held back:
+     *  - a visit is still open (scheduled)  -> Site Visit Scheduled (e.g. keepBestProgress found an
+     *    older completed visit when the new visit was scheduled)
+     *  - no open visit                      -> error (Custom Label Lead_New_Visit_Required)
+     * LeadTrigger before update, right after keepBestProgress.
+     */
+    public static void holdForNewVisit(List<Lead> leads, Map<Id, Lead> oldMap) {
+        String completed = Label.Lead_Status_Visit_Completed;
+        List<Lead> check = new List<Lead>();
+        for (Lead l : leads) {
+            if (l.Reopened_From_Booking_On__c == null || l.Status != completed) continue;
+            if (oldMap.get(l.Id).Status == completed) continue;
+            check.add(l);
+        }
+        if (check.isEmpty()) return;
+
+        Site_Visit_Setting__mdt s = SiteVisitNotificationService.setting();
+        Set<String> open = LeadSlaService.csv(s == null ? null : s.Open_Visit_Statuses__c);
+        Set<Id> hasOpen = new Set<Id>();
+        if (!open.isEmpty()) {
+            for (Site_Visit__c v : [SELECT Lead__c FROM Site_Visit__c
+                                    WHERE Lead__c IN :new Map<Id, Lead>(check).keySet() AND Status__c IN :open]) {
+                hasOpen.add(v.Lead__c);
+            }
+        }
+        for (Lead l : check) {
+            if (hasOpen.contains(l.Id)) {
+                l.Status = Label.Lead_Status_Visit_Scheduled;          // the new visit is still to come
+            } else {
+                l.Status.addError(Label.Lead_New_Visit_Required);
+            }
+        }
+    }
 }

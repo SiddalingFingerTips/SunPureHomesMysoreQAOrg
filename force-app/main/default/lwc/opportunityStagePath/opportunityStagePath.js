@@ -3,6 +3,8 @@ import { getRecord, getFieldValue, updateRecord, notifyRecordUpdateAvailable } f
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import getPath from '@salesforce/apex/OpportunityStagePathService.getPath';
 import STAGE_FIELD from '@salesforce/schema/Opportunity.StageName';
+// Users with this permission (Sales Managers) see the path but cannot change the stage by hand
+import PATH_READ_ONLY from '@salesforce/customPermission/Opportunity_Stage_Path_Read_Only';
 import MARK_COMPLETE from '@salesforce/label/c.Opp_Path_Mark_Complete';
 import MARK_CURRENT from '@salesforce/label/c.Opp_Path_Mark_Current';
 import UPDATED from '@salesforce/label/c.Opp_Path_Updated';
@@ -149,7 +151,7 @@ export default class OpportunityStagePath extends LightningElement {
     }
 
     get showButton() {
-        if (this.showLostForm) return false;
+        if (PATH_READ_ONLY || this.showLostForm) return false;
         return this.selected !== this.currentStage || !!this.nextOpenStage;
     }
 
@@ -158,6 +160,7 @@ export default class OpportunityStagePath extends LightningElement {
     }
 
     handleSelect(event) {
+        if (PATH_READ_ONLY) return;
         this.selected = event.currentTarget.dataset.value;
         this.showLostForm = false;
     }

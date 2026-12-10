@@ -73,6 +73,9 @@ public with sharing class LeadOpportunityService {
     /** Set while this service re-opens an Opportunity (it updates the Lead itself). */
     private static Boolean reopeningFromService = false;
 
+    /** Leads whose booked Opportunity was reset in this transaction: their enquiry moves them out of Booked. */
+    private static Set<Id> reopenedFromBooking = new Set<Id>();
+
     /** Opportunity state of a Lead, for the path and the window. */
     public static final String STATE_NONE = 'NONE';
     public static final String STATE_OPEN = 'OPEN';
@@ -248,7 +251,7 @@ public with sharing class LeadOpportunityService {
         } catch (Exception e) {
             Database.rollback(sp);
             String message = e instanceof DmlException ? ((DmlException) e).getDmlMessage(0) : e.getMessage();
-            throw auraError(message);
+            throw auraError(message, dmlField(e));
         }
     }
 
@@ -348,6 +351,7 @@ public with sharing class LeadOpportunityService {
         for (Lead l : leads) {
             Lead old = oldMap.get(l.Id);
             if (l.IsConverted || l.Status == old.Status || l.Status == null) continue;   // real conversion is fine
+            if (reopenedFromBooking.contains(l.Id)) continue;   // booked customer reopened by a new enquiry
             changed.add(l);
         }
         if (changed.isEmpty()) return;
@@ -718,11 +722,82 @@ public with sharing class LeadOpportunityService {
         for (Opportunity r : toReopen) notifyReopened(r.Id);
     }
 
+    // =====================================================================
+    //  Booked customer enquires again (LeadEnquiryService)
+    // =====================================================================
+
+    /**
+     * A booked customer's new enquiry reopens the Lead: its booked (won) Opportunity goes back
+     * to the default stage - the same rule as a lost deal that is re-opened (Stage = default,
+     * Close Date = today + Opportunity_Default_Close_Days, Closed Won/Lost Date cleared).
+     * The owner is kept. Bookings, Quotes, Receipts and Units are not touched.
+     * Called BEFORE the Lead update, so guardQualifiedStatus lets Booked -> New through; the
+     * Opportunity -> Lead status sync is held back (the enquiry sets the Lead status itself).
+     */
+    public static void resetBookedOpportunities(List<Opportunity> opps) {
+        if (opps == null || opps.isEmpty()) return;
+        String stage = defaultPicklistValue(Opportunity.StageName);
+        Date closeDate = Date.today().addDays(Integer.valueOf(System.Label.Opportunity_Default_Close_Days));
+        Map<Id, Opportunity> resets = new Map<Id, Opportunity>();
+        for (Opportunity o : opps) {
+            if (o == null || o.Id == null) continue;
+            resets.put(o.Id, new Opportunity(Id = o.Id, StageName = stage, CloseDate = closeDate,
+                Closed_Won_Lost_Date__c = null));
+            if (o.Lead__c != null) reopenedFromBooking.add(o.Lead__c);
+        }
+        if (resets.isEmpty()) return;
+        reopeningFromService = true;
+        try {
+            new SystemAccess().updateOpportunities(resets.values());
+        } finally {
+            reopeningFromService = false;
+        }
+    }
+
+    /**
+     * A reopened booked customer (Lead.Reopened_From_Booking_On__c filled) waits for a NEW site
+     * visit. When a visit is completed now (saved as Completed, or its status changes to
+     * Site Visit Setting.Completed_Status__c) the field is cleared: repeat enquiries go to the
+     * Opportunity owner again. Visits completed earlier never clear it.
+     * SiteVisitTrigger after insert / after update - before the after-save visit flows.
+     */
+    public static void resumeAfterNewVisit(List<Site_Visit__c> visits, Map<Id, Site_Visit__c> oldMap) {
+        Site_Visit_Setting__mdt s = SiteVisitNotificationService.setting();
+        String completed = s == null ? null : s.Completed_Status__c;
+        if (String.isBlank(completed)) return;
+        Set<Id> leadIds = new Set<Id>();
+        for (Site_Visit__c v : visits) {
+            if (v.Lead__c == null || v.Status__c != completed) continue;
+            Site_Visit__c old = oldMap == null ? null : oldMap.get(v.Id);
+            if (old != null && old.Status__c == completed) continue;   // already completed before
+            leadIds.add(v.Lead__c);
+        }
+        if (leadIds.isEmpty()) return;
+        List<Lead> resumed = new List<Lead>();
+        for (Lead l : [SELECT Id FROM Lead WHERE Id IN :leadIds AND Reopened_From_Booking_On__c != null
+                       WITH SYSTEM_MODE]) {
+            resumed.add(new Lead(Id = l.Id, Reopened_From_Booking_On__c = null));
+        }
+        if (resumed.isEmpty()) return;
+        List<Database.SaveResult> results = new SystemAccess().updateLeads(resumed);
+        List<String> errors = new List<String>();
+        for (Integer i = 0; i < results.size(); i++) {
+            if (!results[i].isSuccess()) errors.add(resumed[i].Id + ': ' + results[i].getErrors()[0].getMessage());
+        }
+        if (!errors.isEmpty()) {
+            insert new Integration_Log__c(Apex_Class__c = 'LeadOpportunityService', Status_Code__c = 'WARN',
+                Error_Message__c = ('Reopened from Booking not cleared after a new visit: '
+                    + String.join(errors, '; ')).abbreviate(32000));
+        }
+    }
+
     /** New Opportunity pre-filled from the Lead (same values as the qualify window). */
     @TestVisible
     private static Opportunity opportunityFromLead(Id leadId) {
         String json = JSON.serialize(prefill(leadId));
-        Opportunity opp = buildOpportunity(json, false);
+        // created by the system for the visit owner: the user's create access does not apply
+        // (a Sales Manager completing the visit has no Create on Opportunity)
+        Opportunity opp = buildOpportunity(json, false, false);
         copyMappedFieldsNotInForm(opp, leadId, json, false);
         if (opp.StageName == null) opp.StageName = defaultPicklistValue(Opportunity.StageName);
         if (opp.CloseDate == null) {
@@ -970,6 +1045,10 @@ public with sharing class LeadOpportunityService {
     }
 
     private static Opportunity buildOpportunity(String fieldsJson, Boolean forUpdate) {
+        return buildOpportunity(fieldsJson, forUpdate, true);
+    }
+
+    private static Opportunity buildOpportunity(String fieldsJson, Boolean forUpdate, Boolean checkAccess) {
         Opportunity opp = new Opportunity();
         if (String.isBlank(fieldsJson)) return opp;
         Map<String, Object> values = (Map<String, Object>) JSON.deserializeUntyped(fieldsJson);
@@ -979,7 +1058,8 @@ public with sharing class LeadOpportunityService {
             Object value = values.get(name);
             if (field == null || value == null || String.isBlank(String.valueOf(value))) continue;
             Schema.DescribeFieldResult d = field.getDescribe();
-            if (forUpdate ? !d.isUpdateable() : !d.isCreateable()) continue;
+            if (checkAccess && (forUpdate ? !d.isUpdateable() : !d.isCreateable())) continue;
+            if (d.isCalculated() || d.isAutoNumber()) continue;
             String text = String.valueOf(value);
             switch on d.getType() {
                 when BOOLEAN { opp.put(d.getName(), Boolean.valueOf(text)); }
@@ -1104,6 +1184,11 @@ public with sharing class LeadOpportunityService {
             update opp;
         }
 
+        /** All or none (a booked customer's enquiry rolls back if its Opportunity cannot be reset). */
+        void updateOpportunities(List<Opportunity> opps) {
+            update opps;
+        }
+
         /** Partial insert: a visit is never blocked by its Opportunity; failures are logged. */
         void insertOpportunities(List<Opportunity> opps) {
             List<String> errors = new List<String>();
@@ -1172,9 +1257,23 @@ public with sharing class LeadOpportunityService {
         }
     }
 
-    private static AuraHandledException auraError(String message) {
-        AuraHandledException e = new AuraHandledException(message);
-        e.setMessage(message);
+    private static AuraHandledException auraError(String message) { return auraError(message, null); }
+
+    /** With a field, the message is {"field":..,"message":..} so the window shows it under that field. */
+    @TestVisible
+    private static AuraHandledException auraError(String message, String field) {
+        String body = String.isBlank(field) ? message
+            : JSON.serialize(new Map<String, String>{ 'field' => field, 'message' => message });
+        AuraHandledException e = new AuraHandledException(body);
+        e.setMessage(body);
         return e;
+    }
+
+    /** Field named by a validation rule / field error on save, else null. */
+    @TestVisible
+    private static String dmlField(Exception e) {
+        if (!(e instanceof DmlException)) return null;
+        List<String> names = ((DmlException) e).getDmlFieldNames(0);
+        return names == null || names.isEmpty() ? null : names[0];
     }
 }

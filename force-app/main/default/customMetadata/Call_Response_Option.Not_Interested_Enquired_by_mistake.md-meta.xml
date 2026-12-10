@@ -4,11 +4,15 @@
     <protected>false</protected>
     <values>
         <field>Active__c</field>
-        <value xsi:type="xsd:boolean">true</value>
+        <value xsi:type="xsd:boolean">false</value>
     </values>
     <values>
         <field>Cancels_Open_Plans__c</field>
         <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>Closure_Optional__c</field>
+        <value xsi:type="xsd:boolean">false</value>
     </values>
     <values>
         <field>Context__c</field>
@@ -20,7 +24,7 @@
     </values>
     <values>
         <field>Lead_Status__c</field>
-        <value xsi:type="xsd:string">Lost</value>
+        <value xsi:type="xsd:string">Unqualified</value>
     </values>
     <values>
         <field>Needs_Follow_Up__c</field>

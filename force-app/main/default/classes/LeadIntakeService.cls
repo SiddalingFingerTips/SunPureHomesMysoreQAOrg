@@ -96,9 +96,10 @@ public without sharing class LeadIntakeService {
         if (ch == CH_WEBSITE)  return new Lead_Channel_Setting__mdt(Lead_Source__c = 'Website', Round_Robin__c = true);
         if (ch == CH_AAJNEETI) return new Lead_Channel_Setting__mdt(Lead_Source__c = 'Third Party Agency',
                                           Lead_Sub_Source__c = 'Aajneeti', Round_Robin__c = true);
-        if (ch == CH_HOUSING)  return new Lead_Channel_Setting__mdt(Lead_Source__c = 'housing.com',
-                                          Company__c = 'Housing Lead', Round_Robin__c = true);
-        if (ch == CH_CLOVE)    return new Lead_Channel_Setting__mdt(Company__c = 'CloveBuild', Round_Robin__c = true);
+        if (ch == CH_HOUSING)  return new Lead_Channel_Setting__mdt(Lead_Source__c = 'Property Portal',
+                                          Lead_Sub_Source__c = 'Housing', Company__c = 'Housing Lead', Round_Robin__c = true);
+        if (ch == CH_CLOVE)    return new Lead_Channel_Setting__mdt(Lead_Source__c = 'Property Portal',
+                                          Lead_Sub_Source__c = 'CloveBuild', Company__c = 'CloveBuild', Round_Robin__c = true);
         return new Lead_Channel_Setting__mdt(Lead_Source__c = 'WhatsApp', Company__c = 'Gallabox', Round_Robin__c = false);
     }
 
@@ -114,6 +115,11 @@ public without sharing class LeadIntakeService {
                                      String vendorSource, String vendorSubSource, String defaultCompany) {
         ld.LeadSource         = String.isNotBlank(s.Lead_Source__c)     ? s.Lead_Source__c     : vendorSource;
         ld.Lead_Sub_Source__c = String.isNotBlank(s.Lead_Sub_Source__c) ? s.Lead_Sub_Source__c : vendorSubSource;
+        // Sub Source fixed by the setting: keep the vendor's own wording (e.g. "Housing Premium") in Other Sub Source
+        if (String.isNotBlank(s.Lead_Sub_Source__c) && String.isNotBlank(vendorSubSource)
+                && squash(vendorSubSource) != squash(s.Lead_Sub_Source__c) && String.isBlank(ld.Other_Sub_Source__c)) {
+            ld.Other_Sub_Source__c = truncate(vendorSubSource.trim(), Lead.Other_Sub_Source__c.getDescribe().getLength());
+        }
         ld.Company            = String.isNotBlank(s.Company__c)         ? s.Company__c         : defaultCompany;
         ld.Round_Robin__c     = s.Round_Robin__c == true;
     }
@@ -192,19 +198,21 @@ public without sharing class LeadIntakeService {
                 if (String.isNotBlank(req.message)) descParts.add(req.message.trim());
                 if (String.isNotBlank(req.intent))  descParts.add('Intent: ' + req.intent.trim());
                 ld.Description            = descParts.isEmpty() ? null : String.join(descParts, '\n');
-                ld.Timeline_to_Buy__c     = trimOrNull(req.timelineToBuy);
+                ld.Timeline_to_Buy__c     = resolvePicklist(String.valueOf(Lead.Timeline_to_Buy__c), req.timelineToBuy);
                 ld.Price_Range__c         = trimOrNull(req.budget);
                 ld.City__c                = trimOrNull(req.city);
-                ld.Interested_In__c       = trimOrNull(req.lookingFor);
                 ld.Preferred_time_call__c = trimOrNull(req.preferredTimeToCall);
                 applyChannel(ld, channel(CH_WEBSITE), null, trimOrNull(req.source), nm[1]);
                 ld.Lead_Generated_Date_Time__c = LeadCaptureService.fromPayload(bodyMap(body), channel(CH_WEBSITE).Lead_Date_Keys__c);
             } else {
                 ld.City__c            = trimOrNull(req.city);
                 ld.Interested_to_buy_property_in_Mysore__c = trimOrNull(req.preferences);
+                ld.Price_Range__c     = trimOrNull(req.budget);
                 applyChannel(ld, channel(CH_AAJNEETI), null, null, nm[1]);
                 ld.Lead_Generated_Date_Time__c = LeadCaptureService.fromPayload(bodyMap(body), channel(CH_AAJNEETI).Lead_Date_Keys__c);
             }
+
+            completeLead(ld, bodyMap(body), proj);
 
             // One Lead per customer: a matching enquiry updates the existing Lead
             // and is recorded as a Re-Enquiry instead of a new Lead.
@@ -269,6 +277,7 @@ public without sharing class LeadIntakeService {
             Project__c proj = findProject(projectName, false);
             if (proj != null) ld.Project__c = proj.Id;
             ld.Status         = 'New';
+            completeLead(ld, data, proj);
 
             LeadEnquiryService.EnquiryResult er =
                 LeadEnquiryService.processEnquiries(new List<Lead>{ ld }, 'Housing.com')[0];
@@ -330,8 +339,9 @@ public without sharing class LeadIntakeService {
             if (String.isNotBlank(typeVal)) ld.Property_Type__c = typeVal;
             if (String.isNotBlank(sizeVal)) ld.Size__c          = sizeVal;
             if (String.isNotBlank(plotNo))  ld.Plot_No__c       = plotNo;
-            if (String.isNotBlank(facing))  ld.Facing__c        = facing;
+            if (String.isNotBlank(facing))  ld.Facing__c        = matchPicklist(String.valueOf(Lead.Facing__c), facing);
             if (projectId != null)          ld.Project__c       = projectId;
+            completeLead(ld, payload, proj);
 
             LeadEnquiryService.EnquiryResult er;
             try {
@@ -371,6 +381,9 @@ public without sharing class LeadIntakeService {
         new Map<String, Schema.DescribeFieldResult>();
     private static final Pattern BUDGET_PATTERN = Pattern.compile(
         '([0-9]+(?:\\.[0-9]+)?)\\s*(CR|CRORE|CRORES|L|LAC|LAKH|LAKHS)?'
+    );
+    private static final Pattern EMAIL_PATTERN = Pattern.compile(
+        '^[A-Za-z0-9._%+\\-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$'
     );
     private static final String  CTRL_CHARS = '[\\x00-\\x09\\x0B-\\x1F\\x7F]';
     private static final Integer DESC_MAX   = 32000;
@@ -456,6 +469,8 @@ public without sharing class LeadIntakeService {
             }
             if (String.isNotBlank(city))   ld.City__c        = truncate(city.trim(), 50);
             if (String.isNotBlank(budget)) ld.Price_Range__c = truncate(budget.trim(), 255);
+            String range = budgetRange(budget);
+            if (range != null) ld.Budget_Ranges__c = range;
 
             String cleanType = stripEmoji(propertyType);
             if (String.isNotBlank(cleanType)) ld.Property_Type__c = truncate(cleanType, 255);
@@ -510,6 +525,7 @@ public without sharing class LeadIntakeService {
                 String pn = projectName.trim();
                 Project__c proj = findProject(pn, false);
                 if (proj != null) { projectId = proj.Id; pn = proj.Name; }
+                interestFromProject(ld, proj);
                 ld.Project_Name__c = truncate(pn, 255);
                 if (projectId != null) ld.Project__c = projectId;
                 projectName = pn;
@@ -522,6 +538,8 @@ public without sharing class LeadIntakeService {
                 String stamp = '[' + String.valueOf(System.now()) + ' | Gallabox AI chat]\n';
                 ld.Description = keepTail(stamp + String.join(noteLines, '\n'), DESC_MAX);
             }
+
+            completeLead(ld, p, null);
 
             LeadEnquiryService.EnquiryResult er;
             try {
@@ -683,8 +701,7 @@ public without sharing class LeadIntakeService {
                 Company                = truncate(nm[1], 255),
                 City__c                = trimOrNull(req.city),
                 Price_Range__c         = trimOrNull(req.budget),
-                Timeline_to_Buy__c     = trimOrNull(req.timelineToBuy),
-                Interested_In__c       = trimOrNull(req.lookingFor),
+                Timeline_to_Buy__c     = resolvePicklist(String.valueOf(Lead.Timeline_to_Buy__c), req.timelineToBuy),
                 Preferred_time_call__c = trimOrNull(req.preferredTimeToCall),
                 Description            = String.join(descLines, '\n'),
                 LeadSource             = String.isNotBlank(p.Lead_Source__c) ? p.Lead_Source__c : 'Third Party Agency',
@@ -692,6 +709,7 @@ public without sharing class LeadIntakeService {
                 Status                 = 'New',
                 Round_Robin__c         = true
             );
+            completeLead(ld, bodyMap(body), proj);
 
             LeadEnquiryService.EnquiryResult er =
                 LeadEnquiryService.processEnquiries(new List<Lead>{ ld }, p.Partner_Name__c)[0];
@@ -768,14 +786,20 @@ public without sharing class LeadIntakeService {
         return new String[]{ null, nm };
     }
 
-    /** Project by exact name; trimName mirrors each channel's original behaviour. */
+    /** Project by exact name, else the only project containing it; trimName mirrors each channel's original behaviour. */
+    @TestVisible
     private static Project__c findProject(String projectName, Boolean trimName) {
         if (String.isBlank(projectName)) return null;
         String pn = trimName ? projectName.trim() : projectName;
         // System mode: the public-site guest user must resolve the project exactly as the
         // original channel classes did (reference data lookup, no data is exposed).
-        List<Project__c> projects = [SELECT Id, Name FROM Project__c WHERE Name = :pn WITH SYSTEM_MODE LIMIT 1];
-        return projects.isEmpty() ? null : projects[0];
+        List<Project__c> projects = [SELECT Id, Name, Property_Type__c FROM Project__c WHERE Name = :pn WITH SYSTEM_MODE LIMIT 1];
+        if (!projects.isEmpty()) return projects[0];
+        // "Curve" -> "The Curve": a partial name is accepted only when exactly one project contains it.
+        String likeName = '%' + pn.trim() + '%';
+        if (pn.trim().length() < 3) return null;
+        projects = [SELECT Id, Name, Property_Type__c FROM Project__c WHERE Name LIKE :likeName WITH SYSTEM_MODE LIMIT 2];
+        return projects.size() == 1 ? projects[0] : null;
     }
 
     private static Boolean isValidKey(String incomingKey, String expectedHash) {
@@ -880,6 +904,22 @@ public without sharing class LeadIntakeService {
     /** Matches incoming text to an active picklist value by value, label or squashed form. */
     @TestVisible
     private static String resolvePicklist(String fieldApi, String incoming) {
+        String v = matchPicklist(fieldApi, incoming);
+        if (v != null) return v;
+        String t = stripEmoji(incoming);
+        if (String.isBlank(t)) return null;
+        Schema.DescribeFieldResult dfr = fieldDescribe(fieldApi);
+        if (dfr != null && !dfr.isRestrictedPicklist()) return truncate(t, 255);
+        return null;
+    }
+
+    /**
+     * Active picklist value for the incoming text, or null: exact value / label, then the
+     * squashed form, then the longest value contained in the text ("Immediately" ->
+     * "Immediate", "Plotted Developement" -> "Plot", "Within 3 months" -> "3 months").
+     */
+    @TestVisible
+    private static String matchPicklist(String fieldApi, String incoming) {
         if (String.isBlank(incoming)) return null;
         String t = stripEmoji(incoming);
         if (String.isBlank(t)) return null;
@@ -891,12 +931,88 @@ public without sharing class LeadIntakeService {
             if (pe.getValue().equalsIgnoreCase(t) || pe.getLabel().equalsIgnoreCase(t)) return pe.getValue();
         }
         String key = squash(t);
+        if (String.isBlank(key)) return null;
         for (Schema.PicklistEntry pe : entries) {
             if (!pe.isActive()) continue;
             if (squash(pe.getValue()).equals(key) || squash(pe.getLabel()).equals(key)) return pe.getValue();
         }
-        if (!dfr.isRestrictedPicklist()) return truncate(t, 255);
+        String best;
+        Integer bestLen = 2;
+        for (Schema.PicklistEntry pe : entries) {
+            if (!pe.isActive()) continue;
+            for (String s : new List<String>{ squash(pe.getValue()), squash(pe.getLabel()) }) {
+                if (s.length() > bestLen && key.contains(s)) { best = pe.getValue(); bestLen = s.length(); }
+            }
+        }
+        return best;
+    }
+
+    /**
+     * Fills blank Lead fields from the payload keys in Lead Intake Field Map (custom
+     * metadata). Values are converted to the field's type; anything that does not fit
+     * (bad email, unknown restricted picklist value, text that is not a number) is skipped
+     * so the lead is never rejected for an optional field.
+     */
+    @TestVisible
+    private static void applyFieldMap(Lead ld, Map<String, Object> rawPayload) {
+        if (rawPayload == null) return;
+        Map<String, Object> p = normalizeKeys(rawPayload);
+        for (Lead_Intake_Field_Map__mdt m : intakeFieldMap()) {
+            Schema.DescribeFieldResult dfr = fieldDescribe(m.Lead_Field__c);
+            // Skip only fields that can never be written. Not isCreateable(): that checks the
+            // running user, and the public site guest has no field rights on Lead.
+            if (dfr == null || dfr.isCalculated() || dfr.isAutoNumber() || ld.get(dfr.getName()) != null) continue;
+            String keys = m.Payload_Keys__c.toLowerCase().replaceAll('[^a-z0-9,]', '');
+            String raw = pick(p, keys);
+            if (raw == null) continue;
+            Object v = convertTo(dfr, raw);
+            if (v != null) ld.put(dfr.getName(), v);
+        }
+    }
+
+    @TestVisible
+    private static List<Lead_Intake_Field_Map__mdt> intakeFieldMapOverride;
+
+    private static List<Lead_Intake_Field_Map__mdt> intakeFieldMap() {
+        if (intakeFieldMapOverride != null) return intakeFieldMapOverride;
+        return [SELECT Lead_Field__c, Payload_Keys__c FROM Lead_Intake_Field_Map__mdt
+                WHERE Active__c = true ORDER BY DeveloperName];
+    }
+
+    @TestVisible
+    private static Object convertTo(Schema.DescribeFieldResult dfr, String raw) {
+        Schema.DisplayType t = dfr.getType();
+        if (t == Schema.DisplayType.PICKLIST || t == Schema.DisplayType.MULTIPICKLIST) {
+            return resolvePicklist(dfr.getName(), raw);
+        }
+        if (t == Schema.DisplayType.EMAIL) {
+            String e = stripAllWhitespace(raw);
+            return e != null && EMAIL_PATTERN.matcher(e).matches() ? truncate(e, dfr.getLength()) : null;
+        }
+        if (t == Schema.DisplayType.BOOLEAN) {
+            return new Set<String>{ 'true', 'yes', 'y', '1' }.contains(raw.trim().toLowerCase());
+        }
+        try {
+            if (t == Schema.DisplayType.DOUBLE || t == Schema.DisplayType.CURRENCY
+                || t == Schema.DisplayType.PERCENT || t == Schema.DisplayType.INTEGER) {
+                Decimal d = Decimal.valueOf(raw.replaceAll('[^0-9.\\-]', ''));
+                return t == Schema.DisplayType.INTEGER ? (Object) d.intValue() : (Object) d;
+            }
+            if (t == Schema.DisplayType.DATE) return Date.valueOf(raw.trim());
+        } catch (Exception e) {
+            return null;
+        }
+        if (t == Schema.DisplayType.STRING || t == Schema.DisplayType.TEXTAREA
+            || t == Schema.DisplayType.PHONE || t == Schema.DisplayType.URL) {
+            return truncate(raw.trim(), dfr.getLength());
+        }
         return null;
+    }
+
+    /** Interested In from the project's property type when the payload gave none. */
+    private static void interestFromProject(Lead ld, Project__c proj) {
+        if (proj == null || ld.Interested_In__c != null || String.isBlank(proj.Property_Type__c)) return;
+        ld.Interested_In__c = matchPicklist(String.valueOf(Lead.Interested_In__c), proj.Property_Type__c);
     }
 
     private static Schema.DescribeFieldResult fieldDescribe(String fieldApi) {
@@ -917,6 +1033,207 @@ public without sharing class LeadIntakeService {
         String out = s.replaceAll('[^\\p{L}\\p{N}\\s\\-\\.,&/()\\u20B9+]', ' ')
                       .replaceAll('\\s+', ' ').trim();
         return String.isBlank(out) ? null : out;
+    }
+
+    /**
+     * Shared last step for every channel (Website, AajNeeti, Partner, Gallabox, Housing,
+     * CloveBuild), run before the Lead is saved. Only blank fields are filled:
+     *   - every key in Lead Intake Field Map (custom metadata),
+     *   - WhatsApp Number from the mobile when the payload has none,
+     *   - "lookingFor": Purpose of Purchase (Self Use / Investment / Just Exploring), else
+     *     Interested In (Plot / Villa / Apartment), else "What are you looking for?" (Size__c),
+     *   - Budget Range from the budget text,
+     *   - Project Name and Interested In from the matched project.
+     */
+    @TestVisible
+    private static void completeLead(Lead ld, Map<String, Object> rawPayload, Project__c proj) {
+        applyFieldMap(ld, rawPayload);
+        // no WhatsApp number sent: the enquiry's mobile is used (Gallabox: it is the WhatsApp sender)
+        if (String.isBlank(ld.WhatsApp_Number__c)) ld.WhatsApp_Number__c = ld.Primary_Phone_No__c;
+        if (rawPayload != null) {
+            mapLookingFor(ld, pick(normalizeKeys(rawPayload), 'lookingfor,whatareyoulookingfor'));
+        }
+        if (ld.Budget_Ranges__c == null) ld.Budget_Ranges__c = budgetRange(ld.Price_Range__c);
+        if (proj != null && String.isBlank(ld.Project_Name__c)) ld.Project_Name__c = proj.Name;
+        interestFromProject(ld, proj);
+        alignSubSource(ld);
+    }
+
+    /**
+     * Keeps Lead Sub Source valid for Lead Source, using the field dependency itself (no values
+     * in code). Matching: exact value, then an allowed value inside the text, then the words in
+     * Lead Sub Source Alias (e.g. fb / instagram -> Facebook / Instagram Ads). Text that matches
+     * nothing moves to Other Sub Source (unless it just repeats the source, e.g. Website / Website)
+     * and the Fallback alias (Others) is set when allowed; a source with a single allowed sub
+     * source gets it. No dependency -> unchanged.
+     */
+    @TestVisible
+    private static void alignSubSource(Lead ld) {
+        if (String.isBlank(ld.LeadSource)) return;
+        List<String> allowed = allowedSubSources(ld.LeadSource);
+        if (allowed == null) return;
+        String incoming = ld.Lead_Sub_Source__c;
+        String match = null;
+        if (String.isNotBlank(incoming)) {
+            String key = squash(incoming);
+            for (String a : allowed) if (squash(a) == key) match = a;
+            if (match == null) {
+                Integer bestLen = 2;
+                for (String a : allowed) {
+                    String sa = squash(a);
+                    if (sa.length() > bestLen && key.contains(sa)) { match = a; bestLen = sa.length(); }
+                }
+            }
+            if (match == null) match = aliasMatch(key, allowed);
+            String src = squash(ld.LeadSource);
+            Boolean repeatsSource = key == src || (key.length() > 2 && (src.contains(key) || key.contains(src)));
+            if (match == null && !repeatsSource) {
+                if (String.isBlank(ld.Other_Sub_Source__c)) {
+                    ld.Other_Sub_Source__c = truncate(incoming.trim(), Lead.Other_Sub_Source__c.getDescribe().getLength());
+                }
+                match = fallbackSubSource(allowed);
+            }
+        }
+        if (match == null && allowed.size() == 1) match = allowed[0];
+        ld.Lead_Sub_Source__c = match;
+    }
+
+    @TestVisible private static List<Lead_Sub_Source_Alias__mdt> aliasOverride;
+
+    private static List<Lead_Sub_Source_Alias__mdt> aliases() {
+        return aliasOverride != null ? aliasOverride : Lead_Sub_Source_Alias__mdt.getAll().values();
+    }
+
+    /** Lead Sub Source Alias words: short words (3 letters or less) exact, longer ones inside the text; longest wins. */
+    private static String aliasMatch(String key, List<String> allowed) {
+        Set<String> ok = new Set<String>(allowed);
+        String match = null;
+        Integer bestLen = 0;
+        for (Lead_Sub_Source_Alias__mdt a : aliases()) {
+            if (!ok.contains(a.Sub_Source__c) || String.isBlank(a.Aliases__c)) continue;
+            for (String w : a.Aliases__c.split(',')) {
+                String sw = squash(w);
+                if (String.isBlank(sw)) continue;
+                Boolean hit = sw.length() <= 3 ? key == sw : key.contains(sw);
+                if (hit && sw.length() > bestLen) { match = a.Sub_Source__c; bestLen = sw.length(); }
+            }
+        }
+        return match;
+    }
+
+    /** The Fallback alias (Others) when the source allows it. */
+    private static String fallbackSubSource(List<String> allowed) {
+        Set<String> ok = new Set<String>(allowed);
+        for (Lead_Sub_Source_Alias__mdt a : aliases()) {
+            if (a.Is_Fallback__c == true && ok.contains(a.Sub_Source__c)) return a.Sub_Source__c;
+        }
+        return null;
+    }
+
+    private static Map<String, List<String>> subSourceBySource;
+
+    /** Active Sub Source values allowed for this Lead Source; null when the field has no dependency. */
+    @TestVisible
+    private static List<String> allowedSubSources(String leadSource) {
+        if (subSourceBySource == null) {
+            subSourceBySource = new Map<String, List<String>>();
+            Schema.DescribeFieldResult dep = Lead.Lead_Sub_Source__c.getDescribe();
+            Schema.SObjectField ctrl = dep.getController();
+            if (ctrl == null) return null;
+            List<Schema.PicklistEntry> ctrlValues = ctrl.getDescribe().getPicklistValues();
+            for (Schema.PicklistEntry c : ctrlValues) subSourceBySource.put(c.getValue().toLowerCase(), new List<String>());
+            for (Schema.PicklistEntry pe : dep.getPicklistValues()) {
+                if (!pe.isActive()) continue;
+                Map<String, Object> m = (Map<String, Object>) JSON.deserializeUntyped(JSON.serialize(pe));
+                String validFor = (String) m.get('validFor');
+                if (String.isBlank(validFor)) continue;
+                String hex = EncodingUtil.convertToHex(EncodingUtil.base64Decode(validFor));
+                for (Integer i = 0; i < ctrlValues.size(); i++) {
+                    Integer byteIdx = i / 8;
+                    if (byteIdx * 2 + 2 > hex.length()) break;
+                    Integer b = hexToInt(hex.substring(byteIdx * 2, byteIdx * 2 + 2));
+                    if ((b & (128 >> Math.mod(i, 8))) != 0) {
+                        subSourceBySource.get(ctrlValues[i].getValue().toLowerCase()).add(pe.getValue());
+                    }
+                }
+            }
+        }
+        if (subSourceBySource.isEmpty()) return null;
+        List<String> out = subSourceBySource.get(leadSource.toLowerCase());
+        return out == null ? new List<String>() : out;
+    }
+
+    private static Integer hexToInt(String h) {
+        String digits = '0123456789abcdef';
+        h = h.toLowerCase();
+        return digits.indexOf(h.substring(0, 1)) * 16 + digits.indexOf(h.substring(1, 2));
+    }
+
+    @TestVisible
+    private static void mapLookingFor(Lead ld, String lookingFor) {
+        if (String.isBlank(lookingFor)) return;
+        String purpose = matchPicklist(String.valueOf(Lead.Purpose_of_Purchase__c), lookingFor);
+        if (purpose != null) {
+            if (ld.Purpose_of_Purchase__c == null) ld.Purpose_of_Purchase__c = purpose;
+            return;
+        }
+        String interest = matchPicklist(String.valueOf(Lead.Interested_In__c), lookingFor);
+        if (interest != null) {
+            if (ld.Interested_In__c == null) ld.Interested_In__c = interest;
+            return;
+        }
+        if (ld.Size__c == null) ld.Size__c = truncate(lookingFor.trim(), Lead.Size__c.getDescribe().getLength());
+    }
+
+    /**
+     * Budget text to a Budget Range value: an exact picklist match, else the first active
+     * range whose bounds (read from the value's own label) hold the highest amount in the
+     * text, e.g. "Below 50 lakh" -> "₹25 Lakh – ₹50 Lakh". Null when nothing fits.
+     */
+    @TestVisible
+    private static String budgetRange(String budget) {
+        String field = String.valueOf(Lead.Budget_Ranges__c);
+        String exact = resolvePicklist(field, budget);
+        if (exact != null || String.isBlank(budget)) return exact;
+        List<Decimal> incoming = amountsInCr(budget);
+        if (incoming.isEmpty()) return null;
+        Decimal top = incoming[0];
+        for (Decimal a : incoming) top = a > top ? a : top;
+        Schema.DescribeFieldResult dfr = fieldDescribe(field);
+        if (dfr == null) return null;
+        for (Schema.PicklistEntry pe : dfr.getPicklistValues()) {
+            if (!pe.isActive()) continue;
+            List<Decimal> b = amountsInCr(pe.getLabel());
+            if (b.size() == 2 && top >= b[0] && top <= b[1]) return pe.getValue();
+        }
+        return null;
+    }
+
+    /**
+     * Every amount in the text, in crore. A number without a unit takes the next unit
+     * after it ("25-50 lakh"), else the one before it; with no unit at all, 10 and above
+     * is read as lakh (same rule as budgetInCr).
+     */
+    @TestVisible
+    private static List<Decimal> amountsInCr(String text) {
+        List<Decimal> values = new List<Decimal>();
+        List<String> units = new List<String>();
+        List<Decimal> out = new List<Decimal>();
+        if (String.isBlank(text)) return out;
+        Matcher m = BUDGET_PATTERN.matcher(text.toUpperCase().replaceAll(',', ''));
+        while (m.find()) {
+            values.add(Decimal.valueOf(m.group(1)));
+            units.add(m.group(2));
+        }
+        for (Integer i = 0; i < values.size(); i++) {
+            String unit = null;
+            for (Integer j = i; j < units.size() && unit == null; j++) unit = units[j];
+            for (Integer j = i - 1; j >= 0 && unit == null; j--) unit = units[j];
+            Decimal v = values[i];
+            if (String.isBlank(unit)) out.add(v >= 10 ? v / 100 : v);
+            else out.add(unit.startsWith('CR') ? v : v / 100);
+        }
+        return out;
     }
 
     @TestVisible

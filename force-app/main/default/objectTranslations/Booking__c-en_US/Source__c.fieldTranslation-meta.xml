@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label><!-- Source --></label>
+    <name>Source__c</name>
+    <picklistValues>
+        <masterLabel>99 acres</masterLabel>
+        <translation><!-- 99 acres --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Buds</masterLabel>
+        <translation><!-- Buds --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Calls</masterLabel>
+        <translation><!-- Calls --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Channel Partner</masterLabel>
+        <translation><!-- Channel Partner --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Events</masterLabel>
+        <translation><!-- Events --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Exhibition</masterLabel>
+        <translation><!-- Exhibition --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Facebook</masterLabel>
+        <translation><!-- Facebook --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Google</masterLabel>
+        <translation><!-- Google --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Hoarding</masterLabel>
+        <translation><!-- Hoarding --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Other</masterLabel>
+        <translation><!-- Other --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Property Portal</masterLabel>
+        <translation><!-- Property Portal --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Referral</masterLabel>
+        <translation><!-- Referral --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Third Party Agency</masterLabel>
+        <translation><!-- Third Party Agency --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Walkin</masterLabel>
+        <translation><!-- Walkin --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Website</masterLabel>
+        <translation><!-- Website --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>WhatsApp</masterLabel>
+        <translation><!-- WhatsApp --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>housing.com</masterLabel>
+        <translation><!-- housing.com --></translation>
+    </picklistValues>
+</CustomFieldTranslation>

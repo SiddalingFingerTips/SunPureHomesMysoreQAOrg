@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <help><!-- Quote field the percent is taken of (e.g. Unit_Cost_After_Discount__c, Unit__r.Plot_Cost__c). Balance stage: comma list of fields making the total. --></help>
+    <label><!-- Base Field --></label>
+    <name>Base_Field__c</name>
+</CustomFieldTranslation>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <help><!-- PLOT (auto): Area (Sqft) x 60. --></help>
+    <label><!-- Corpus (Rs.60 Per. Sq.ft. on Plot area) --></label>
+    <name>Corpus_Rs_60_Per_Sq_ft_on_Plot_area__c</name>
+</CustomFieldTranslation>

@@ -1,0 +1,114 @@
+<template>
+    <div class="bc-container">
+
+        <div class="bc-header">
+            <h2 class="bc-title">Create Booking</h2>
+        </div>
+
+        <div class="bc-body">
+            <template if:true={error}>
+                <div class="bc-alert">{errorMessage}</div>
+            </template>
+
+            <template if:true={ctx}>
+                <template if:false={isReady}>
+                    <div class="bc-alert">{blockMessage}</div>
+                </template>
+
+                <template if:true={isReady}>
+
+                    <section class="bc-section bc-section--unit">
+                        <h3 class="bc-section-title">Unit Details</h3>
+                        <div class="bc-row">
+                            <div class="bc-col">
+                                <lightning-input label="Unit" value={ctx.unitName} disabled></lightning-input>
+                            </div>
+                            <div class="bc-col">
+                                <lightning-input label="Project" value={ctx.projectName} disabled></lightning-input>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="bc-section bc-section--quote">
+                        <h3 class="bc-section-title">Quote Details</h3>
+                        <div class="bc-row">
+                            <div class="bc-col">
+                                <lightning-input label="Quote" value={ctx.quoteName} disabled></lightning-input>
+                            </div>
+                            <div class="bc-col">
+                                <lightning-input label="Opportunity" value={ctx.opportunityName} disabled></lightning-input>
+                            </div>
+                        </div>
+                        <div class="bc-row">
+                            <div class="bc-col">
+                                <lightning-input label="Total Price" value={ctx.totalPrice} disabled></lightning-input>
+                            </div>
+                            <div class="bc-col">
+                                <lightning-input label="Discount" value={ctx.discountAmount} disabled></lightning-input>
+                            </div>
+                        </div>
+                        <div class="bc-row">
+                            <div class="bc-col">
+                                <lightning-input label="Amount after Discount" value={ctx.amountAfterDiscount} disabled></lightning-input>
+                            </div>
+                            <div class="bc-col">
+                                <lightning-input label="Grand Total" value={ctx.grandTotal} disabled></lightning-input>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="bc-section bc-section--advance">
+                        <h3 class="bc-section-title">Booking Advance Details</h3>
+                        <div class="bc-row">
+                            <div class="bc-col">
+                                <lightning-input type="date" label="Booking Date" required max={today} message-when-range-overflow="Booking Date cannot be a future date." data-field="bookingDate" value={bookingDate} onchange={handleChange}></lightning-input>
+                            </div>
+                            <div class="bc-col">
+                                <lightning-input type="number" step="0.01" min={minAmount} message-when-range-underflow={minAmountMessage} label="Booking Amount Paid" required data-field="amountPaid" value={amountPaid} onchange={handleChange}></lightning-input>
+                            </div>
+                        </div>
+                        <div class="bc-row">
+                            <div class="bc-col">
+                                <lightning-combobox label="Mode of Payment" required data-field="paymentMode" value={paymentMode} options={paymentModeOptions} onchange={handleChange}></lightning-combobox>
+                            </div>
+                            <div class="bc-col">
+                                <lightning-input label="DD / Cheque / Transfer No" required data-field="ddChequeNo" value={ddChequeNo} onchange={handleChange}></lightning-input>
+                            </div>
+                        </div>
+                        <div class="bc-row">
+                            <div class="bc-col">
+                                <lightning-input label="Challan No" data-field="challanNo" value={challanNo} onchange={handleChange}></lightning-input>
+                            </div>
+                            <div class="bc-col">
+                                <lightning-combobox label="Bank Name" data-field="bankName" value={bankName} options={bankNameOptions} onchange={handleChange}></lightning-combobox>
+                            </div>
+                        </div>
+                        <div class="bc-row">
+                            <div class="bc-col">
+                                <lightning-input label="Branch" data-field="branch" value={branch} onchange={handleChange}></lightning-input>
+                            </div>
+                            <div class="bc-col"></div>
+                        </div>
+                    </section>
+
+                    <section class="bc-section bc-section--proof">
+                        <h3 class="bc-section-title">Proof of Payment</h3>
+                        <lightning-file-upload label="Upload proof" name="proof" record-id={recordId} multiple onuploadfinished={handleUpload}></lightning-file-upload>
+                        <template if:true={hasUploadedFiles}>
+                            <p class="bc-uploaded">Uploaded: {uploadedFileList}</p>
+                        </template>
+                    </section>
+
+                </template>
+            </template>
+        </div>
+
+        <div class="bc-footer">
+            <lightning-button label="Cancel" onclick={handleCancel} class="slds-m-right_small"></lightning-button>
+            <template if:true={isReady}>
+                <lightning-button variant="brand" label="Save" icon-name="utility:save" onclick={handleSave} disabled={saving}></lightning-button>
+            </template>
+        </div>
+
+    </div>
+</template>

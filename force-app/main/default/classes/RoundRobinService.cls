@@ -103,6 +103,20 @@ public without sharing class RoundRobinService {
         }
     }
 
+    /**
+     * Re-Opened Lead entered by a Sales Coordinator in the New Lead form (LeadEnquiryService):
+     * the same result as reassignReopened (Owner + Sales Coordinator set, Sales Manager cleared)
+     * but owned by the given user, without a Round Robin turn.
+     */
+    public static void assignReopenedTo(List<Lead> leads, Id ownerId) {
+        if (leads.isEmpty() || !isUser(ownerId)) return;
+        for (Lead l : leads) {
+            l.OwnerId = ownerId;
+            l.Sales_Coordinator__c = ownerId;
+            l.Sales_Manager__c = null;
+        }
+    }
+
     /** Before update: Lead Owner and Sales Coordinator are always the same user. */
     public static void alignCoordinator(List<Lead> leads, Map<Id, Lead> oldMap) {
         for (Lead l : leads) {

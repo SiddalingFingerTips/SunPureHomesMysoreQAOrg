@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label><!-- Towards --></label>
+    <name>Towards__c</name>
+    <picklistValues>
+        <masterLabel>Apartment</masterLabel>
+        <translation><!-- Apartment --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Construction</masterLabel>
+        <translation><!-- Construction --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>NA</masterLabel>
+        <translation><!-- NA --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Plot</masterLabel>
+        <translation><!-- Plot --></translation>
+    </picklistValues>
+</CustomFieldTranslation>

@@ -1,6 +1,6 @@
 public class GallaboxBirthdayEmailHelper {
 
-    private static final String ORG_WIDE_EMAIL = 'crm@sunpurehomes.com';
+    // Sender: the company address in Org Email Setting (OrgEmailSender.apply below).
 
     public static List<Booking__c> sendBirthdayEmails(
         List<GallaboxBirthdayReminderBookingBatch.ApplicantInfo> applicants,
@@ -11,13 +11,6 @@ public class GallaboxBirthdayEmailHelper {
         List<Messaging.SingleEmailMessage> emails = new List<Messaging.SingleEmailMessage>();
 
         if (applicants == null || applicants.isEmpty()) {
-            return bookingsToUpdate;
-        }
-
-        Id orgWideEmailId = getOrgWideEmailId();
-
-        if (orgWideEmailId == null) {
-            System.debug('Org-Wide Email Address not found: ' + ORG_WIDE_EMAIL);
             return bookingsToUpdate;
         }
 
@@ -82,12 +75,11 @@ public class GallaboxBirthdayEmailHelper {
                 normalizedEmail
             });
 
-            email.setOrgWideEmailAddressId(orgWideEmailId);
-
             /*
              * Link the email activity to the Booking.
              */
             email.setWhatId(applicant.bookingId);
+            email.setSaveAsActivity(false);   // logged on Activity Log below, never as a Task
 
             email.setSubject('🎉 Happy Birthday, ' + customerName + '! 🎂');
 
@@ -125,6 +117,7 @@ public class GallaboxBirthdayEmailHelper {
 
         OrgEmailSender.apply(emails);   // company sender (Org Email Setting)
         Messaging.SendEmailResult[] results = Messaging.sendEmail(emails, false);
+        ActivityLogService.fromEmails(emails, results);
 
         for (Integer i = 0; i < results.size(); i++) {
 
@@ -224,21 +217,6 @@ public class GallaboxBirthdayEmailHelper {
         }
 
         return bookingsToUpdate;
-    }
-
-    private static Id getOrgWideEmailId() {
-        List<OrgWideEmailAddress> addresses = [
-            SELECT Id, Address
-            FROM OrgWideEmailAddress
-            WHERE Address = :ORG_WIDE_EMAIL
-            LIMIT 1
-        ];
-
-        if (addresses.isEmpty()) {
-            return null;
-        }
-
-        return addresses[0].Id;
     }
 
     private static String normalizeEmail(String email) {

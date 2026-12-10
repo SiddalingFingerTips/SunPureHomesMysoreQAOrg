@@ -11,19 +11,62 @@
         <valueSetDefinition>
             <sorted>false</sorted>
             <value>
-                <fullName>Cheque/Draft</fullName>
+                <fullName>Cheque</fullName>
                 <default>false</default>
-                <label>Cheque/Draft</label>
+                <label>Cheque</label>
             </value>
             <value>
-                <fullName>NEFT/RTGS</fullName>
+                <fullName>Net Banking</fullName>
                 <default>false</default>
-                <label>NEFT/RTGS</label>
+                <label>Net Banking</label>
+            </value>
+            <value>
+                <fullName>RTGS</fullName>
+                <default>false</default>
+                <label>RTGS</label>
+            </value>
+            <value>
+                <fullName>IMPS</fullName>
+                <default>false</default>
+                <label>IMPS</label>
+            </value>
+            <value>
+                <fullName>DD</fullName>
+                <default>false</default>
+                <label>DD</label>
+            </value>
+            <value>
+                <fullName>UPI</fullName>
+                <default>false</default>
+                <label>UPI</label>
+            </value>
+            <value>
+                <fullName>Credit Card</fullName>
+                <default>false</default>
+                <label>Credit Card</label>
+            </value>
+            <value>
+                <fullName>Debit Card</fullName>
+                <default>false</default>
+                <label>Debit Card</label>
+            </value>
+            <value>
+                <fullName>Cheque/Draft</fullName>
+                <default>false</default>
+                <isActive>false</isActive>
+                <label>Cheque/Draft</label>
             </value>
             <value>
                 <fullName>Credit / Debit Card</fullName>
                 <default>false</default>
+                <isActive>false</isActive>
                 <label>Credit / Debit Card</label>
+            </value>
+            <value>
+                <fullName>NEFT/RTGS</fullName>
+                <default>false</default>
+                <isActive>false</isActive>
+                <label>NEFT/RTGS</label>
             </value>
         </valueSetDefinition>
     </valueSet>

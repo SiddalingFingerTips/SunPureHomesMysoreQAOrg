@@ -91,8 +91,8 @@ public with sharing class FollowUpReportService {
         Map<Date, Decimal> n = new Map<Date, Decimal>();
         for (AggregateResult a : query('SELECT DAY_ONLY(convertTimezone(Start_Time__c)) d, COUNT(Id) n FROM Call_Detail__c WHERE '
                 + cond('Start_Time__c') + mine + ' GROUP BY DAY_ONLY(convertTimezone(Start_Time__c))')) add(n, (Date) a.get('d'), (Integer) a.get('n'));
-        for (AggregateResult a : query('SELECT DAY_ONLY(convertTimezone(CreatedDate)) d, COUNT(Id) n FROM Task WHERE TaskSubtype = \'Call\' AND '
-                + cond('CreatedDate') + mine + ' GROUP BY DAY_ONLY(convertTimezone(CreatedDate))')) add(n, (Date) a.get('d'), (Integer) a.get('n'));
+        for (AggregateResult a : query('SELECT DAY_ONLY(convertTimezone(Logged_At__c)) d, COUNT(Id) n FROM Activity_Log__c WHERE Type__c = \'Call\' AND '
+                + cond('Logged_At__c') + mine + ' GROUP BY DAY_ONLY(convertTimezone(Logged_At__c))')) add(n, (Date) a.get('d'), (Integer) a.get('n'));
         List<Date> days = new List<Date>(n.keySet());
         days.sort();
         for (Date d : days) s.rows.add(new Row(d.format(), n.get(d)));
@@ -104,7 +104,7 @@ public with sharing class FollowUpReportService {
         Section s = new Section('productivity');
         Map<Id, Decimal> calls = new Map<Id, Decimal>();
         for (AggregateResult a : query('SELECT OwnerId o, COUNT(Id) n FROM Call_Detail__c WHERE ' + cond('Start_Time__c') + mine + ' GROUP BY OwnerId')) addId(calls, (Id) a.get('o'), (Integer) a.get('n'));
-        for (AggregateResult a : query('SELECT OwnerId o, COUNT(Id) n FROM Task WHERE TaskSubtype = \'Call\' AND ' + cond('CreatedDate') + mine + ' GROUP BY OwnerId')) addId(calls, (Id) a.get('o'), (Integer) a.get('n'));
+        for (AggregateResult a : query('SELECT OwnerId o, COUNT(Id) n FROM Activity_Log__c WHERE Type__c = \'Call\' AND ' + cond('Logged_At__c') + mine + ' GROUP BY OwnerId')) addId(calls, (Id) a.get('o'), (Integer) a.get('n'));
         Map<Id, Integer> assigned = new Map<Id, Integer>(), interested = new Map<Id, Integer>();
         for (AggregateResult a : query('SELECT OwnerId o, COUNT(Id) n FROM Lead WHERE ' + cond('Assigned_Date_Time__c') + mine + ' GROUP BY OwnerId')) {
             assigned.put((Id) a.get('o'), (Integer) a.get('n'));

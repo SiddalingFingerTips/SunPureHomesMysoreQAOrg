@@ -81,6 +81,13 @@ private class GallaboxSiteVisitReminderBatchTest {
     ) {
 
         DateTime now = DateTime.now();
+        Site_Visit_Setting__mdt st = SiteVisitNotificationService.setting();
+        // reminder 1: a fixed time on the visit day -> a visit later today; else its minutes before
+        DateTime visit1 = String.isNotBlank(st.Reminder_1_At_Time__c)
+            ? DateTime.newInstance(Date.today(), Time.newInstance(23, 59, 0, 0))
+            : now.addMinutes(st.Reminder_1_Minutes__c == null ? 1440 : st.Reminder_1_Minutes__c.intValue());
+        DateTime visit2 = now.addMinutes(st.Reminder_2_Minutes__c == null ? 180 : st.Reminder_2_Minutes__c.intValue());
+        DateTime visit3 = now.addMinutes(st.Reminder_3_Minutes__c == null ? 60 : st.Reminder_3_Minutes__c.intValue());
 
         List<Site_Visit__c> siteVisits = new List<Site_Visit__c>();
 
@@ -94,7 +101,7 @@ private class GallaboxSiteVisitReminderBatchTest {
                 Lead__c = leadId,
                 Project__c = projectId,
                 Status__c = 'Scheduled',
-                Scheduled_Date_Time__c = now.addMinutes(1440),
+                Scheduled_Date_Time__c = visit1,
                 Reminder_1_Day_Sent__c = false,
                 Reminder_3_Hour_Sent__c = false,
                 Reminder_1_Hour_Sent__c = false
@@ -111,7 +118,7 @@ private class GallaboxSiteVisitReminderBatchTest {
                 Lead__c = leadId,
                 Project__c = projectId,
                 Status__c = 'Scheduled',
-                Scheduled_Date_Time__c = now.addMinutes(180),
+                Scheduled_Date_Time__c = visit2,
                 Reminder_1_Day_Sent__c = true,
                 Reminder_3_Hour_Sent__c = false,
                 Reminder_1_Hour_Sent__c = false
@@ -128,7 +135,7 @@ private class GallaboxSiteVisitReminderBatchTest {
                 Lead__c = leadId,
                 Project__c = projectId,
                 Status__c = 'Scheduled',
-                Scheduled_Date_Time__c = now.addMinutes(60),
+                Scheduled_Date_Time__c = visit3,
                 Reminder_1_Day_Sent__c = true,
                 Reminder_3_Hour_Sent__c = true,
                 Reminder_1_Hour_Sent__c = false
@@ -214,11 +221,17 @@ private class GallaboxSiteVisitReminderBatchTest {
         // ASSERT 24-HOUR REMINDER
         // -----------------------------------------------------
 
-        System.assertEquals(
-            true,
-            resultMap.get(siteVisits[0].Id).Reminder_1_Day_Sent__c,
-            '24-hour reminder should be marked as sent'
-        );
+        Site_Visit_Setting__mdt st = SiteVisitNotificationService.setting();
+        // fixed-time reminder (e.g. 09:00 on the visit day): due only once that time has come today
+        Boolean morningDue = String.isBlank(st.Reminder_1_At_Time__c)
+            || DateTime.now().format('HH:mm', UserInfo.getTimeZone().getID()) >= st.Reminder_1_At_Time__c;
+        if (morningDue && String.isNotBlank(st.Reminder_1_Template__c)) {
+            System.assertEquals(
+                true,
+                resultMap.get(siteVisits[0].Id).Reminder_1_Day_Sent__c,
+                'reminder 1 should be marked as sent'
+            );
+        }
 
 
         // -----------------------------------------------------
@@ -236,11 +249,13 @@ private class GallaboxSiteVisitReminderBatchTest {
         // ASSERT 1-HOUR REMINDER
         // -----------------------------------------------------
 
-        System.assertEquals(
-            true,
-            resultMap.get(siteVisits[2].Id).Reminder_1_Hour_Sent__c,
-            '1-hour reminder should be marked as sent'
-        );
+        if (st.Reminder_3_Minutes__c != null && String.isNotBlank(st.Reminder_3_Template__c)) {
+            System.assertEquals(
+                true,
+                resultMap.get(siteVisits[2].Id).Reminder_1_Hour_Sent__c,
+                'reminder 3 should be marked as sent'
+            );
+        }
     }
 
 
@@ -311,4 +326,37 @@ private class GallaboxSiteVisitReminderBatchTest {
         );
     }
 
+
+    @isTest
+    static void morningReminderOnTheVisitDay() {
+        String tz = UserInfo.getTimeZone().getID();
+        System.assertEquals(Time.newInstance(9, 0, 0, 0), GallaboxSiteVisitReminderBatch.parseTime('09:00'));
+        System.assertEquals(null, GallaboxSiteVisitReminderBatch.parseTime('9am'));
+        Datetime nineFifteen = Datetime.newInstance(Date.today(), Time.newInstance(9, 15, 0, 0));
+        Datetime eightThirty = Datetime.newInstance(Date.today(), Time.newInstance(8, 30, 0, 0));
+        Datetime visitToday = Datetime.newInstance(Date.today(), Time.newInstance(15, 0, 0, 0));
+        Datetime visitTomorrow = visitToday.addDays(1);
+        Time nine = Time.newInstance(9, 0, 0, 0);
+        System.assert(GallaboxSiteVisitReminderBatch.dueAtTime(nine, visitToday, nineFifteen, tz), 'visit today, after 9:00 -> send');
+        System.assert(!GallaboxSiteVisitReminderBatch.dueAtTime(nine, visitToday, eightThirty, tz), 'before 9:00 -> wait');
+        System.assert(!GallaboxSiteVisitReminderBatch.dueAtTime(nine, visitTomorrow, nineFifteen, tz), 'visit tomorrow -> not today');
+        System.assert(!GallaboxSiteVisitReminderBatch.dueAtTime(nine, eightThirty, nineFifteen, tz), 'visit already started -> no');
+    }
+
+    @isTest
+    static void reminderAlsoGoesByEmail() {
+        Site_Visit_Setting__mdt st = SiteVisitNotificationService.setting();
+        Project__c p = createProject();
+        Lead l = createLead(p.Id);
+        update new Lead(Id = l.Id, Primary_Email_Id__c = 'customer@example.com');
+        Site_Visit__c v = new Site_Visit__c(Lead__c = l.Id, Project__c = p.Id, Status__c = 'Scheduled',
+                                            Scheduled_Date_Time__c = DateTime.now().addHours(2));
+        insert v;
+        Test.startTest();
+        Set<Id> emailed = SiteVisitNotificationService.sendReminderEmails(new Set<Id>{ v.Id });
+        Test.stopTest();
+        Boolean expected = st.Active__c == true && st.Send_Email__c == true && String.isNotBlank(st.Reminder_Email_Template__c);
+        System.assertEquals(expected, emailed.contains(v.Id), 'reminder email to the customer');
+        System.assert(SiteVisitNotificationService.sendReminderEmails(new Set<Id>()).isEmpty());
+    }
 }

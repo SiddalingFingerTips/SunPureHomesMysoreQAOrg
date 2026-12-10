@@ -15,10 +15,24 @@
             </header>
         </div>
         <div class="slds-card__body slds-card__body_inner">
-            <lightning-radio-group type="button" name="oatFilter" options={filterOptions}
-                                   value={filter} onchange={handleFilter} variant="label-hidden">
-            </lightning-radio-group>
+            <div class="oat-toolbar">
+                <lightning-radio-group type="button" name="oatFilter" options={filterOptions}
+                                       value={filter} onchange={handleFilter} variant="label-hidden">
+                </lightning-radio-group>
+                <template lwc:if={legend.length}>
+                    <lightning-button label={labels.colourGuide} title={labels.colourGuide} icon-name={legendIcon}
+                                      icon-position="right" variant={legendVariant} aria-expanded={legendExpanded}
+                                      onclick={toggleLegend}></lightning-button>
+                </template>
+            </div>
 
+            <template lwc:if={showLegend}>
+                <div class="oat-legend">
+                    <template for:each={legend} for:item="lg">
+                        <span key={lg.key} class="oat-legend-item" title={lg.meaning}><span class="oat-dot" style={lg.style}></span><strong>{lg.label}</strong><span class="oat-meaning">{lg.meaning}</span></span>
+                    </template>
+                </div>
+            </template>
             <template lwc:if={isLoading}>
                 <div class="slds-is-relative slds-p-around_large"><lightning-spinner size="small"></lightning-spinner></div>
             </template>
@@ -33,22 +47,59 @@
                     <div key={sec.key}>
                         <div class="oat-section">{sec.title}</div>
                         <template for:each={sec.items} for:item="it">
-                            <div key={it.id} class="oat-row">
+                            <div key={it.id} class="oat-row" style={it.rowStyle}>
                                 <div class="slds-grid slds-grid_vertical-align-start">
                                     <div class="slds-m-right_small">
-                                        <lightning-icon icon-name={it.icon} size="small" alternative-text={it.kind}></lightning-icon>
+                                        <lightning-icon icon-name={it.icon} size="small" alternative-text={it.kind} style={it.iconStyle}></lightning-icon>
                                     </div>
                                     <div class="slds-col slds-grow">
                                         <div class="slds-grid">
-                                            <a class="oat-subject slds-col" data-id={it.id} onclick={openRecord}>{it.subject}</a>
+                                            <template lwc:if={it.noLink}>
+                                                <span class="oat-subject slds-col">{it.subject}</span>
+                                            </template>
+                                            <template lwc:elseif={it.opensInline}>
+                                                <a class="oat-subject slds-col" data-id={it.id} data-kind={it.kind} onclick={toggle}>{it.subject}</a>
+                                            </template>
+                                            <template lwc:elseif={it.isLog}>
+                                                <span class="oat-subject slds-col">{it.subject}</span>
+                                            </template>
+                                            <template lwc:else>
+                                                <a class="oat-subject slds-col" data-id={it.id} onclick={openRecord}>{it.subject}</a>
+                                            </template>
                                             <span class={it.dateClass}>{it.dateText}</span>
                                         </div>
-                                        <div class="slds-text-body_small slds-text-color_weak">{it.meta}</div>
-                                        <template lwc:if={it.description}>
+                                        <div class="slds-text-body_small slds-text-color_weak">
+                                            <template lwc:if={it.category}><span class="oat-tag" style={it.tagStyle}>{it.category}</span></template>
+                                            <template lwc:if={it.deliveryText}><span class={it.deliveryClass} title={it.deliveryNote}>{it.deliveryText}</span></template>
+                                            {it.meta}
+                                        </div>
+                                        <template lwc:if={it.hasDetails}>
                                             <template lwc:if={it.expanded}>
-                                                <div class="oat-desc slds-text-body_small">{it.description}</div>
+                                                <template lwc:if={it.isEmail}>
+                                                    <template lwc:if={it.email}>
+                                                        <div class="oat-mail slds-text-body_small">
+                                                            <template lwc:if={it.email.fromText}><div><span class="oat-mail-label">{labels.from}</span> {it.email.fromText}</div></template>
+                                                            <template lwc:if={it.email.toText}><div><span class="oat-mail-label">{labels.to}</span> {it.email.toText}</div></template>
+                                                            <template lwc:if={it.email.ccText}><div><span class="oat-mail-label">{labels.cc}</span> {it.email.ccText}</div></template>
+                                                            <div class="oat-mail-body"><c-activity-log-email record-id={it.id} always-show></c-activity-log-email></div>
+                                                            <template lwc:if={it.email.hasFiles}>
+                                                                <div class="oat-files"><span class="oat-mail-label">{labels.files}</span>
+                                                                    <template for:each={it.email.files} for:item="f">
+                                                                        <a key={f.id} class="oat-file" data-id={f.id} onclick={openFile}>{f.label}</a>
+                                                                    </template>
+                                                                </div>
+                                                            </template>
+                                                        </div>
+                                                    </template>
+                                                    <template lwc:else>
+                                                        <div class="oat-mail"><lightning-spinner size="small" alternative-text={it.toggleText}></lightning-spinner></div>
+                                                    </template>
+                                                </template>
+                                                <template lwc:else>
+                                                    <div class="oat-desc slds-text-body_small">{it.description}</div>
+                                                </template>
                                             </template>
-                                            <a class="slds-text-body_small" data-id={it.id} onclick={toggle}>{it.toggleText}</a>
+                                            <a class="slds-text-body_small" data-id={it.id} data-kind={it.kind} onclick={toggle}>{it.toggleText}</a>
                                         </template>
                                     </div>
                                 </div>

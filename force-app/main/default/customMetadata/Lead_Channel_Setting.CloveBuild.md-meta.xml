@@ -16,11 +16,11 @@
     </values>
     <values>
         <field>Lead_Source__c</field>
-        <value xsi:nil="true"/>
+        <value xsi:type="xsd:string">Property Portal</value>
     </values>
     <values>
         <field>Lead_Sub_Source__c</field>
-        <value xsi:nil="true"/>
+        <value xsi:type="xsd:string">CloveBuild</value>
     </values>
     <values>
         <field>Round_Robin__c</field>

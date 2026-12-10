@@ -1136,3 +1136,12 @@ a.link:hover { text-decoration: underline; }
         box-shadow: 0 6px 16px rgba(60, 50, 140, 0.12);
     }
 }
+
+/* Block and Unit Shown (2026-12-10, Basavaraju H S): spinner over the Unit dropdown while its units load */
+.inventory-unit { position: relative; }
+
+/* Next Action (2026-12-10, Basavaraju H S): follow-up / re-visit card below the outcome inputs */
+.next-action { margin-top: .75rem; }
+.next-action-head { display: flex; align-items: center; gap: .4rem; margin-bottom: .35rem; font-size: .72rem; font-weight: 700;
+    letter-spacing: .04em; text-transform: uppercase; color: #3e5169; }
+.next-action-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: .75rem; }

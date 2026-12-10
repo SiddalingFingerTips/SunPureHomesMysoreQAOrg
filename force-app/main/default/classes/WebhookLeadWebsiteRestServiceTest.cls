@@ -63,16 +63,20 @@ private class WebhookLeadWebsiteRestServiceTest {
             SELECT FirstName, LastName, Company, Phone, Email, Description,
                    Project__c, Project_Name__c, LeadSource, Lead_Sub_Source__c,
                    Status, Timeline_to_Buy__c, Price_Range__c, City__c,
-                   Interested_In__c, Preferred_time_call__c
+                   Interested_In__c, Preferred_time_call__c, Purpose_of_Purchase__c, Budget_Ranges__c
             FROM Lead WHERE Id = :resp.leadId
         ];
+        System.assertEquals('Investment', ld.Purpose_of_Purchase__c, 'lookingFor -> Purpose of Purchase');
+        System.assertNotEquals('Investment', ld.Interested_In__c, 'Purpose value not put in Interested In');
+        System.assertEquals('Below 50 lakh', ld.Price_Range__c, 'Budget text kept');
+        System.assertNotEquals(null, ld.Budget_Ranges__c, 'Budget -> Budget Range');
         System.assertEquals('John', ld.FirstName, 'First name from split');
         System.assertEquals('Doe',  ld.LastName,  'Last name from split');
         System.assertEquals('Doe',  ld.Company,   'Company mirrors last name');
         System.assertEquals('+91 9876543210', ld.Phone, 'Phone trimmed');
         System.assertEquals('john@example.com', ld.Email, 'Email trimmed');
         System.assertEquals('Website', ld.LeadSource, 'LeadSource hardcoded');
-        System.assertEquals('Google',  ld.Lead_Sub_Source__c, 'Sub source from payload');
+        System.assertEquals('Google Ads',  ld.Lead_Sub_Source__c, 'Sub source from payload');
         System.assertEquals('New',     ld.Status, 'Status hardcoded');
         System.assertEquals('Curve',   ld.Project_Name__c, 'Resolved project name');
         System.assertNotEquals(null,   ld.Project__c, 'Project lookup resolved');

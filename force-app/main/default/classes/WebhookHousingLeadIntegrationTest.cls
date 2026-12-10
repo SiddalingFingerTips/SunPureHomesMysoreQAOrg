@@ -44,22 +44,23 @@ private class WebhookHousingLeadIntegrationTest {
 
         Lead created = [
             SELECT FirstName, LastName, Email, Phone, LeadSource, Company,
-                   Lead_Sub_Source__c, Status, Round_Robin__c, Project__c
+                   Lead_Sub_Source__c, Other_Sub_Source__c, Status, Round_Robin__c, Project__c
             FROM Lead WHERE Id = :(Id) resp.get('leadId')
         ];
         System.assertEquals(null,                created.FirstName);
         System.assertEquals('Rahul Sharma',      created.LastName);
         System.assertEquals('rahul@example.com', created.Email);
         System.assertEquals('9876543210',        created.Phone);
-        System.assertEquals('housing.com',       created.LeadSource);
+        System.assertEquals('Property Portal',   created.LeadSource);
         System.assertEquals('Housing Lead',      created.Company);
-        System.assertEquals('Housing Premium',   created.Lead_Sub_Source__c);
+        System.assertEquals('Housing',           created.Lead_Sub_Source__c, 'Housing channel Sub Source');
+        System.assertEquals('Housing Premium',   created.Other_Sub_Source__c, 'vendor value kept');
         System.assertEquals('New',               created.Status);
         System.assertEquals(true,                created.Round_Robin__c);
         System.assertEquals(proj.Id,             created.Project__c);
 
-        // No errors → no logs
-        System.assertEquals(0, [SELECT COUNT() FROM Integration_Log__c]);
+        // No errors from the Housing channel (Round Robin may log its own notices)
+        System.assertEquals(0, [SELECT COUNT() FROM Integration_Log__c WHERE Apex_Class__c LIKE 'LeadIntakeService%']);
     }
 
     // FirstName only

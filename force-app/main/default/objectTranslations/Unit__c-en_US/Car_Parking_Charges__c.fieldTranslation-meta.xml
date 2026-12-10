@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <help><!-- Not used in unit price (copied to the quote). --></help>
+    <label><!-- Car Parking Charges --></label>
+    <name>Car_Parking_Charges__c</name>
+</CustomFieldTranslation>

@@ -1,0 +1,552 @@
+<template>
+    <div class="dash-wrap">
+
+        <!-- Header -->
+        <div class="dash-header">
+            <div class="head-left">
+                <div class="head-logo">🏠</div>
+                <div>
+                    <h1 class="dash-title">Site Visit Analytics — Management Dashboard</h1>
+                    <p class="dash-sub">Live data · <span class="live-dot"></span> Cutoff 6:30 PM → 6:30 PM (IST)
+                        <template lwc:if={asOf}>&nbsp;· as of {asOf}</template>
+                    </p>
+                </div>
+            </div>
+            <div class="head-right">
+                <div class="seg-group">
+                    <template for:each={periodButtons} for:item="p">
+                        <button key={p.value} class={p.cls} data-period={p.value} onclick={handlePeriod}>{p.label}</button>
+                    </template>
+                </div>
+                <template lwc:if={showWeekFilter}>
+                    <span class="filter-label">From</span>
+                    <input type="date" class="filter-input" value={weekFrom} onchange={handleWeekFrom} />
+                    <span class="filter-label">To</span>
+                    <input type="date" class="filter-input" value={weekTo} onchange={handleWeekTo} />
+                </template>
+                <template lwc:if={showMonthFilter}>
+                    <select class="filter-input" onchange={handleMonth}>
+                        <template for:each={monthOptions} for:item="m"><option key={m.value} value={m.value} selected={m.selected}>{m.label}</option></template>
+                    </select>
+                    <select class="filter-input" onchange={handleYear}>
+                        <template for:each={yearOptions} for:item="y"><option key={y.value} value={y.value} selected={y.selected}>{y.label}</option></template>
+                    </select>
+                </template>
+                <button class="refresh-btn" title="Refresh" onclick={handleRefresh}>⟳</button>
+            </div>
+            <p class="dash-window">{windowLabel}</p>
+        </div>
+
+        <template lwc:if={loadError}>
+            <div class="err-banner"><strong>Dashboard load failed:</strong>&nbsp;{loadError}</div>
+        </template>
+        <template lwc:if={isLoading}>
+            <div class="spinner-holder">
+                <lightning-spinner alternative-text="Loading" size="medium"></lightning-spinner>
+            </div>
+        </template>
+
+        <template lwc:else>
+            <div class="body">
+
+                <div class="sec">
+                    <lightning-icon icon-name="utility:home" size="xx-small"></lightning-icon>Site Visit Analytics
+                </div>
+
+                <!-- scope toggle (hidden on Today) -->
+                <template lwc:if={showScopeToggle}>
+                    <div class="card" style="margin-bottom:10px;padding:0">
+                        <div class="team-tab-bar">
+                            <button class={svLeadGenCss}  onclick={onSvLeadGen}>{svLeadGenLabel}</button>
+                            <button class={svActivityCss} onclick={onSvActivity}>{svActivityLabel}</button>
+                        </div>
+                        <div class="tbl-formula">
+                            <template lwc:if={isSvLeadGen}><b>{svLeadGenLabel}</b> — site visits belonging to leads
+                                generated in the selected period (cohort view).</template>
+                            <template lwc:if={isSvActivity}><b>{svActivityLabel}</b> — site visits scheduled / completed
+                                inside the period, regardless of when the lead was created.</template>
+                        </div>
+                    </div>
+                </template>
+
+                <!-- Owner-wise SV performance + project expand -->
+                <div class="card sv-perf-card" style="margin-bottom:12px">
+                    <div class="card-h">
+                        <lightning-icon icon-name="utility:home" size="xx-small"></lightning-icon>Site Visit Performance
+                        — Owner
+                        wise<button class="view-all" onclick={onDrill} data-type="svAll" data-label="All Site Visits">View all ↗</button>
+                    </div>
+                    <div class="tbl-formula">Conv % = Done (Completed) ÷ all site visits × 100 &nbsp;·&nbsp;
+                        <span class="lg-dot lg-green"></span>most SV done
+                        &nbsp;&nbsp;<span class="lg-dot lg-red"></span>most lost / lowest conversion &nbsp;·&nbsp; click
+                        an owner to expand their project breakdown
+                    </div>
+                    <table class="tbl">
+                        <thead>
+                            <tr>
+                                <th>Owner</th>
+                                <th class="num-col">Scheduled</th>
+                                <th class="num-col">Done</th>
+                                <th class="num-col">Rescheduled</th>
+                                <th class="num-col">Lost</th>
+                                <th class="num-col">Cancelled</th>
+                                <th>Conv %</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <template lwc:if={svPerfHasRows}>
+                                <template for:each={svPerfDisplayRows} for:item="row">
+                                    <tr key={row.key} class={row.trClass} onclick={onSvRowClick} data-kind={row.rowKind}
+                                        data-owner={row.rowOwner} data-type={row.drillType} data-value={row.drillValue}
+                                        data-label={row.drillLabel} role="button" tabindex="0">
+                                        <template lwc:if={row.isOwner}>
+                                            <td>
+                                                <div class="orow"><span class="sv-chev">{row.chevron}</span>
+                                                    <div class="av" style={row.avStyle}>{row.initials}</div>{row.name}
+                                                </div>
+                                            </td>
+                                        </template>
+                                        <template lwc:if={row.isProj}>
+                                            <td class="sv-sub-proj">↳&nbsp;{row.project}</td>
+                                        </template>
+                                        <td class="num">{row.scheduled}</td>
+                                        <td class="num grn">{row.done}</td>
+                                        <td class="num">{row.rescheduled}</td>
+                                        <td class="num red-txt">{row.lost}</td>
+                                        <td class="num red-txt">{row.cancelled}</td>
+                                        <td>
+                                            <div class="conv-row">
+                                                <div class="conv-bar">
+                                                    <div class="conv-fill" style={row.barStyle}></div>
+                                                </div><span class={row.convCss}>{row.convPct}%</span>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </template>
+                            </template>
+                            <template lwc:if={svPerfEmpty}>
+                                <tr>
+                                    <td colspan="7" class="empty">No site visits in this period.</td>
+                                </tr>
+                            </template>
+                        </tbody>
+                        <template lwc:if={svPerfHasRows}>
+                            <tfoot>
+                                <tr class="total-row">
+                                    <td><strong>Total</strong></td>
+                                    <td class="num"><strong>{svPerfTScheduled}</strong></td>
+                                    <td class="num grn"><strong>{svPerfTDone}</strong></td>
+                                    <td class="num"><strong>{svPerfTResched}</strong></td>
+                                    <td class="num red-txt"><strong>{svPerfTLost}</strong></td>
+                                    <td class="num red-txt"><strong>{svPerfTCancelled}</strong></td>
+                                    <td>
+                                        <div class="conv-row">
+                                            <div class="conv-bar">
+                                                <div class="conv-fill" style={svPerfTConvBar}></div>
+                                            </div><span class={svPerfTConvCss}>{svPerfTConv}%</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tfoot>
+                        </template>
+                    </table>
+
+                    <!-- <div class="sv-proj-sub">
+                        <lightning-icon icon-name="utility:building" size="xx-small"></lightning-icon>Project-wise Site
+                        Visits &amp; conversion
+                    </div>
+                    <div class="tbl-formula">Conv % = Done (Completed) ÷ Total site visits × 100 &nbsp;·&nbsp; Total =
+                        Scheduled + Done + Rescheduled + Lost + Cancelled for that project &nbsp;·&nbsp; counts site
+                        visits in the selected period.</div>
+                    <table class="tbl">
+                        <thead>
+                            <tr>
+                                <th>Project</th>
+                                <th class="num-col">Scheduled</th>
+                                <th class="num-col">Done</th>
+                                <th class="num-col">Rescheduled</th>
+                                <th class="num-col">Lost</th>
+                                <th class="num-col">Cancelled</th>
+                                <th class="num-col">Total</th>
+                                <th>Conv %</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <template lwc:if={svProjectHasRows}>
+                                <template for:each={svProjectRows} for:item="p">
+                                    <tr key={p.projectName}>
+                                        <td>{p.projectName}</td>
+                                        <td class="num">{p.scheduled}</td>
+                                        <td class="num grn">{p.done}</td>
+                                        <td class="num">{p.rescheduled}</td>
+                                        <td class="num red-txt">{p.lost}</td>
+                                        <td class="num red-txt">{p.cancelled}</td>
+                                        <td class="num"><strong>{p.total}</strong></td>
+                                        <td>
+                                            <div class="conv-row">
+                                                <div class="conv-bar">
+                                                    <div class="conv-fill" style={p.barStyle}></div>
+                                                </div><span class={p.convCss}>{p.convPct}%</span>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </template>
+                            </template>
+                            <template lwc:if={svProjectEmpty}>
+                                <tr>
+                                    <td colspan="8" class="empty">No project-linked site visits in this period.</td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table> -->
+                </div>
+
+                <!-- SV Done current vs old -->
+                <div class="two">
+                    <div class="card">
+                        <div class="card-h">
+                            <lightning-icon icon-name="utility:check" size="xx-small"></lightning-icon>SV Done — Current
+                            Month
+                            Leads<button class="view-all" onclick={onDrill} data-type="svDoneCur" data-label="SV Done — Current Month Leads">View all ↗</button>
+                        </div>
+                        <table class="tbl">
+                            <thead>
+                                <tr>
+                                    <th>Owner</th>
+                                    <th class="num-col">Done</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <template lwc:if={hasSVDoneNew}>
+                                    <template for:each={svDoneNewRows} for:item="r">
+                                        <tr key={r.name} class="dd-clickable" onclick={onDrill} data-type="svDoneCur"
+                                            data-value={r.name} data-label={r.name}>
+                                            <td>
+                                                <div class="orow">
+                                                    <div class="av" style={r.avStyle}>{r.initials}</div>{r.name}
+                                                </div>
+                                            </td>
+                                            <td class="num grn">{r.done}</td>
+                                        </tr>
+                                    </template>
+                                </template>
+                                <template lwc:if={svDoneNewEmpty}>
+                                    <tr>
+                                        <td colspan="2" class="empty">No data.</td>
+                                    </tr>
+                                </template>
+                            </tbody>
+                            <template lwc:if={hasSVDoneNew}>
+                                <tfoot>
+                                    <tr class="total-row">
+                                        <td><strong>Total ({svDoneNewCount})</strong></td>
+                                        <td class="num grn"><strong>{svDoneNewTotal}</strong></td>
+                                    </tr>
+                                </tfoot>
+                            </template>
+                        </table>
+                    </div>
+                    <div class="card">
+                        <div class="card-h">
+                            <lightning-icon icon-name="utility:history" size="xx-small"></lightning-icon>SV Done — Old
+                            Month
+                            Leads<button class="view-all" onclick={onDrill} data-type="svDoneOld" data-label="SV Done — Old Month Leads">View all ↗</button>
+                        </div>
+                        <table class="tbl">
+                            <thead>
+                                <tr>
+                                    <th>Owner</th>
+                                    <th class="num-col">Done</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <template lwc:if={hasSVDoneOld}>
+                                    <template for:each={svDoneOldRows} for:item="r">
+                                        <tr key={r.name} class="dd-clickable" onclick={onDrill} data-type="svDoneOld"
+                                            data-value={r.name} data-label={r.name}>
+                                            <td>
+                                                <div class="orow">
+                                                    <div class="av" style={r.avStyle}>{r.initials}</div>{r.name}
+                                                </div>
+                                            </td>
+                                            <td class="num">{r.done}</td>
+                                        </tr>
+                                    </template>
+                                </template>
+                                <template lwc:if={svDoneOldEmpty}>
+                                    <tr>
+                                        <td colspan="2" class="empty">No data.</td>
+                                    </tr>
+                                </template>
+                            </tbody>
+                            <template lwc:if={hasSVDoneOld}>
+                                <tfoot>
+                                    <tr class="total-row">
+                                        <td><strong>Total ({svDoneOldCount})</strong></td>
+                                        <td class="num"><strong>{svDoneOldTotal}</strong></td>
+                                    </tr>
+                                </tfoot>
+                            </template>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Lead vs Opportunity split -->
+                <div class="sec">
+                    <lightning-icon icon-name="utility:home" size="xx-small"></lightning-icon>Site Visits — Lead vs
+                    Opportunity
+                </div>
+                <div class="card" style="margin-bottom:12px">
+                    <div class="card-h">
+                        <lightning-icon icon-name="utility:home" size="xx-small"></lightning-icon>Lead vs
+                        Opportunity<button class="view-all" onclick={onDrill} data-type="svMonthAll" data-label="All Site Visits — Lead &amp; Opportunity (this period)">View all ↗</button>
+                    </div>
+                    <div class="tbl-formula">Split of the selected period's site visits by what they're linked to, with
+                        First-Visit / Revisit breakdown (Visit Type).</div>
+                    <table class="tbl">
+                        <thead>
+                            <tr>
+                                <th>Linked To</th>
+                                <th class="num-col">Scheduled</th>
+                                <th class="num-col">Done</th>
+                                <th class="num-col">First Visit</th>
+                                <th class="num-col">Revisit</th>
+                                <th class="num-col">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="dd-clickable" onclick={onDrill} data-type="svMonthLead"
+                                data-label="Lead-related Site Visits (this period)">
+                                <td>
+                                    <div class="orow"><span class="status-chip">Lead-related</span></div>
+                                </td>
+                                <td class="num">{svSplit.leadScheduled}</td>
+                                <td class="num grn">{svSplit.leadDone}</td>
+                                <td class="num blue">{svSplit.leadFirst}</td>
+                                <td class="num">{svSplit.leadRevisit}</td>
+                                <td class="num"><strong>{svSplit.leadTotal}</strong></td>
+                            </tr>
+                            <tr class="dd-clickable" onclick={onDrill} data-type="svMonthOpp"
+                                data-label="Opportunity Site Visits (this period)">
+                                <td>
+                                    <div class="orow"><span class="status-chip">Opportunity-related</span></div>
+                                </td>
+                                <td class="num">{svSplit.oppScheduled}</td>
+                                <td class="num grn">{svSplit.oppDone}</td>
+                                <td class="num blue">{svSplit.oppFirst}</td>
+                                <td class="num">{svSplit.oppRevisit}</td>
+                                <td class="num"><strong>{svSplit.oppTotal}</strong></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Opportunity SV owner-wise -->
+                <!-- <div class="card" style="margin-bottom:12px">
+                    <div class="card-h">
+                        <lightning-icon icon-name="utility:opportunity" size="xx-small"></lightning-icon>Opportunity
+                        Site Visits — Owner
+                        wise<button class="view-all" onclick={onDrill} data-type="svMonthOpp" data-label="Opportunity Site Visits (this period)">View all ↗</button>
+                    </div>
+                    <div class="tbl-formula">Opportunity-linked visits in the selected period (Today = 5:30 PM window) ·
+                        Conv % = Done ÷ Scheduled × 100 · click a row for that owner's visits</div>
+                    <template lwc:if={hasOppSV}>
+                        <table class="tbl">
+                            <thead>
+                                <tr>
+                                    <th>Owner</th>
+                                    <th class="num-col">Scheduled</th>
+                                    <th class="num-col">Done</th>
+                                    <th class="num-col">Resched.</th>
+                                    <th class="num-col">Lost</th>
+                                    <th class="num-col">First</th>
+                                    <th class="num-col">Revisit</th>
+                                    <th class="num-col">Total</th>
+                                    <th>Conv %</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <template for:each={oppSVRows} for:item="r">
+                                    <tr key={r.name} class="dd-clickable" onclick={onDrill} data-type="svMonthOpp"
+                                        data-value={r.name} data-label={r.name}>
+                                        <td>
+                                            <div class="orow">
+                                                <div class="av" style={r.avStyle}>{r.initials}</div>{r.name}
+                                            </div>
+                                        </td>
+                                        <td class="num">{r.scheduled}</td>
+                                        <td class="num grn">{r.done}</td>
+                                        <td class="num">{r.rescheduled}</td>
+                                        <td class="num red-txt">{r.lost}</td>
+                                        <td class="num blue">{r.first}</td>
+                                        <td class="num">{r.revisit}</td>
+                                        <td class="num"><strong>{r.total}</strong></td>
+                                        <td>
+                                            <div class="conv-row">
+                                                <div class="conv-bar">
+                                                    <div class="conv-fill" style={r.barStyle}></div>
+                                                </div><span class={r.convCss}>{r.convPct}%</span>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </template>
+                    <template lwc:if={oppSVEmpty}>
+                        <div class="empty">No opportunity-linked site visits in this period.</div>
+                    </template>
+                </div> -->
+
+                <!-- Opportunities by owner — ratings & stages -->
+                <!-- <div class="sec">
+                    <lightning-icon icon-name="utility:opportunity" size="xx-small"></lightning-icon>Opportunities by
+                    Owner — Ratings &amp; Stages
+                </div>
+                <div class="card" style="margin-bottom:12px">
+                    <div class="card-h">
+                        <lightning-icon icon-name="utility:opportunity" size="xx-small"></lightning-icon>Owner-wise
+                        Opportunity
+                        split<button class="view-all" onclick={onDrill} data-type="biOppAll" data-label="All Opportunities (this period)">View all ↗</button>
+                    </div>
+                    <div class="tbl-formula">Opportunities <b>created in the selected period</b> (5:30 PM window)
+                        &nbsp;·&nbsp; Hot / Warm / Cold from the Opportunity rating &nbsp;·&nbsp; stage chips show how
+                        many opps sit at each stage &nbsp;·&nbsp;
+                        <span class="status-chip" style="background:#DCFCE7;color:#166534;border:1px solid #BBF7D0">won</span>
+                        <span class="status-chip" style="background:#FEE2E2;color:#991B1B;border:1px solid #FECACA">lost</span>
+                        <span class="status-chip" style="background:#EEF2FF;color:#4338CA;border:1px solid #C7D2FE">open</span>
+                    </div>
+                    <template lwc:if={hasOppByOwner}>
+                        <table class="tbl">
+                            <thead>
+                                <tr>
+                                    <th>Owner</th>
+                                    <th class="num-col">Total</th>
+                                    <th class="num-col">🔥 Hot</th>
+                                    <th class="num-col">☀ Warm</th>
+                                    <th class="num-col">❄ Cold</th>
+                                    <th class="num-col">Open</th>
+                                    <th class="num-col">Lost</th>
+                                    <th class="num-col">Won</th>
+                                    <th>By Stage</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <template for:each={oppByOwnerRows} for:item="r">
+                                    <tr key={r.name}>
+                                        <td>
+                                            <div class="orow">
+                                                <div class="av" style={r.avStyle}>{r.initials}</div>{r.name}
+                                            </div>
+                                        </td>
+                                        <td class="num"><strong>{r.total}</strong></td>
+                                        <td class="num red-txt">{r.hot}</td>
+                                        <td class="num amb">{r.warm}</td>
+                                        <td class="num blue">{r.cold}</td>
+                                        <td class="num">{r.ratingOpen}</td>
+                                        <td class="num red-txt">{r.ratingLost}</td>
+                                        <td class="num grn">{r.won}</td>
+                                        <td>
+                                            <div class="status-chips"><template for:each={r.stageChips}
+                                                    for:item="c"><span key={c.key} class="status-chip" style={c.style}>{c.label} <b>{c.count}</b></span></template>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </template>
+                            </tbody>
+                            <tfoot>
+                                <tr class="total-row">
+                                    <td><strong>Total · {oppOwnerTotals.count}</strong></td>
+                                    <td class="num"><strong>{oppOwnerTotals.total}</strong></td>
+                                    <td class="num red-txt"><strong>{oppOwnerTotals.hot}</strong></td>
+                                    <td class="num amb"><strong>{oppOwnerTotals.warm}</strong></td>
+                                    <td class="num blue"><strong>{oppOwnerTotals.cold}</strong></td>
+                                    <td class="num"><strong>{oppOwnerTotals.ratingOpen}</strong></td>
+                                    <td class="num red-txt"><strong>{oppOwnerTotals.ratingLost}</strong></td>
+                                    <td class="num grn"><strong>{oppOwnerTotals.won}</strong></td>
+                                    <td></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </template>
+                    <template lwc:if={oppByOwnerEmpty}>
+                        <div class="empty">No opportunities created in this period.</div>
+                    </template>
+                </div> -->
+
+            </div>
+        </template>
+
+        <!-- Drill modal -->
+        <template lwc:if={showDetail}>
+            <section class="dd-backdrop" onclick={closeDetail}>
+                <div class="dd-modal" onclick={stopProp} role="dialog" aria-modal="true">
+                    <div class="dd-head">
+                        <div class="dd-head-l">
+                            <lightning-icon icon-name="utility:table" size="x-small"></lightning-icon>
+                            <div>
+                                <div class="dd-title">{detailTitle}</div>
+                                <div class="dd-sub">{filteredCount} of {detailCount} records · {windowLabel}</div>
+                            </div>
+                        </div>
+                        <button class="dd-close" onclick={closeDetail} title="Close">✕</button>
+                    </div>
+                    <div class="dd-toolbar">
+                        <div class="dd-search">
+                            <lightning-icon icon-name="utility:search" size="xx-small"></lightning-icon><input type="text" placeholder="Search name, project, owner, status…" oninput={onDetailSearch} />
+
+                        </div>
+                        <button class="dd-download-btn" onclick={handleDownload} disabled={noDetailRows} title="Download as CSV">
+                            <lightning-icon icon-name="utility:download" size="xx-small"></lightning-icon>
+                            <span>Download</span>
+                        </button>
+                        <a class="dd-hidden-anchor" style="display:none;"></a>
+                    </div>
+                    <div class="dd-body">
+                        <template lwc:if={detailLoading}>
+                            <div class="dd-loader">
+                                <lightning-spinner alternative-text="Loading" size="small"></lightning-spinner>
+                            </div>
+                        </template>
+                        <template lwc:if={hasDetailError}>
+                            <div class="dd-error">⚠ {detailError}</div>
+                        </template>
+                        <template lwc:if={hasDetailRows}>
+                            <table class="dd-tbl">
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Phone</th>
+                                        <th>Project</th>
+                                        <th>Status</th>
+                                        <th>Owner</th>
+                                        <th>Date</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <template for:each={filteredDetailRows} for:item="r">
+                                        <tr key={r.id}>
+                                            <td class="dd-name">{r.name}</td>
+                                            <td>{r.phoneShow}</td>
+                                            <td>{r.projectShow}</td>
+                                            <td><span class="dd-chip">{r.statusShow}</span></td>
+                                            <td>{r.ownerShow}</td>
+                                            <td class="dd-date">{r.dateShow}</td>
+                                            <td><template lwc:if={r.recordUrl}><a href={r.recordUrl} target="_blank"
+                                                        class="dd-open" title="Open record">↗</a></template></td>
+                                        </tr>
+                                    </template>
+                                </tbody>
+                            </table>
+                        </template>
+                        <template lwc:if={noDetailRows}>
+                            <div class="dd-empty">No records found for this metric.</div>
+                        </template>
+                    </div>
+                </div>
+            </section>
+        </template>
+
+    </div>
+</template>

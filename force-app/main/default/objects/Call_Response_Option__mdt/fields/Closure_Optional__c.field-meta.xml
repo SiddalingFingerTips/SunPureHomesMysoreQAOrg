@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Closure_Optional__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>With Needs Follow-Up: the next follow-up date is required but Lead Closure Date and Closure Reason are not (e.g. RnR - the call did not connect, so there is nothing to ask the customer).</description>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <inlineHelpText>Tick for responses where the call did not connect: the follow-up date stays required, Lead Closure Date and Closure Reason do not.</inlineHelpText>
+    <label>Closure Optional</label>
+    <type>Checkbox</type>
+</CustomField>

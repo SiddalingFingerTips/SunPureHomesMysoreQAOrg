@@ -1,0 +1,79 @@
+<template>
+
+    <lightning-card title="Lead Source Daily Report">
+
+        <div class="slds-p-horizontal_medium slds-p-top_small slds-text-align_right">
+ <lightning-button
+        label="Download Excel"
+        icon-name="utility:download"
+        variant="brand"
+        onclick={downloadExcel}>
+    </lightning-button>
+    <lightning-button
+        label="Download PDF"
+        icon-name="utility:pdf"
+        variant="neutral"
+        onclick={downloadPdf}>
+    </lightning-button>
+        </div>
+
+        <div class="slds-p-around_medium slds-scrollable_x">
+
+            <table class="customTable">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Lead Source</th>
+                        <th> All Leads</th>
+                        <th>Not Called</th>
+                        <th>RNR</th>
+                        <th>Poor</th>
+                        <th>Not Interested</th>
+                        <th>Follow-Up</th>
+                        <th>Site Visit Scheduled</th>
+                        <th>Site Visit Done</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    <template for:each={reportData} for:item="row">
+
+                        <tr key={row.leadSource}>
+
+                            <td>
+                                <template if:true={row.isTotal}>
+                                    <b>{row.leadSource}</b>
+                                </template>
+
+                                <template if:false={row.isTotal}>
+                                    {row.leadSource}
+                                </template>
+                            </td>
+
+                            <td>{row.leads}</td>
+                            <td>{row.notCalled}</td>
+                            <td>{row.rnr}</td>
+                            <td>{row.poor}</td>
+                            <td>{row.notInterested}</td>
+                            <td>{row.followUp}</td>
+                            <td>{row.siteVisitScheduled}</td>
+                            <td>{row.siteVisitDone}</td>
+
+                        </tr>
+
+                    </template>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </lightning-card>
+
+</template>

@@ -1,7 +1,49 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <actionCalls>
-        <description>Confirmation to the customer (visit Email = Lead Primary Email), CC Sales Manager, their Manager and the Sales Coordinator; stored as an Email Message on the Lead.</description>
+        <description>Saves the sent email on the Site Visit and its lead Activity tab (Activity Log - no Task).</description>
+        <name>Log_Email_On_Activity</name>
+        <label>Log Email On Activity</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <actionName>ActivityLogAction</actionName>
+        <actionType>apex</actionType>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>ccAddress</name>
+            <value>
+                <elementReference>ccEmails</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>recordId</name>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>subject</name>
+            <value>
+                <elementReference>confirmationSubject</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>body</name>
+            <value>
+                <elementReference>emailBodyHtml</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>toAddress</name>
+            <value>
+                <elementReference>customerEmail</elementReference>
+            </value>
+        </inputParameters>
+        <nameSegment>ActivityLogAction</nameSegment>
+        <offset>0</offset>
+    </actionCalls>
+    <actionCalls>
+        <description>Confirmation to the customer (visit Email = Lead Primary Email), CC Sales Manager, their Manager and the Sales Coordinator; saved on the Activity tab by Log Email On Activity.</description>
         <name>Send_Site_Visit_Confirmation</name>
         <label>Send Site Visit Confirmation</label>
         <locationX>0</locationX>
@@ -9,7 +51,7 @@
         <actionName>emailSimple</actionName>
         <actionType>emailSimple</actionType>
         <connector>
-            <targetReference>Has_Lead</targetReference>
+            <targetReference>Log_Email_On_Activity</targetReference>
         </connector>
         <faultConnector>
             <targetReference>Log_Email_Error</targetReference>
@@ -63,6 +105,18 @@
                 <booleanValue>true</booleanValue>
             </value>
         </inputParameters>
+        <inputParameters>
+            <name>logEmailOnSend</name>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>relatedRecordId</name>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </inputParameters>
         <nameSegment>emailSimple</nameSegment>
         <offset>0</offset>
         <versionString>1.0.1</versionString>
@@ -101,28 +155,6 @@
             <targetReference>Send_Site_Visit_Confirmation</targetReference>
         </connector>
     </assignments>
-    <decisions>
-        <name>Has_Lead</name>
-        <label>Has Lead?</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
-        <defaultConnectorLabel>No Lead</defaultConnectorLabel>
-        <rules>
-            <name>Lead_Present</name>
-            <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>$Record.Lead__c</leftValueReference>
-                <operator>IsNull</operator>
-                <rightValue>
-                    <booleanValue>false</booleanValue>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>Confirmation_Email_Message</targetReference>
-            </connector>
-            <label>Lead present</label>
-        </rules>
-    </decisions>
     <decisions>
         <name>Pass_Ready</name>
         <label>QR pass ready?</label>
@@ -208,111 +240,11 @@
     </processMetadataValues>
     <processType>AutoLaunchedFlow</processType>
     <recordCreates>
-        <name>Confirmation_Email_Message</name>
-        <label>Store email (Email Message)</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
-        <connector>
-            <targetReference>Confirmation_Email_To_Lead</targetReference>
-        </connector>
-        <inputAssignments>
-            <field>CcAddress</field>
-            <value>
-                <elementReference>ccEmails</elementReference>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>FromAddress</field>
-            <value>
-                <elementReference>$User.Email</elementReference>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>FromName</field>
-            <value>
-                <elementReference>senderName</elementReference>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>HtmlBody</field>
-            <value>
-                <elementReference>confirmationLogBody</elementReference>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>Incoming</field>
-            <value>
-                <booleanValue>false</booleanValue>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>MessageDate</field>
-            <value>
-                <elementReference>$Flow.CurrentDateTime</elementReference>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>Status</field>
-            <value>
-                <stringValue>3</stringValue>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>Subject</field>
-            <value>
-                <elementReference>confirmationSubject</elementReference>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>ToAddress</field>
-            <value>
-                <elementReference>customerEmail</elementReference>
-            </value>
-        </inputAssignments>
-        <object>EmailMessage</object>
-        <storeOutputAutomatically>true</storeOutputAutomatically>
-    </recordCreates>
-    <recordCreates>
-        <name>Confirmation_Email_To_Lead</name>
-        <label>Link email to the Lead</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
-        <inputAssignments>
-            <field>EmailMessageId</field>
-            <value>
-                <elementReference>Confirmation_Email_Message</elementReference>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>RelationAddress</field>
-            <value>
-                <elementReference>customerEmail</elementReference>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>RelationId</field>
-            <value>
-                <elementReference>$Record.Lead__c</elementReference>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>RelationType</field>
-            <value>
-                <stringValue>ToAddress</stringValue>
-            </value>
-        </inputAssignments>
-        <object>EmailMessageRelation</object>
-        <storeOutputAutomatically>true</storeOutputAutomatically>
-    </recordCreates>
-    <recordCreates>
         <description>The email failed: logged (Integration Log); the record still saves.</description>
         <name>Log_Email_Error</name>
         <label>Log email error</label>
         <locationX>0</locationX>
         <locationY>0</locationY>
-        <connector>
-            <targetReference>Has_Lead</targetReference>
-        </connector>
         <inputAssignments>
             <field>Apex_Class__c</field>
             <value>

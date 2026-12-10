@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Base_Price_Change_Authorised</fullName>
+    <active>true</active>
+    <description>BRD 2.4: base prices of an existing Unit can be changed only by authorised users (custom permission Manage_Unit_Pricing - System Administrator, Sunpure Admin).</description>
+    <errorConditionFormula>AND(
+    NOT($Permission.Manage_Unit_Pricing),
+    OR(
+        ISCHANGED(Basic_Value__c),
+        ISCHANGED(Basic_Construction_Price__c),
+        ISCHANGED(Plot_Cost__c),
+        ISCHANGED(PLC__c),
+        ISCHANGED(FRC__c),
+        ISCHANGED(Corner_Price__c),
+        ISCHANGED(Park_Face_Price__c),
+        ISCHANGED(East_Face_Price__c),
+        ISCHANGED(X12M_Road_Price__c)
+    )
+)</errorConditionFormula>
+    <errorMessage>Only authorised users can change a unit&apos;s base prices. Ask your admin.</errorMessage>
+</ValidationRule>

@@ -3,6 +3,18 @@ import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import getState from '@salesforce/apex/UserAvailabilityService.getState';
 import setAvailability from '@salesforce/apex/UserAvailabilityService.setAvailability';
 import setWorking from '@salesforce/apex/UserAvailabilityService.setWorking';
+import setLeave from '@salesforce/apex/UserAvailabilityService.setLeave';
+import COL_LEAVE from '@salesforce/label/c.User_Availability_Col_Leave';
+import LEAVE_FROM from '@salesforce/label/c.User_Availability_Leave_From';
+import LEAVE_TO from '@salesforce/label/c.User_Availability_Leave_To';
+import LEAVE_SET from '@salesforce/label/c.User_Availability_Leave_Set';
+import LEAVE_SAVE from '@salesforce/label/c.User_Availability_Leave_Save';
+import LEAVE_CLEAR from '@salesforce/label/c.User_Availability_Leave_Clear';
+import LEAVE_CANCEL from '@salesforce/label/c.User_Availability_Leave_Cancel';
+import LEAVE_NONE from '@salesforce/label/c.User_Availability_Leave_None';
+import LEAVE_SAVED from '@salesforce/label/c.User_Availability_Leave_Saved';
+import LEAVE_RANGE from '@salesforce/label/c.User_Availability_Leave_Range';
+import LEAVE_INVALID from '@salesforce/label/c.User_Availability_Leave_Invalid';
 import ADMIN_TITLE from '@salesforce/label/c.User_Availability_Admin_Title';
 import AVAILABLE from '@salesforce/label/c.User_Availability_Available';
 import OFFLINE from '@salesforce/label/c.User_Availability_Offline';
@@ -42,8 +54,14 @@ export default class UserAvailability extends LightningElement {
         offline: OFFLINE, working: WORKING, onLeave: ON_LEAVE,
         colName: COL_NAME, colUsername: COL_USERNAME, colManager: COL_MANAGER, colProfile: COL_PROFILE,
         colWorking: COL_WORKING, colAvailability: COL_AVAILABILITY, filterProfile: FILTER_PROFILE,
-        first: FIRST, previous: PREVIOUS, next: NEXT, last: LAST
+        first: FIRST, previous: PREVIOUS, next: NEXT, last: LAST,
+        colLeave: COL_LEAVE, leaveFrom: LEAVE_FROM, leaveTo: LEAVE_TO, leaveSet: LEAVE_SET, leaveSave: LEAVE_SAVE,
+        leaveClear: LEAVE_CLEAR, leaveCancel: LEAVE_CANCEL
     };
+    /** Planned leave being edited (one row at a time). */
+    editingUserId;
+    leaveFrom;
+    leaveTo;
     state;
     error;
     saving = false;
@@ -92,8 +110,69 @@ export default class UserAvailability extends LightningElement {
         return this.filteredRows.slice(start, start + this.pageSize).map((m) => ({
             ...m,
             rowClass: m.available ? 'row-on' : 'row-off',
-            availDisabled: this.saving || !m.working
+            availDisabled: this.saving || !m.working,
+            editing: m.userId === this.editingUserId,
+            leaveText: m.leaveTo ? LEAVE_RANGE.replace('{0}', this.fmtDate(m.leaveFrom)).replace('{1}', this.fmtDate(m.leaveTo)) : LEAVE_NONE,
+            leaveClass: m.leaveTo ? 'leave-on' : 'leave-none'
         }));
+    }
+
+    // ---------------------------------------------------------------- planned leave
+
+    get today() { return new Date().toISOString().slice(0, 10); }
+    get leaveToMin() { return this.leaveFrom || this.today; }
+
+    fmtDate(d) {
+        if (!d) return '';
+        return new Intl.DateTimeFormat(undefined, { day: '2-digit', month: 'short', year: 'numeric' }).format(new Date(d + 'T00:00:00'));
+    }
+
+    editLeave(event) {
+        const id = event.currentTarget.dataset.id;
+        const m = ((this.state && this.state.team) || []).find((x) => x.userId === id) || {};
+        this.editingUserId = id;
+        this.leaveFrom = m.leaveFrom || null;
+        this.leaveTo = m.leaveTo || null;
+    }
+    cancelLeave() { this.editingUserId = undefined; }
+    handleLeaveFrom(event) { this.leaveFrom = event.detail.value; this.clearLeaveErrors(); }
+    handleLeaveTo(event) { this.leaveTo = event.detail.value; this.clearLeaveErrors(); }
+    clearLeaveErrors() {
+        this.template.querySelectorAll('[data-leave]').forEach((el) => { el.setCustomValidity(''); el.reportValidity(); });
+    }
+
+    async saveLeave(event) {
+        // each date shows its own error under it
+        const from = this.template.querySelector('[data-leave="from"]');
+        const to = this.template.querySelector('[data-leave="to"]');
+        const fromBad = !this.leaveFrom;
+        const toBad = !this.leaveTo || (this.leaveFrom && this.leaveTo && this.leaveFrom > this.leaveTo);
+        [[from, fromBad], [to, toBad]].forEach(([el, bad]) => {
+            if (el) { el.setCustomValidity(bad ? LEAVE_INVALID : ''); el.reportValidity(); }
+        });
+        if (fromBad || toBad) return;
+        await this.storeLeave(event.currentTarget.dataset.id, this.leaveFrom, this.leaveTo);
+    }
+
+    async clearLeave(event) {
+        await this.storeLeave(event.currentTarget.dataset.id, null, null);
+    }
+
+    async storeLeave(userId, leaveFrom, leaveTo) {
+        this.saving = true;
+        try {
+            this.state = await setLeave({ userId, leaveFrom, leaveTo });
+            this.error = undefined;
+            this.editingUserId = undefined;
+            this.dispatchEvent(new ShowToastEvent({ title: LEAVE_SAVED, variant: 'success' }));
+            // Availability follows in a deferred (future) update: pick it up.
+            // eslint-disable-next-line @lwc/lwc/no-async-operation
+            setTimeout(() => this.load(), 1500);
+        } catch (e) {
+            this.error = this.message(e);
+        } finally {
+            this.saving = false;
+        }
     }
 
     get pageText() {

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <help><!-- Were your questions answered satisfactorily? --></help>
+    <label><!-- Questions Answered Satisfactorily --></label>
+    <name>Questions_Answered__c</name>
+    <picklistValues>
+        <masterLabel>No</masterLabel>
+        <translation><!-- No --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Partially</masterLabel>
+        <translation><!-- Partially --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Yes, Completely</masterLabel>
+        <translation><!-- Yes, Completely --></translation>
+    </picklistValues>
+</CustomFieldTranslation>

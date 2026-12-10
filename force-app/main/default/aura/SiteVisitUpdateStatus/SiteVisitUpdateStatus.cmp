@@ -1,0 +1,412 @@
+<aura:component implements="force:lightningQuickAction,force:hasRecordId"
+                controller="SiteVisitCheckInService"
+                access="global"
+                description="Site Visit Update Status button: Completed, Cancelled, Rescheduled or the visit outcome">
+    <!--
+        SiteVisitUpdateStatus
+        Quick action Site_Visit__c.Update_Status (replaces the retired screen flows Site_Visit_Update_Status,
+        Site_Visit_Completed_Screen_flow, Cancel_Site_Visit_Screen_Flow and Site_Visit_Reschedule).
+        Apex: SiteVisitCheckInService.updateStatusForm / updateStatus / saveOutcome.
+          OUTCOME - completed by QR scan, outcome not recorded yet: the outcome fields
+          OPEN    - choose Completed / Cancelled / Rescheduled (a Sales Co-ordinator: Cancelled / Rescheduled)
+          CLOSED  - message only
+        Field labels, help texts and picklist values come from the org (lightning:inputField / outputField);
+        all other texts are Custom Labels.
+
+        Change history
+        2026-12-10  Basavaraju H S  Block and Unit Shown when the visit is completed (Completed, or the outcome
+                                    after a QR scan): Block (apartments) then Unit Shown, from
+                                    SiteVisitCheckInService.visitInventory / visitUnits; checked again in Apex on save.
+        2026-12-10  Basavaraju H S  Next Action on completion, as the Call / Update popup: Follow-up Call shows the
+                                    Next Follow-Up Date card (optional), Re-visit the Site Visit Date &amp; Time card
+                                    (required); SiteVisitCheckInService creates the Follow-Up / the next site visit.
+        2026-12-11  Basavaraju H S  The Next Action card sits directly below the Next Action field; date errors show under
+                                    the Date field; a future Completed Date &amp; Time is refused; messages scroll into view.
+    -->
+
+    <aura:attribute name="form" type="Object" />
+    <aura:attribute name="selectedStatus" type="String" />
+    <aura:attribute name="isLoading" type="Boolean" default="true" />
+    <aura:attribute name="isSaving" type="Boolean" default="false" />
+    <aura:attribute name="errorMessage" type="String" />
+    <!-- Block and Unit Shown (2026-12-10, Basavaraju H S) -->
+    <aura:attribute name="inventory" type="Object" />
+    <aura:attribute name="blockId" type="String" />
+    <aura:attribute name="unitId" type="String" />
+    <aura:attribute name="isLoadingUnits" type="Boolean" default="false" />
+    <!-- Next Action (2026-12-10, Basavaraju H S): FOLLOW_UP / REVISIT card and its inputs -->
+    <aura:attribute name="nextActionCard" type="String" />
+    <aura:attribute name="minDate" type="String" />
+    <aura:attribute name="fuDate" type="String" />
+    <aura:attribute name="fuTime" type="String" />
+    <aura:attribute name="fuSubject" type="String" />
+    <aura:attribute name="visitDate" type="String" />
+    <aura:attribute name="visitTime" type="String" />
+    <!-- Next Action Project (2026-12-11, Basavaraju H S): any project the user can see; default = the visit's -->
+    <aura:attribute name="fuProject" type="String" />
+    <aura:attribute name="visitProject" type="String" />
+    <aura:attribute name="projectOptions" type="List" />
+
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}" />
+    <!-- Next Action (2026-12-10, Basavaraju H S): another status redraws the fields, so the card closes -->
+    <aura:handler name="change" value="{!v.selectedStatus}" action="{!c.handleNextActionReset}" />
+    <!-- Error message (2026-12-11, Basavaraju H S): scrolled into view whenever one is shown -->
+    <aura:handler name="change" value="{!v.errorMessage}" action="{!c.handleErrorShown}" />
+
+    <!-- While this popup is open: hide Salesforce's own footer and padding (same as NewFollowUp) -->
+    <aura:html tag="style">
+        .modal-footer,
+        .slds-modal__footer,
+        .forceModalActionContainer--footerAction { display: none !important; }
+        .cuf-content { padding: 0 !important; }
+        .slds-modal__content.slds-p-around--medium { padding: 0 !important; }
+        .slds-modal__content { overflow-y: hidden !important; height: unset !important; max-height: unset !important; }
+    </aura:html>
+
+    <div class="usv-root">
+        <lightning:recordEditForm aura:id="statusForm"
+                                  recordId="{!v.recordId}"
+                                  objectApiName="Site_Visit__c"
+                                  onsubmit="{!c.handleSubmit}">
+
+            <!-- ===================== Body ===================== -->
+            <div class="usv-body slds-p-around_medium">
+
+                <aura:if isTrue="{!or(v.isLoading, v.isSaving)}">
+                    <lightning:spinner alternativeText="{!$Label.c.SV_Update_Status_Title}" size="medium" />
+                </aura:if>
+
+                <aura:if isTrue="{!not(empty(v.errorMessage))}">
+                    <div class="slds-notify slds-notify_alert slds-alert_error slds-m-bottom_small" role="alert">
+                        <h2>{!v.errorMessage}</h2>
+                    </div>
+                </aura:if>
+
+                <aura:if isTrue="{!not(empty(v.form))}">
+
+                    <aura:if isTrue="{!v.form.mode != 'CLOSED'}">
+                        <p class="slds-text-align_right slds-m-bottom_small">
+                            <abbr class="slds-required" title="required">*</abbr> {!$Label.c.SV_Update_Status_Required_Note}
+                        </p>
+                    </aura:if>
+
+                    <!-- Site Visit Details (read-only, labels from the org) -->
+                    <aura:if isTrue="{!not(empty(v.form.visit))}">
+                        <div class="slds-section slds-is-open">
+                            <h3 class="slds-section__title slds-theme_shade">
+                                <span class="slds-truncate slds-p-horizontal_small">{!$Label.c.SV_Update_Status_Visit_Details}</span>
+                            </h3>
+                            <div class="slds-section__content">
+                                    <lightning:layout multipleRows="true">
+                                        <lightning:layoutItem size="12" mediumDeviceSize="6" padding="horizontal-small">
+                                            <lightning:outputField fieldName="Name" />
+                                            <lightning:outputField fieldName="Customer_Name__c" />
+                                            <lightning:outputField fieldName="Project__c" />
+                                            <lightning:outputField fieldName="Opportunity__c" />
+                                        </lightning:layoutItem>
+                                        <lightning:layoutItem size="12" mediumDeviceSize="6" padding="horizontal-small">
+                                            <lightning:outputField fieldName="Visit_Type__c" />
+                                            <lightning:outputField fieldName="Status__c" />
+                                            <lightning:outputField fieldName="Scheduled_Date_Time__c" />
+                                            <lightning:outputField fieldName="OwnerId" />
+                                        </lightning:layoutItem>
+                                    </lightning:layout>
+                            </div>
+                        </div>
+                    </aura:if>
+
+                    <!-- Site Visit Status: status on the left, its fields to the right and below -->
+                    <div class="slds-section slds-is-open">
+                        <h3 class="slds-section__title slds-theme_shade">
+                            <span class="slds-truncate slds-p-horizontal_small">{!$Label.c.SV_Update_Status_Section}</span>
+                        </h3>
+                        <div class="slds-section__content">
+
+                            <!-- CLOSED: message only -->
+                            <aura:if isTrue="{!v.form.mode == 'CLOSED'}">
+                                <div class="slds-notify slds-notify_alert slds-alert_warning" role="alert">
+                                    <h2>{!v.form.message}</h2>
+                                </div>
+                            </aura:if>
+
+                            <!-- OUTCOME: completed by QR scan, outcome still to be recorded -->
+                            <aura:if isTrue="{!v.form.mode == 'OUTCOME'}">
+                                <lightning:layout multipleRows="true">
+                                    <lightning:layoutItem size="12" mediumDeviceSize="6" padding="horizontal-small">
+                                        <lightning:outputField fieldName="Status__c" />
+                                    </lightning:layoutItem>
+                                    <!-- Block and Unit Shown (2026-12-10, Basavaraju H S): Block for apartments, then the Unit shown -->
+                                    <aura:if isTrue="{!not(empty(v.inventory))}">
+                                        <aura:if isTrue="{!not(empty(v.inventory.message))}">
+                                            <lightning:layoutItem size="12" padding="horizontal-small">
+                                                <p class="slds-text-color_weak slds-m-vertical_xx-small">{!v.inventory.message}</p>
+                                            </lightning:layoutItem>
+                                        </aura:if>
+                                        <aura:if isTrue="{!and(v.inventory.needsBlock, not(empty(v.inventory.blocks)))}">
+                                            <lightning:layoutItem size="12" mediumDeviceSize="6" padding="horizontal-small">
+                                                <lightning:combobox name="inventoryBlock"
+                                                                    label="{!v.inventory.blockLabel}"
+                                                                    placeholder="{!$Label.c.SV_Inventory_Block_Placeholder}"
+                                                                    options="{!v.inventory.blocks}"
+                                                                    value="{!v.blockId}"
+                                                                    required="true"
+                                                                    disabled="{!v.isLoadingUnits}"
+                                                                    onchange="{!c.handleBlockChange}" />
+                                            </lightning:layoutItem>
+                                        </aura:if>
+                                        <aura:if isTrue="{!v.inventory.unitRequired}">
+                                            <lightning:layoutItem size="12" mediumDeviceSize="6" padding="horizontal-small">
+                                                <div class="slds-is-relative">
+                                                    <aura:if isTrue="{!v.isLoadingUnits}">
+                                                        <lightning:spinner alternativeText="{!$Label.c.SV_Inventory_Section}" size="small" />
+                                                    </aura:if>
+                                                    <lightning:combobox name="inventoryUnit"
+                                                                        label="{!v.inventory.unitLabel}"
+                                                                        placeholder="{!$Label.c.SV_Inventory_Unit_Placeholder}"
+                                                                        options="{!v.inventory.units}"
+                                                                        value="{!v.unitId}"
+                                                                        required="true"
+                                                                        disabled="{!or(v.isLoadingUnits, empty(v.inventory.units))}"
+                                                                        onchange="{!c.handleUnitChange}" />
+                                                    <aura:if isTrue="{!and(not(empty(v.blockId)), and(not(v.isLoadingUnits), empty(v.inventory.units)))}">
+                                                        <p class="slds-text-color_weak slds-m-top_xx-small">{!$Label.c.SV_Inventory_No_Units}</p>
+                                                    </aura:if>
+                                                </div>
+                                            </lightning:layoutItem>
+                                        </aura:if>
+                                    </aura:if>
+                                    <aura:iteration items="{!v.form.completionFields}" var="f">
+                                    <lightning:layoutItem size="12" mediumDeviceSize="6" padding="horizontal-small">
+                                            <lightning:inputField fieldName="{!f.name}" required="{!f.required}" onchange="{!c.handleCompletionFieldChange}" /><!-- onchange: Next Action (2026-12-10, Basavaraju H S) -->
+                                    </lightning:layoutItem>
+                                    <!-- Next Action (2026-12-10, Basavaraju H S): Follow-up Call -> next follow-up (optional),
+                                         Re-visit -> next site visit (required); directly below the Next Action field -->
+                                    <aura:if isTrue="{!and(f.name == 'Next_Action__c', v.nextActionCard == 'FOLLOW_UP')}">
+                                    <lightning:layoutItem size="12" padding="horizontal-small">
+                                        <div class="usv-card">
+                                            <div class="usv-card-head">
+                                                <lightning:icon iconName="utility:clock" size="x-small" />
+                                                <span>{!$Label.c.Call_Outcome_Next_Follow_Up}</span>
+                                            </div>
+                                            <lightning:layout multipleRows="true">
+                                                <lightning:layoutItem size="6" mediumDeviceSize="3" padding="horizontal-small">
+                                                    <lightning:input aura:id="naDate" type="date" name="fuDate" label="{!$Label.c.Call_Outcome_Date}"
+                                                                     value="{!v.fuDate}" min="{!v.minDate}" onchange="{!c.handleNextActionInput}" />
+                                                </lightning:layoutItem>
+                                                <lightning:layoutItem size="6" mediumDeviceSize="2" padding="horizontal-small">
+                                                    <lightning:input aura:id="naTime" type="time" name="fuTime" label="{!$Label.c.Call_Outcome_Time}"
+                                                                     value="{!v.fuTime}" onchange="{!c.handleNextActionInput}" />
+                                                </lightning:layoutItem>
+                                                <lightning:layoutItem size="12" mediumDeviceSize="3" padding="horizontal-small">
+                                                    <!-- 2026-12-11 Basavaraju H S: any project can be chosen -->
+                                                    <lightning:combobox name="fuProject" label="{!$Label.c.Call_Outcome_Project}"
+                                                                        value="{!v.fuProject}" options="{!v.projectOptions}"
+                                                                        placeholder="{!$Label.c.SV_Next_Action_Project_Required}" />
+                                                </lightning:layoutItem>
+                                                <lightning:layoutItem size="12" mediumDeviceSize="4" padding="horizontal-small">
+                                                    <lightning:input type="text" name="fuSubject" label="{!$Label.c.Call_Outcome_Follow_Up_Subject_Field}"
+                                                                     value="{!v.fuSubject}" maxlength="255" />
+                                                </lightning:layoutItem>
+                                            </lightning:layout>
+                                        </div>
+                                    </lightning:layoutItem>
+                                    </aura:if>
+                                    <aura:if isTrue="{!and(f.name == 'Next_Action__c', v.nextActionCard == 'REVISIT')}">
+                                    <lightning:layoutItem size="12" padding="horizontal-small">
+                                        <div class="usv-card">
+                                            <div class="usv-card-head">
+                                                <lightning:icon iconName="utility:event" size="x-small" />
+                                                <span>{!$Label.c.Call_Outcome_Site_Visit_Date}</span>
+                                            </div>
+                                            <lightning:layout multipleRows="true">
+                                                <lightning:layoutItem size="6" mediumDeviceSize="3" padding="horizontal-small">
+                                                    <lightning:input aura:id="naDate" type="date" name="visitDate" label="{!$Label.c.Call_Outcome_Date}"
+                                                                     value="{!v.visitDate}" min="{!v.minDate}" required="true" onchange="{!c.handleNextActionInput}" />
+                                                </lightning:layoutItem>
+                                                <lightning:layoutItem size="6" mediumDeviceSize="3" padding="horizontal-small">
+                                                    <lightning:input aura:id="naTime" type="time" name="visitTime" label="{!$Label.c.Call_Outcome_Time}"
+                                                                     value="{!v.visitTime}" required="true" onchange="{!c.handleNextActionInput}" />
+                                                </lightning:layoutItem>
+                                                <lightning:layoutItem size="12" mediumDeviceSize="6" padding="horizontal-small">
+                                                    <!-- 2026-12-11 Basavaraju H S: any project can be chosen -->
+                                                    <lightning:combobox aura:id="naProject" name="visitProject" label="{!$Label.c.Call_Outcome_Project}"
+                                                                        value="{!v.visitProject}" options="{!v.projectOptions}" required="true"
+                                                                        placeholder="{!$Label.c.SV_Next_Action_Project_Required}"
+                                                                        onchange="{!c.handleNextActionInput}" />
+                                                </lightning:layoutItem>
+                                            </lightning:layout>
+                                        </div>
+                                    </lightning:layoutItem>
+                                    </aura:if>
+                                    </aura:iteration>
+                                </lightning:layout>
+                            </aura:if>
+
+                            <!-- OPEN: status picklist, then the fields of the chosen status -->
+                            <aura:if isTrue="{!v.form.mode == 'OPEN'}">
+                                <lightning:layout multipleRows="true">
+                                    <lightning:layoutItem size="12" mediumDeviceSize="6" padding="horizontal-small">
+                                        <lightning:combobox name="newStatus"
+                                                            label="{!$Label.c.SV_Update_Status_New_Status}"
+                                                            placeholder="{!$Label.c.SV_Update_Status_Placeholder}"
+                                                            options="{!v.form.statuses}"
+                                                            value="{!v.selectedStatus}"
+                                                            required="true"
+                                                            onchange="{!c.handleStatusChange}" />
+                                    </lightning:layoutItem>
+
+                                    <!-- Completed -->
+                                    <aura:if isTrue="{!and(not(empty(v.selectedStatus)), v.selectedStatus == v.form.completedStatus)}">
+                                    <lightning:layoutItem size="12" mediumDeviceSize="6" padding="horizontal-small">
+                                            <lightning:inputField fieldName="Completed_Date_Time__c" />
+                                    </lightning:layoutItem>
+                                        <!-- Block and Unit Shown (2026-12-10, Basavaraju H S): Block for apartments, then the Unit shown -->
+                                        <aura:if isTrue="{!not(empty(v.inventory))}">
+                                            <aura:if isTrue="{!not(empty(v.inventory.message))}">
+                                                <lightning:layoutItem size="12" padding="horizontal-small">
+                                                    <p class="slds-text-color_weak slds-m-vertical_xx-small">{!v.inventory.message}</p>
+                                                </lightning:layoutItem>
+                                            </aura:if>
+                                            <aura:if isTrue="{!and(v.inventory.needsBlock, not(empty(v.inventory.blocks)))}">
+                                                <lightning:layoutItem size="12" mediumDeviceSize="6" padding="horizontal-small">
+                                                    <lightning:combobox name="inventoryBlock"
+                                                                        label="{!v.inventory.blockLabel}"
+                                                                        placeholder="{!$Label.c.SV_Inventory_Block_Placeholder}"
+                                                                        options="{!v.inventory.blocks}"
+                                                                        value="{!v.blockId}"
+                                                                        required="true"
+                                                                        disabled="{!v.isLoadingUnits}"
+                                                                        onchange="{!c.handleBlockChange}" />
+                                                </lightning:layoutItem>
+                                            </aura:if>
+                                            <aura:if isTrue="{!v.inventory.unitRequired}">
+                                                <lightning:layoutItem size="12" mediumDeviceSize="6" padding="horizontal-small">
+                                                    <div class="slds-is-relative">
+                                                        <aura:if isTrue="{!v.isLoadingUnits}">
+                                                            <lightning:spinner alternativeText="{!$Label.c.SV_Inventory_Section}" size="small" />
+                                                        </aura:if>
+                                                        <lightning:combobox name="inventoryUnit"
+                                                                            label="{!v.inventory.unitLabel}"
+                                                                            placeholder="{!$Label.c.SV_Inventory_Unit_Placeholder}"
+                                                                            options="{!v.inventory.units}"
+                                                                            value="{!v.unitId}"
+                                                                            required="true"
+                                                                            disabled="{!or(v.isLoadingUnits, empty(v.inventory.units))}"
+                                                                            onchange="{!c.handleUnitChange}" />
+                                                        <aura:if isTrue="{!and(not(empty(v.blockId)), and(not(v.isLoadingUnits), empty(v.inventory.units)))}">
+                                                            <p class="slds-text-color_weak slds-m-top_xx-small">{!$Label.c.SV_Inventory_No_Units}</p>
+                                                        </aura:if>
+                                                    </div>
+                                                </lightning:layoutItem>
+                                            </aura:if>
+                                        </aura:if>
+                                        <aura:iteration items="{!v.form.completionFields}" var="f">
+                                    <lightning:layoutItem size="12" mediumDeviceSize="6" padding="horizontal-small">
+                                                <lightning:inputField fieldName="{!f.name}" required="{!f.required}" onchange="{!c.handleCompletionFieldChange}" /><!-- onchange: Next Action (2026-12-10, Basavaraju H S) -->
+                                    </lightning:layoutItem>
+                                    <!-- Next Action (2026-12-10, Basavaraju H S): Follow-up Call -> next follow-up (optional),
+                                         Re-visit -> next site visit (required); directly below the Next Action field -->
+                                    <aura:if isTrue="{!and(f.name == 'Next_Action__c', v.nextActionCard == 'FOLLOW_UP')}">
+                                    <lightning:layoutItem size="12" padding="horizontal-small">
+                                        <div class="usv-card">
+                                            <div class="usv-card-head">
+                                                <lightning:icon iconName="utility:clock" size="x-small" />
+                                                <span>{!$Label.c.Call_Outcome_Next_Follow_Up}</span>
+                                            </div>
+                                            <lightning:layout multipleRows="true">
+                                                <lightning:layoutItem size="6" mediumDeviceSize="3" padding="horizontal-small">
+                                                    <lightning:input aura:id="naDate" type="date" name="fuDate" label="{!$Label.c.Call_Outcome_Date}"
+                                                                     value="{!v.fuDate}" min="{!v.minDate}" onchange="{!c.handleNextActionInput}" />
+                                                </lightning:layoutItem>
+                                                <lightning:layoutItem size="6" mediumDeviceSize="2" padding="horizontal-small">
+                                                    <lightning:input aura:id="naTime" type="time" name="fuTime" label="{!$Label.c.Call_Outcome_Time}"
+                                                                     value="{!v.fuTime}" onchange="{!c.handleNextActionInput}" />
+                                                </lightning:layoutItem>
+                                                <lightning:layoutItem size="12" mediumDeviceSize="3" padding="horizontal-small">
+                                                    <!-- 2026-12-11 Basavaraju H S: any project can be chosen -->
+                                                    <lightning:combobox name="fuProject" label="{!$Label.c.Call_Outcome_Project}"
+                                                                        value="{!v.fuProject}" options="{!v.projectOptions}"
+                                                                        placeholder="{!$Label.c.SV_Next_Action_Project_Required}" />
+                                                </lightning:layoutItem>
+                                                <lightning:layoutItem size="12" mediumDeviceSize="4" padding="horizontal-small">
+                                                    <lightning:input type="text" name="fuSubject" label="{!$Label.c.Call_Outcome_Follow_Up_Subject_Field}"
+                                                                     value="{!v.fuSubject}" maxlength="255" />
+                                                </lightning:layoutItem>
+                                            </lightning:layout>
+                                        </div>
+                                    </lightning:layoutItem>
+                                    </aura:if>
+                                    <aura:if isTrue="{!and(f.name == 'Next_Action__c', v.nextActionCard == 'REVISIT')}">
+                                    <lightning:layoutItem size="12" padding="horizontal-small">
+                                        <div class="usv-card">
+                                            <div class="usv-card-head">
+                                                <lightning:icon iconName="utility:event" size="x-small" />
+                                                <span>{!$Label.c.Call_Outcome_Site_Visit_Date}</span>
+                                            </div>
+                                            <lightning:layout multipleRows="true">
+                                                <lightning:layoutItem size="6" mediumDeviceSize="3" padding="horizontal-small">
+                                                    <lightning:input aura:id="naDate" type="date" name="visitDate" label="{!$Label.c.Call_Outcome_Date}"
+                                                                     value="{!v.visitDate}" min="{!v.minDate}" required="true" onchange="{!c.handleNextActionInput}" />
+                                                </lightning:layoutItem>
+                                                <lightning:layoutItem size="6" mediumDeviceSize="3" padding="horizontal-small">
+                                                    <lightning:input aura:id="naTime" type="time" name="visitTime" label="{!$Label.c.Call_Outcome_Time}"
+                                                                     value="{!v.visitTime}" required="true" onchange="{!c.handleNextActionInput}" />
+                                                </lightning:layoutItem>
+                                                <lightning:layoutItem size="12" mediumDeviceSize="6" padding="horizontal-small">
+                                                    <!-- 2026-12-11 Basavaraju H S: any project can be chosen -->
+                                                    <lightning:combobox aura:id="naProject" name="visitProject" label="{!$Label.c.Call_Outcome_Project}"
+                                                                        value="{!v.visitProject}" options="{!v.projectOptions}" required="true"
+                                                                        placeholder="{!$Label.c.SV_Next_Action_Project_Required}"
+                                                                        onchange="{!c.handleNextActionInput}" />
+                                                </lightning:layoutItem>
+                                            </lightning:layout>
+                                        </div>
+                                    </lightning:layoutItem>
+                                    </aura:if>
+                                        </aura:iteration>
+                                    </aura:if>
+
+                                    <!-- Cancelled -->
+                                    <aura:if isTrue="{!and(not(empty(v.selectedStatus)), v.selectedStatus == v.form.cancelledStatus)}">
+                                    <lightning:layoutItem size="12" mediumDeviceSize="6" padding="horizontal-small">
+                                            <lightning:inputField fieldName="Cancellation_Reason__c" required="true" />
+                                    </lightning:layoutItem>
+                                    <lightning:layoutItem size="12" mediumDeviceSize="6" padding="horizontal-small">
+                                            <lightning:inputField fieldName="Cancelled_Date__c" />
+                                    </lightning:layoutItem>
+                                    <lightning:layoutItem size="12" padding="horizontal-small">
+                                            <lightning:inputField fieldName="Cancelled_Reason__c" />
+                                    </lightning:layoutItem>
+                                    </aura:if>
+
+                                    <!-- Rescheduled -->
+                                    <aura:if isTrue="{!and(not(empty(v.selectedStatus)), v.selectedStatus == v.form.rescheduledStatus)}">
+                                    <lightning:layoutItem size="12" mediumDeviceSize="6" padding="horizontal-small">
+                                            <lightning:inputField fieldName="Re_scheduled_Date_Time__c" required="true" value="" />
+                                    </lightning:layoutItem>
+                                    <lightning:layoutItem size="12" padding="horizontal-small">
+                                            <lightning:inputField fieldName="Reason_for_Rescheduling__c" required="true" value="" />
+                                    </lightning:layoutItem>
+                                    </aura:if>
+                                </lightning:layout>
+                            </aura:if>
+                        </div>
+                    </div>
+                </aura:if>
+            </div>
+
+            <!-- ===================== Footer ===================== -->
+            <div class="usv-footer">
+                <lightning:button label="{!$Label.c.SV_Scan_Cancel}"
+                                  onclick="{!c.handleCancel}"
+                                  disabled="{!v.isSaving}" />
+                <aura:if isTrue="{!and(not(empty(v.form)), v.form.mode != 'CLOSED')}">
+                    <lightning:button label="{!v.form.mode == 'OUTCOME' ? $Label.c.SV_Scan_Save_Outcome : $Label.c.SV_Update_Status_Save}"
+                                      type="submit"
+                                      variant="brand"
+                                      disabled="{!or(v.isSaving, v.isLoading)}" />
+                </aura:if>
+            </div>
+        </lightning:recordEditForm>
+    </div>
+</aura:component>

@@ -21,7 +21,7 @@ private class FollowUpReportServiceTest {
                           Project__c = [SELECT Id FROM Project__c LIMIT 1].Id, LeadSource = 'Website', OwnerId = UserInfo.getUserId());
         insert l;
         update new Lead(Id = l.Id, OwnerId = UserInfo.getUserId());
-        insert new Task(WhoId = l.Id, Subject = 'Call', TaskSubtype = 'Call', Status = 'Completed', OwnerId = UserInfo.getUserId());
+        insert ActivityLogService.row(l.Id, ActivityLogService.CALL, 'Call', null, null);
         insert new List<Follow_Up__c>{
             new Follow_Up__c(Lead__c = l.Id, Scheduled_Date__c = System.now().addHours(-1), Status__c = 'Planned', Follow_Up_Type__c = 'Call', OwnerId = UserInfo.getUserId()),
             new Follow_Up__c(Lead__c = l.Id, Scheduled_Date__c = System.now().addDays(1), Status__c = 'Planned', Follow_Up_Type__c = 'Call', OwnerId = UserInfo.getUserId())

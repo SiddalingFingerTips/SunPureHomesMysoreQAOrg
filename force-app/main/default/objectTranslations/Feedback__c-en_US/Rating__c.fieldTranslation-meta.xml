@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <help><!-- How satisfied are you with the project after your site visit? --></help>
+    <label><!-- Project Satisfaction --></label>
+    <name>Rating__c</name>
+    <picklistValues>
+        <masterLabel>Average – Need More Information</masterLabel>
+        <translation><!-- Average – Need More Information --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Excellent – Exceeded Expectations</masterLabel>
+        <translation><!-- Excellent – Exceeded Expectations --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Good – Considering the Project</masterLabel>
+        <translation><!-- Good – Considering the Project --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Not Satisfied – Does Not Match My Needs</masterLabel>
+        <translation><!-- Not Satisfied – Does Not Match My Needs --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Very Good – Meets My Requirements</masterLabel>
+        <translation><!-- Very Good – Meets My Requirements --></translation>
+    </picklistValues>
+</CustomFieldTranslation>

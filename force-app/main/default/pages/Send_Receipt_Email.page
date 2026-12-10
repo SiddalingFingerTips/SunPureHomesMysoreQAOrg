@@ -1,0 +1,17 @@
+<apex:page controller="ReceiptEmailSender" showHeader="false" sidebar="false">
+    <apex:form >
+        <apex:pageBlock title="Send Receipt Email">
+            <apex:pageBlockSection >
+                <apex:outputText value="Click below to send receipt email with PDF attachment." />
+            </apex:pageBlockSection>
+            
+            <apex:pageBlockButtons >
+                <apex:commandButton value="Send Email" action="{!sendEmail}" />
+            </apex:pageBlockButtons>
+            
+            <apex:pageBlockSection rendered="{!emailSent}">
+                <apex:outputText value="✅ Email sent successfully!" style="color:green; font-weight:bold;" />
+            </apex:pageBlockSection>
+        </apex:pageBlock>
+    </apex:form>
+</apex:page>

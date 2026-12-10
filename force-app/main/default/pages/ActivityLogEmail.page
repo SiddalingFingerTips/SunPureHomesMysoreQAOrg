@@ -1,0 +1,24 @@
+<apex:page controller="ActivityLogEmailController" showHeader="false" sidebar="false" standardStylesheets="false"
+           applyHtmlTag="false" applyBodyTag="false" docType="html-5.0" cache="false">
+<html>
+<head>
+    <meta charset="utf-8"/>
+    <base target="_blank"/>
+    <style>html, body { margin: 0; padding: 0; background: #ffffff; } img { max-width: 100%; }</style>
+</head>
+<body>
+    <div id="al-email"><apex:outputText value="{!html}" escape="false"/></div>
+    <script>
+        // tell the Activity tab how tall the email is, so the frame fits it (no scrollbar)
+        (function () {
+            function size() {
+                var h = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
+                window.parent.postMessage({ activityLogEmail: '{!JSENCODE($CurrentPage.parameters.id)}', height: h }, '*');
+            }
+            window.addEventListener('load', size);
+            setTimeout(size, 600);
+        })();
+    </script>
+</body>
+</html>
+</apex:page>

@@ -321,7 +321,7 @@
             <targetReference>Get_site_visit_records</targetReference>
         </connector>
     </start>
-    <status>Obsolete</status>
+    <status>Draft</status>
     <variables>
         <name>recordId</name>
         <dataType>String</dataType>

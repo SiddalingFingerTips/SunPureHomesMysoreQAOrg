@@ -94,13 +94,13 @@ public with sharing class SiteVisitDefaultService {
         for (Site_Visit__c v : [SELECT Id, Name, Lead__c, Project__c, Scheduled_Date_Time__c FROM Site_Visit__c
                                 WHERE Lead__c IN :leadIds AND Status__c IN :open WITH SYSTEM_MODE
                                 ORDER BY Scheduled_Date_Time__c DESC]) {
-            String k = LeadOpportunityService.dealKey(v.Lead__c, v.Project__c);
+            String k = visitKey(v);
             if (!existing.containsKey(k)) existing.put(k, v);
         }
         Set<String> seen = new Set<String>();
         for (Site_Visit__c v : visits) {
             if (v.Lead__c == null || !open.contains(v.Status__c)) continue;
-            String vk = LeadOpportunityService.dealKey(v.Lead__c, v.Project__c);
+            String vk = visitKey(v);
             Site_Visit__c other = existing.get(vk);
             if (other != null) {
                 v.addError(String.format(Label.SV_Open_Visit_Exists, new List<Object>{ other.Name,
@@ -110,5 +110,10 @@ public with sharing class SiteVisitDefaultService {
             }
             seen.add(vk);
         }
+    }
+
+    /** Lead + Project: the guard's own key (the deal is one per Lead; visits are one open per project). */
+    private static String visitKey(Site_Visit__c v) {
+        return String.valueOf(v.Lead__c) + '|' + String.valueOf(v.Project__c);
     }
 }

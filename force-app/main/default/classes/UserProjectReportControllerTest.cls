@@ -82,31 +82,11 @@ private class UserProjectReportControllerTest {
         ));
         insert leads;
 
-        List<Task> tasks = new List<Task>();
-        tasks.add(new Task(
-            WhoId          = leads[0].Id,
-            Subject        = 'Call',
-            Sub_Status__c  = 'RnR',
-            Status         = 'Completed'
-        ));
-        tasks.add(new Task(
-            WhoId          = leads[1].Id,
-            Subject        = 'Call',
-            Sub_Status__c  = 'Follow-Up',
-            Status         = 'Completed'
-        ));
-        tasks.add(new Task(
-            WhoId          = leads[2].Id,
-            Subject        = 'Call',
-            Sub_Status__c  = 'Poor',
-            Status         = 'Completed'
-        ));
-        tasks.add(new Task(
-            WhoId          = leads[3].Id,
-            Subject        = 'Call',
-            Sub_Status__c  = 'Interested In Site Visit',
-            Status         = 'Completed'
-        ));
+        List<Activity_Log__c> tasks = new List<Activity_Log__c>();
+        tasks.add(CallLogData.call(leads[0].Id, null, 'RnR', null, null));
+        tasks.add(CallLogData.call(leads[1].Id, null, 'Follow-Up', null, null));
+        tasks.add(CallLogData.call(leads[2].Id, null, 'Poor', null, null));
+        tasks.add(CallLogData.call(leads[3].Id, null, 'Interested In Site Visit', null, null));
         insert tasks;
     }
 
@@ -342,7 +322,7 @@ private class UserProjectReportControllerTest {
 
     @isTest
     static void testNoLeads() {
-        delete [SELECT Id FROM Task];
+        delete [SELECT Id FROM Activity_Log__c WHERE Type__c = :CallLogData.CALL];
         delete [SELECT Id FROM Lead];
 
         Test.startTest();

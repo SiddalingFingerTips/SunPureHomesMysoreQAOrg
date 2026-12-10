@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <help><!-- Share of the price part this stage covers. --></help>
+    <label><!-- Percent --></label>
+    <name>Payment_Percent__c</name>
+</CustomFieldTranslation>

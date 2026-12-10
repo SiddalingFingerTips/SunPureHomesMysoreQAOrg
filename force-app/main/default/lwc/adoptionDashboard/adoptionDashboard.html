@@ -1,0 +1,249 @@
+<template>
+    <div class="dashboard-container">
+        <!-- Header -->
+        <div class="header-row">
+            <div class="header-left">
+                <div class="header-icon">📊</div>
+                <div>
+                    <div class="header-title">Adoption Dashboard</div>
+                    <div class="header-subtitle">Salesforce &middot; Standard Users &middot; Live Data</div>
+                </div>
+            </div>
+            <div class="header-right">
+                <lightning-button-icon
+                    icon-name="utility:refresh"
+                    variant="border-filled"
+                    onclick={handleRefresh}
+                    alternative-text="Refresh"
+                    title="Refresh"
+                ></lightning-button-icon>
+                <lightning-button variant="brand" label="Export CSV" icon-name="utility:download" onclick={handleExportCsv}></lightning-button>
+            </div>
+        </div>
+
+        <template if:true={isLoading}>
+            <div class="spinner-wrap">
+                <lightning-spinner alternative-text="Loading" size="medium"></lightning-spinner>
+            </div>
+        </template>
+
+        <template if:true={error}>
+            <div class="error-panel">
+                Couldn't load the dashboard. Make sure this user has permission to query LoginHistory (View All Data).
+            </div>
+        </template>
+
+        <template if:true={data}>
+            <!-- Summary tiles -->
+            <div class="tiles-row">
+                <div class="tile tile-blue">
+                    <div class="tile-icon">👥</div>
+                    <div class="tile-label">TOTAL USERS</div>
+                    <div class="tile-value">{data.totalUsers}</div>
+                    <div class="tile-footer">All standard users</div>
+                </div>
+                <div class="tile tile-green">
+                    <div class="tile-icon">✅</div>
+                    <div class="tile-label">ACTIVE (LAST 7 DAYS)</div>
+                    <div class="tile-value">{data.activeLast7Days}</div>
+                    <div class="tile-footer">{data.adoptionRate}% adoption rate</div>
+                </div>
+                <div class="tile tile-teal">
+                    <div class="tile-icon">🕐</div>
+                    <div class="tile-label">LOGGED IN TODAY</div>
+                    <div class="tile-value">{data.loggedInToday}</div>
+                    <div class="tile-footer">As of today</div>
+                </div>
+                <div class="tile tile-orange">
+                    <div class="tile-icon">⊘</div>
+                    <div class="tile-label">NEVER LOGGED IN</div>
+                    <div class="tile-value">{data.neverLoggedIn}</div>
+                    <div class="tile-footer">Needs attention</div>
+                </div>
+                <div class="tile tile-red">
+                    <div class="tile-icon">🚫</div>
+                    <div class="tile-label">INACTIVE &gt; 30 DAYS</div>
+                    <div class="tile-value">{data.inactiveOver30}</div>
+                    <div class="tile-footer">Re-engage needed</div>
+                </div>
+            </div>
+
+            <!-- Logged in today / Idle -->
+            <div class="two-col-row">
+                <div class="panel">
+                    <div class="panel-header">✔ LOGGED IN TODAY ({data.loggedInToday})</div>
+                    <template for:each={data.loggedInTodayList} for:item="u">
+                        <div class="user-row" key={u.userId}>
+                            <div class="avatar">{u.initials}</div>
+                            <div class="user-info">
+                                <div class="user-name">{u.name}</div>
+                                <div class="user-sub">{u.profileName}</div>
+                            </div>
+                        </div>
+                    </template>
+                    <template if:false={hasLoggedInToday}>
+                        <div class="empty-state">No logins yet today.</div>
+                    </template>
+                </div>
+                <div class="panel">
+                    <div class="panel-header">⊝ IDLE — NOT LOGGED IN TODAY ({idleCount})</div>
+                    <template for:each={data.idleTodayList} for:item="u">
+                        <div class="user-row" key={u.userId}>
+                            <div class="avatar">{u.initials}</div>
+                            <div class="user-info">
+                                <div class="user-name">{u.name}</div>
+                                <div class="user-sub">{u.profileName}</div>
+                            </div>
+                        </div>
+                    </template>
+                    <template if:false={hasIdleToday}>
+                        <div class="empty-state">No idle users.</div>
+                    </template>
+                </div>
+            </div>
+
+            <!-- Charts -->
+            <div class="two-col-row">
+                <div class="panel">
+                    <div class="panel-header">LOGIN FREQUENCY — LAST 30 DAYS</div>
+                    <div class="bar-chart">
+                        <template for:each={loginFrequencyBars} for:item="bar">
+                            <div class="bar-col" key={bar.date} title={bar.label}>
+                                <div class="bar" style={bar.barStyle}></div>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+                <div class="panel">
+                    <div class="panel-header">ADOPTION BY PROFILE</div>
+                    <div class="donut-wrap">
+                        <div class="donut" style={conicGradient}></div>
+                        <div class="donut-legend">
+                            <template for:each={profileDonutSegments} for:item="seg">
+                                <div class="legend-item" key={seg.profileName}>
+                                    <span class="legend-dot" style={seg.dotStyle}></span>
+                                    {seg.profileName} ({seg.total})
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Never logged in -->
+            <template if:true={hasNeverLoggedIn}>
+                <div class="panel warning-panel">
+                    <div class="panel-header warning-header">⊘ NEVER LOGGED IN — {data.neverLoggedIn} USERS</div>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>USER</th>
+                                <th>PROFILE</th>
+                                <th>EMAIL</th>
+                                <th>CREATED DATE</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <template for:each={data.neverLoggedInList} for:item="u">
+                                <tr key={u.userId}>
+                                    <td><span class="avatar avatar-sm">{u.initials}</span> {u.name}</td>
+                                    <td>{u.profileName}</td>
+                                    <td>{u.email}</td>
+                                    <td>{u.createdDate}</td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                </div>
+            </template>
+
+            <!-- All user login activity -->
+            <div class="panel">
+                <div class="panel-header">👤 ALL USER LOGIN ACTIVITY</div>
+                <div class="filter-row">
+                    <lightning-input
+                        type="search"
+                        placeholder="Search by name or profile..."
+                        onchange={handleSearch}
+                        class="search-input"
+                        variant="label-hidden"
+                        label="Search"
+                    ></lightning-input>
+                    <lightning-combobox
+                        options={statusOptions}
+                        value={statusFilter}
+                        onchange={handleStatusFilter}
+                        class="status-select"
+                        variant="label-hidden"
+                        label="Status"
+                    ></lightning-combobox>
+                </div>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>USER</th>
+                            <th>PROFILE</th>
+                            <th>LAST LOGIN</th>
+                            <th>DAYS AGO</th>
+                            <th>LOGINS/MONTH</th>
+                            <th>STATUS</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <template for:each={filteredUsers} for:item="u">
+                            <tr key={u.userId}>
+                                <td><span class="avatar avatar-sm">{u.initials}</span> {u.name}</td>
+                                <td>{u.profileName}</td>
+                                <td>{u.lastLoginLabel}</td>
+                                <td><span class="days-ago-pill">{u.daysAgoLabel}</span></td>
+                                <td>
+                                    <div class="mini-bar-track">
+                                        <div class="mini-bar-fill" style={u.loginBarStyle}></div>
+                                    </div>
+                                    <span class="mini-bar-value">{u.loginsLastMonth}</span>
+                                </td>
+                                <td><span class={u.statusClass}>{u.status}</span></td>
+                            </tr>
+                        </template>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Adoption by profile detail -->
+            <div class="panel">
+                <div class="panel-header">👤 ADOPTION BY PROFILE — DETAIL</div>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>PROFILE</th>
+                            <th>TOTAL</th>
+                            <th>ACTIVE</th>
+                            <th>NEVER</th>
+                            <th>ADOPTION %</th>
+                            <th>STATUS</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <template for:each={profileAdoptionWithClass} for:item="p">
+                            <tr key={p.profileName}>
+                                <td>{p.profileName}</td>
+                                <td>{p.total}</td>
+                                <td>{p.active}</td>
+                                <td>{p.never}</td>
+                                <td>
+                                    <div class="adoption-bar-wrap">
+                                        <span>{p.adoptionPercent}%</span>
+                                        <div class="mini-bar-track wide">
+                                            <div class="mini-bar-fill" style={p.barStyle}></div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td><span class={p.statusClass}>{p.statusLabel}</span></td>
+                            </tr>
+                        </template>
+                    </tbody>
+                </table>
+            </div>
+        </template>
+    </div>
+</template>

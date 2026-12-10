@@ -1,0 +1,375 @@
+<apex:page showHeader="false" sidebar="false" standardStylesheets="false" applyBodyTag="false" contentType="text/html">
+<html>
+<head>
+    <meta charset="UTF-8"/>
+    <style>
+       * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+    font-size: 11px;
+}
+
+body {
+    background: #f0f0f0;
+    padding: 20px;
+}
+
+/* ── PDF BUTTON ── */
+.pdf-btn-wrapper {
+    width: 750px;
+    margin: 0 auto 10px auto;
+    text-align: right;
+}
+.pdf-btn {
+    background: #c8a84b;
+    color: #fff;
+    border: none;
+    padding: 8px 20px;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+    border-radius: 3px;
+    letter-spacing: 0.5px;
+}
+.pdf-btn:hover { background: #a8882b; }
+
+/* ── PAGE WRAPPER ── */
+.page-wrapper {
+    width: 750px;
+    margin: 0 auto;
+    border: 1px solid #000; /* changed */
+    background: #fff;
+}
+
+/* ── HEADER ── */
+.header-table {
+    width: 100%;
+    border-collapse: collapse;
+    border-bottom: 2px solid #000; /* changed */
+}
+.logo-left {
+    width: 50%;
+    border-right: 2px solid #000; /* changed */
+    text-align: center;
+    vertical-align: middle;
+    padding: 16px;
+}
+.logo-right {
+    width: 50%;
+    text-align: center;
+    vertical-align: middle;
+    padding: 16px;
+}
+
+/* ── ADDRESS BAR ── */
+.address-bar {
+    padding: 6px 10px;
+    font-size: 13px;
+    font-weight: bold;
+    border-bottom: 1px solid #000; /* added */
+}
+
+/* ── SECTION HEADER ── */
+.section-header {
+    background: #FFC000;
+    color: #000;
+    font-weight: bold;
+    padding: 5px 10px;
+    font-size: 11px;
+    letter-spacing: 0.5px;
+    border-top: 2px solid #000;
+    border-bottom: 2px solid #000;
+}
+
+/* ── DATA TABLE ── */
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    border: 1px solid #000; /* full border */
+}
+
+.data-table td {
+    padding: 5px 10px;
+    border: 1px solid #000; /* full grid lines */
+    vertical-align: middle;
+}
+
+/* ❌ REMOVE zebra → now plain colors */
+
+/* LEFT SIDE GREY */
+.data-table td.label,
+.data-table td.col-label {
+    background: #d9d9d9;
+    color: #000;
+    width: 55%;
+}
+
+/* RIGHT SIDE PEACH */
+.data-table td.value,
+.data-table td.col-amount,
+.data-table td.col-percent {
+    background: #fce4d6;
+    font-weight: bold;
+}
+
+/* ALIGNMENTS */
+.data-table td.value,
+.data-table td.col-amount {
+    text-align: right;
+}
+.data-table td.col-percent {
+    text-align: center;
+}
+
+/* COLUMN WIDTHS */
+.data-table td.col-label {
+    width: 58%;
+}
+.data-table td.col-percent {
+    width: 10%;
+}
+.data-table td.col-amount {
+    width: 32%;
+}
+
+/* TOTAL ROW */
+.total-row td {
+    background: #fff200 !important; /* bright yellow */
+    font-weight: bold;
+    color: #000;
+}
+
+/* NET VALUE ROW */
+.net-value-row td {
+    background: #ffd966 !important;
+    font-weight: bold;
+    color: #000;
+}
+
+.spacer {
+    height: 4px;
+    background: #fff;
+}
+
+/* PRINT */
+@media print {
+    body { background: #fff; padding: 0; }
+    .pdf-btn-wrapper { display: none; }
+    .page-wrapper { width: 100%; margin: 0; }
+    @page { size: A4; margin: 10mm; }
+}
+    </style>
+</head>
+<body>
+
+    <!-- PDF BUTTON -->
+    <div class="pdf-btn-wrapper">
+        <button class="pdf-btn" onclick="window.print()">&#128438; Download as PDF</button>
+    </div>
+
+<div class="page-wrapper">
+
+    <!-- HEADER - Equal 50/50 split -->
+    <table class="header-table">
+        <tr>
+            <td class="logo-left">
+                <apex:image url="{!$Resource.SunpureLogo}" style="height:110px; max-width:200px; object-fit:contain; display:block; margin:0 auto;"/>
+            </td>
+            <td class="logo-right">
+                <apex:image url="{!$Resource.rareEarthLogo}" style="height:110px; max-width:200px; object-fit:contain; display:block; margin:0 auto;"/>
+            </td>
+        </tr>
+    </table>
+
+    <!-- ADDRESS BAR -->
+  <!--  <div class="address-bar">
+        Sy. No.74/2, 74/3, 75/1, 75/2, 75/3, 75/4, 76/3, 76/4, 76/5, 79/2, 79/4, Kadlakola village, Jayapura , Hobli, Mysore.
+    </div>  -->
+
+    <!-- PLOT DETAILS -->
+    <div class="section-header">PLOT DETAILS</div>
+    <table class="data-table">
+        <tr><td class="label">Unit No.</td><td class="value">147</td></tr>
+        <tr><td class="label">Facing</td><td class="value">(30 x 50)</td></tr>
+        <tr><td class="label">Total Plot Area in Sq Mtr</td><td class="value">135.00</td></tr>
+        <tr><td class="label">Total Plot Area in Sq Ft</td><td class="value">1453.14</td></tr>
+    </table>
+
+    <div class="spacer"></div>
+
+    <!-- BUYER DETAILS 
+    <div class="section-header">BUYER DETAILS</div>
+    <table class="data-table">
+        <tr><td class="label">Applicant Name</td><td class="value">AQHIB AHMED</td></tr>
+        <tr><td class="label">Co-Applicant Name</td><td class="value"></td></tr>
+        <tr><td class="label">Booking Form</td><td class="value">TRUE</td></tr>
+        <tr><td class="label">KYC</td><td class="value">TRUE</td></tr>
+        <tr><td class="label">Date of Booking</td><td class="value">01-03-2026</td></tr>
+        <tr><td class="label">Due Date for SA</td><td class="value">16-03-2026</td></tr>
+        <tr><td class="label">Due Date for SD</td><td class="value">15-04-2026</td></tr>
+    </table>
+
+    <div class="spacer"></div>  -->
+
+    <!-- TOTAL SALE VALUE -->
+    <div class="section-header">TOTAL SALE VALUE EXCLUDING REGISTRATION &amp; STAMP DUTY</div>
+    <table class="data-table">
+        <tr>
+            <td class="col-label">Basic Value</td>
+            <td class="col-percent"></td>
+            <td class="col-amount">47,53,802</td>
+        </tr>
+        <tr>
+            <td class="col-label">Maintenance Charges</td>
+            <td class="col-percent" style="color:#555;">3,92,348</td>
+            <td class="col-amount"></td>
+        </tr>
+        <tr>
+            <td class="col-label" style="padding-left:22px; color:#666; font-style:italic;">GST @ 18% on Maintenance Charges</td>
+            <td class="col-percent" style="color:#666; font-style:italic;">70,623</td>
+            <td class="col-amount">4,62,970</td>
+        </tr>
+        <tr>
+            <td class="col-label">Corpus</td>
+            <td class="col-percent"></td>
+            <td class="col-amount">87,188</td>
+        </tr>
+        <tr class="total-row">
+            <td class="col-label">TOTAL</td>
+            <td class="col-percent"></td>
+            <td class="col-amount">53,03,961</td>
+        </tr>
+    </table>
+
+    <div class="spacer"></div>
+
+    <!-- STATUTORY DEDUCTIONS -->
+    <div class="section-header">STATUTORY DEDUCTIONS</div>
+    <table class="data-table">
+        <tr>
+            <td class="col-label">TDS U/S 194 IA (on Unit Sale)</td>
+            <td class="col-percent">1%</td>
+            <td class="col-amount">-</td>
+        </tr>
+        <tr>
+            <td class="col-label">TDS U/S 194 C (on Maintenance Charges)</td>
+            <td class="col-percent">2%</td>
+            <td class="col-amount">7,847</td>
+        </tr>
+        <tr class="total-row">
+            <td class="col-label">TOTAL</td>
+            <td class="col-percent"></td>
+            <td class="col-amount">7,847</td>
+        </tr>
+        <tr class="net-value-row">
+            <td class="col-label" style="color:#fff;">NET VALUE PAYABLE BY THE PURCHASER</td>
+            <td class="col-percent" style="color:#fff;"></td>
+            <td class="col-amount" style="color:#fff;">52,96,114</td>
+        </tr>
+    </table>
+
+    <div class="spacer"></div>
+
+    <!-- PAYMENT SCHEDULE -->
+    <div class="section-header">PAYMENT SCHEDULE</div>
+    <table class="data-table">
+        <tr>
+            <td class="col-label">&gt; ON BOOKING</td>
+            <td class="col-percent">10%</td>
+            <td class="col-amount">5,00,000</td>
+        </tr>
+        <tr>
+            <td class="col-label">&gt; ON EXECUTION OF SALE AGREEMENT</td>
+            <td class="col-percent">10%</td>
+            <td class="col-amount">5,60,792</td>
+        </tr>
+        <tr>
+            <td class="col-label">&gt; WITHIN 30 DAYS FROM THE DATE OF THE SALE AGREEMENT</td>
+            <td class="col-percent">55%</td>
+            <td class="col-amount">29,17,179</td>
+        </tr>
+        <tr>
+            <td class="col-label">&gt; TDS ON OR BEFORE EXECUTION OF THE SALE DEED</td>
+            <td class="col-percent"></td>
+            <td class="col-amount">7,847</td>
+        </tr>
+        <tr>
+            <td class="col-label">&gt; BALANCE ON OR BEFORE EXECUTION OF THE SALE DEED</td>
+            <td class="col-percent">25%</td>
+            <td class="col-amount">13,18,143</td>
+        </tr>
+        <tr class="total-row">
+            <td class="col-label">TOTAL</td>
+            <td class="col-percent"></td>
+            <td class="col-amount">53,03,961</td>
+        </tr>
+    </table>
+
+    <div class="spacer"></div>
+
+    <!-- DETAILS OF PAYMENT MADE -->
+    <div class="section-header">DETAILS OF PAYMENT MADE</div>
+    <table class="data-table">
+        <tr>
+            <td class="col-label">Bandhan Bank Chq No.000004</td>
+            <td class="col-percent">06-03-2026</td>
+            <td class="col-amount">5,00,000</td>
+        </tr>
+        <tr style="height:22px;"><td class="col-label"></td><td class="col-percent"></td><td class="col-amount"></td></tr>
+        <tr style="height:22px;"><td class="col-label"></td><td class="col-percent"></td><td class="col-amount"></td></tr>
+        <tr style="height:22px;"><td class="col-label"></td><td class="col-percent"></td><td class="col-amount"></td></tr>
+        <tr class="total-row">
+            <td class="col-label">TOTAL</td>
+            <td class="col-percent"></td>
+            <td class="col-amount">5,00,000</td>
+        </tr>
+    </table>
+
+    <div class="spacer"></div>
+
+    <!-- OUTSTANDING AS ON DATE -->
+    <div class="section-header">OUTSTANDING AS ON DATE</div>
+    <table class="data-table">
+        <tr>
+            <td class="col-label">&gt; ON BOOKING</td>
+            <td class="col-percent"></td>
+            <td class="col-amount">-</td>
+        </tr>
+        <tr>
+            <td class="col-label">&gt; ON EXECUTION OF SALE AGREEMENT</td>
+            <td class="col-percent"></td>
+            <td class="col-amount">-</td>
+        </tr>
+        <tr>
+            <td class="col-label">&gt; WITHIN 30 DAYS FROM THE DATE OF THE SALE AGREEMENT</td>
+            <td class="col-percent"></td>
+            <td class="col-amount">5,60,792</td>
+        </tr>
+        <tr>
+            <td class="col-label">&gt; WITHIN 30 DAYS FROM THE DATE OF THE SALE AGREEMENT</td>
+            <td class="col-percent"></td>
+            <td class="col-amount">29,17,179</td>
+        </tr>
+        <tr>
+            <td class="col-label">&gt; TDS ON OR BEFORE EXECUTION OF THE SALE DEED</td>
+            <td class="col-percent"></td>
+            <td class="col-amount">7,847</td>
+        </tr>
+        <tr>
+            <td class="col-label">&gt; BALANCE ON OR BEFORE EXECUTION OF THE SALE DEED</td>
+            <td class="col-percent"></td>
+            <td class="col-amount">13,18,143</td>
+        </tr>
+        <tr class="total-row">
+            <td class="col-label">TOTAL</td>
+            <td class="col-percent"></td>
+            <td class="col-amount">48,03,961</td>
+        </tr>
+    </table>
+
+</div>
+</body>
+</html>
+</apex:page>

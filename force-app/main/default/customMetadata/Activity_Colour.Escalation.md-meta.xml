@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>Escalation</label>
+    <protected>false</protected>
+    <values>
+        <field>Active__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>Colour__c</field>
+        <value xsi:type="xsd:string">#c23934</value>
+    </values>
+    <values>
+        <field>Kind__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Meaning__c</field>
+        <value xsi:type="xsd:string">Follow-up not done in time: escalated to the manager</value>
+    </values>
+    <values>
+        <field>Sort_Order__c</field>
+        <value xsi:type="xsd:double">10.0</value>
+    </values>
+    <values>
+        <field>Subject_Contains__c</field>
+        <value xsi:type="xsd:string">escalation,escalated</value>
+    </values>
+</CustomMetadata>

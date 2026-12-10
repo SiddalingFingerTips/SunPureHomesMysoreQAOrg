@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <QuickAction xmlns="http://soap.sforce.com/2006/04/metadata">
-    <description>One button to set the Site Visit Status: Completed, Cancelled or Rescheduled (replaces Mark Site Visit Completed, Cancel Site Visit and Re-schedule Site Visit).</description>
-    <flowDefinition>Site_Visit_Update_Status</flowDefinition>
+    <description>One button to set the Site Visit Status: Completed, Cancelled or Rescheduled, or to record the outcome of a visit completed by QR scan (Aura SiteVisitUpdateStatus; replaces the retired screen flows).</description>
+    <height>600</height>
     <label>Update Status</label>
+    <lightningComponent>SiteVisitUpdateStatus</lightningComponent>
     <optionsCreateFeedItem>false</optionsCreateFeedItem>
-    <type>Flow</type>
+    <type>LightningComponent</type>
+    <width>-100</width>
 </QuickAction>

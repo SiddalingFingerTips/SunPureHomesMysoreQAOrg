@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <help><!-- APARTMENT (auto): one third of Basic Value (land part, no GST). --></help>
+    <label><!-- 1/3 Land Component --></label>
+    <name>X1_3_Land_Component__c</name>
+</CustomFieldTranslation>

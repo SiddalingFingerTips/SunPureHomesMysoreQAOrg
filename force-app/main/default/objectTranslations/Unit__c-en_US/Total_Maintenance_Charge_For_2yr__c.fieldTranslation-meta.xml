@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <help><!-- VILLA (auto): Site Area x 2 x 24. --></help>
+    <label><!-- Total Maintenance Charge (For 2yr) --></label>
+    <name>Total_Maintenance_Charge_For_2yr__c</name>
+</CustomFieldTranslation>

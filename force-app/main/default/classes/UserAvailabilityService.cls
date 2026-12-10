@@ -7,8 +7,9 @@
  *    (Round_Robin_Member__c.Working__c, one toggle per user = all their active member
  *    records) and Available / Offline (User.Available__c).
  *  - A manager also sees the Round Robin members who report to them; an admin
- *    (Modify All Data, or a member of the CRM Admin group from Lead SLA Setting)
- *    sees every Round Robin member. Both can switch them.
+ *    (Modify All Data, a member of the CRM Admin group from Lead SLA Setting, or a user with
+ *    custom permission Manage_User_Availability - Sales Managers and Sales Head) sees every
+ *    Round Robin member. Both can switch them.
  *  - Leave also switches the user Offline and locks the Availability toggle;
  *    Working again switches the user back to Available.
  *  - RoundRobinService: members on Leave never get records. Among Working members
@@ -31,6 +32,8 @@ public without sharing class UserAvailabilityService {
         @AuraEnabled public Boolean available;   // Available (true) / Offline (false)
         @AuraEnabled public Boolean working;     // Working (true) / On Leave (false)
         @AuraEnabled public String updatedInfo;
+        @AuraEnabled public Date leaveFrom;      // planned leave (Round_Robin_Member__c.Leave_From__c / Leave_To__c)
+        @AuraEnabled public Date leaveTo;
     }
 
     /** Working__c picklist values of Round_Robin_Member__c. */
@@ -59,12 +62,14 @@ public without sharing class UserAvailabilityService {
         // Availability applies to every active Round Robin (Sales Coordinator and Sales Manager).
         Map<Id, String> poolByUser = new Map<Id, String>();
         Map<Id, Boolean> workingByUser = new Map<Id, Boolean>();   // false when any member record is on Leave
-        for (Round_Robin_Member__c m : [SELECT User__c, Working__c, Round_Robin__r.User_Type__c FROM Round_Robin_Member__c
+        Map<Id, Round_Robin_Member__c> leaveByUser = new Map<Id, Round_Robin_Member__c>();
+        for (Round_Robin_Member__c m : [SELECT User__c, Working__c, Leave_From__c, Leave_To__c, Round_Robin__r.User_Type__c FROM Round_Robin_Member__c
                                         WHERE Active__c = true AND Round_Robin__r.Active__c = true
                                           AND User__r.IsActive = true]) {
             String p = m.Round_Robin__r.User_Type__c;
             poolByUser.put(m.User__c, poolByUser.containsKey(m.User__c) ? poolByUser.get(m.User__c) + ', ' + p : p);
             workingByUser.put(m.User__c, isWorking(m) && workingByUser.get(m.User__c) != false);
+            if (m.Leave_To__c != null && !leaveByUser.containsKey(m.User__c)) leaveByUser.put(m.User__c, m);
         }
 
         Set<Id> ids = new Set<Id>(poolByUser.keySet());
@@ -74,6 +79,10 @@ public without sharing class UserAvailabilityService {
                               Availability_Updated_On__c, Availability_Updated_By__c
                        FROM User WHERE Id IN :ids ORDER BY Name]) {
             Member m = toMember(u, poolByUser.get(u.Id), workingByUser.get(u.Id) != false);
+            if (leaveByUser.containsKey(u.Id)) {
+                m.leaveFrom = leaveByUser.get(u.Id).Leave_From__c;
+                m.leaveTo = leaveByUser.get(u.Id).Leave_To__c;
+            }
             if (u.Id == meId) {
                 s.me = m;
             } else if (admin || u.ManagerId == meId) {
@@ -119,6 +128,74 @@ public without sharing class UserAvailabilityService {
         update stamp(new User(Id = userId, Available__c = available));
     }
 
+    // ---------------------------------------------------------------- planned leave
+
+    /**
+     * Planned leave (self, the user's manager or an admin): dates on every active member record of
+     * the user. A leave that covers today puts the user On Leave now; the daily job (UserLeaveScheduler)
+     * starts later leaves on their first day and brings the user back to Working the day after the last.
+     * Both dates blank = no planned leave (a leave already running is ended: back to Working).
+     */
+    @AuraEnabled
+    public static State setLeave(Id userId, Date leaveFrom, Date leaveTo) {
+        checkAccess(userId);
+        Date today = Date.today();
+        Boolean clearing = leaveFrom == null && leaveTo == null;
+        if (!clearing && (leaveFrom == null || leaveTo == null || leaveFrom > leaveTo || leaveTo < today)) {
+            AuraHandledException e = new AuraHandledException(Label.User_Availability_Leave_Invalid);
+            e.setMessage(Label.User_Availability_Leave_Invalid);
+            throw e;
+        }
+        List<Round_Robin_Member__c> members = memberRecords(userId, false);
+        Boolean wasPlannedLeave = false;
+        for (Round_Robin_Member__c m : members) {
+            if (m.Leave_From__c != null && m.Leave_From__c <= today && m.Leave_To__c >= today && !isWorking(m)) wasPlannedLeave = true;
+            m.Leave_From__c = leaveFrom;
+            m.Leave_To__c = leaveTo;
+        }
+        Boolean onLeaveNow = !clearing && leaveFrom <= today;
+        Boolean backNow = clearing && wasPlannedLeave;
+        for (Round_Robin_Member__c m : members) {
+            if (onLeaveNow) m.Working__c = STATUS_LEAVE;
+            else if (backNow) m.Working__c = STATUS_WORKING;
+        }
+        if (!members.isEmpty()) update members;
+        if (onLeaveNow || backNow) updateAvailability(userId, backNow);
+        return getState();
+    }
+
+    /** Daily (UserLeaveScheduler): leaves starting today begin; leaves that ended yesterday or before finish. */
+    public static void applyLeaveDates(Date today) {
+        Map<Id, Boolean> availableByUser = new Map<Id, Boolean>();
+        List<Round_Robin_Member__c> updates = new List<Round_Robin_Member__c>();
+        for (Round_Robin_Member__c m : [SELECT Id, User__c, Working__c, Leave_From__c, Leave_To__c FROM Round_Robin_Member__c
+                                        WHERE Active__c = true AND Leave_To__c != null]) {
+            if (m.Leave_To__c < today) {
+                // leave over: back to Working, dates cleared
+                updates.add(new Round_Robin_Member__c(Id = m.Id, Working__c = STATUS_WORKING, Leave_From__c = null, Leave_To__c = null));
+                availableByUser.put(m.User__c, true);
+            } else if (m.Leave_From__c != null && m.Leave_From__c <= today && isWorking(m)) {
+                updates.add(new Round_Robin_Member__c(Id = m.Id, Working__c = STATUS_LEAVE));
+                availableByUser.put(m.User__c, false);
+            }
+        }
+        if (updates.isEmpty()) return;
+        update updates;
+        Set<Id> back = new Set<Id>(), away = new Set<Id>();
+        for (Id u : availableByUser.keySet()) {
+            if (availableByUser.get(u)) back.add(u); else away.add(u);
+        }
+        if (!back.isEmpty()) updateAvailabilities(back, true);
+        if (!away.isEmpty()) updateAvailabilities(away, false);
+    }
+
+    @future
+    private static void updateAvailabilities(Set<Id> userIds, Boolean available) {
+        List<User> us = new List<User>();
+        for (Id u : userIds) us.add(stamp(new User(Id = u, Available__c = available)));
+        update us;
+    }
+
     /** Blank Working__c (members created before the field) counts as Working. */
     public static Boolean isWorking(Round_Robin_Member__c m) {
         return m.Working__c != STATUS_LEAVE;
@@ -127,7 +204,7 @@ public without sharing class UserAvailabilityService {
     /** Active member records of the user in active Round Robins (only the ones on Leave when onLeaveOnly). */
     private static List<Round_Robin_Member__c> memberRecords(Id userId, Boolean onLeaveOnly) {
         List<Round_Robin_Member__c> result = new List<Round_Robin_Member__c>();
-        for (Round_Robin_Member__c m : [SELECT Id, Working__c FROM Round_Robin_Member__c
+        for (Round_Robin_Member__c m : [SELECT Id, Working__c, Leave_From__c, Leave_To__c FROM Round_Robin_Member__c
                                         WHERE User__c = :userId AND Active__c = true AND Round_Robin__r.Active__c = true]) {
             if (!onLeaveOnly || !isWorking(m)) result.add(m);
         }
@@ -258,8 +335,12 @@ public without sharing class UserAvailabilityService {
         return m;
     }
 
+    /** Custom permission: Sales Managers / Sales Head see and switch every Round Robin member, like an admin. */
+    public static final String MANAGE_ALL_PERMISSION = 'Manage_User_Availability';
+
     @TestVisible
     private static Boolean isAdmin(Id userId) {
+        if (userId == UserInfo.getUserId() && FeatureManagement.checkPermission(MANAGE_ALL_PERMISSION)) return true;
         User u = [SELECT Profile.PermissionsModifyAllData FROM User WHERE Id = :userId];
         if (u.Profile.PermissionsModifyAllData) return true;
         String groupName = LeadSlaService.setting().CRM_Admin_Group__c;

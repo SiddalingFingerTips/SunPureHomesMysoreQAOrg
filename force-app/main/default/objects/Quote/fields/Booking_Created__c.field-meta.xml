@@ -3,6 +3,6 @@
     <fullName>Booking_Created__c</fullName>
     <defaultValue>false</defaultValue>
     <label>Booking Created</label>
-    <trackHistory>false</trackHistory>
+    <trackHistory>true</trackHistory>
     <type>Checkbox</type>
 </CustomField>

@@ -1,0 +1,430 @@
+<template>
+    <div class="dash-wrap">
+
+        <!-- ── Header ── -->
+        <div class="dash-header">
+            <div class="head-left">
+                <div class="head-logo">❌</div>
+                <div>
+                    <h1 class="dash-title">Lost Reports &amp; RnR — Management Dashboard</h1>
+                    <p class="dash-sub">Live data · <span class="live-dot"></span> Cutoff 6:30 PM → 6:30 PM (IST)
+                        <template lwc:if={asOf}>&nbsp;· as of {asOf}</template>
+                    </p>
+                </div>
+            </div>
+            <div class="head-right">
+                <div class="seg-group">
+                    <template for:each={periodButtons} for:item="p">
+                        <button key={p.value} class={p.cls} data-period={p.value} onclick={handlePeriod}>{p.label}</button>
+                    </template>
+                </div>
+                <template lwc:if={showWeekFilter}>
+                    <span class="filter-label">From</span>
+                    <input type="date" class="filter-input" value={weekFrom} onchange={handleWeekFrom} />
+                    <span class="filter-label">To</span>
+                    <input type="date" class="filter-input" value={weekTo} onchange={handleWeekTo} />
+                </template>
+                <template lwc:if={showMonthFilter}>
+                    <select class="filter-input" onchange={handleMonth}>
+                        <template for:each={monthOptions} for:item="m">
+                            <option key={m.value} value={m.value} selected={m.selected}>{m.label}</option>
+                        </template>
+                    </select>
+                    <select class="filter-input" onchange={handleYear}>
+                        <template for:each={yearOptions} for:item="y">
+                            <option key={y.value} value={y.value} selected={y.selected}>{y.label}</option>
+                        </template>
+                    </select>
+                </template>
+                <button class="refresh-btn" title="Refresh" onclick={handleRefresh}>⟳</button>
+            </div>
+            <p class="dash-window">{windowLabel}</p>
+        </div>
+
+        <template lwc:if={loadError}>
+            <div class="err-banner"><strong>Dashboard load failed:</strong>&nbsp;{loadError}</div>
+        </template>
+
+        <template lwc:if={isLoading}>
+            <div class="spinner-holder"><lightning-spinner alternative-text="Loading" size="medium"></lightning-spinner></div>
+        </template>
+
+        <template lwc:else>
+        <div class="body">
+
+            <div class="sec"><lightning-icon icon-name="utility:close" size="xx-small"></lightning-icon>Lost Reports &amp; RnR Analysis</div>
+            <div class="three">
+
+                <!-- ── Lead Loss Analysis ── -->
+                <div class="card">
+                    <div class="card-h danger">
+                        <lightning-icon icon-name="utility:error" size="xx-small"></lightning-icon>Lead Loss Analysis
+                        <button class="view-all" onclick={onDrill} data-type="leadLostTask" data-label="Lead Lost — Not Interested">View all ↗</button>
+                    </div>
+                    <template lwc:if={hasLeadLost}>
+                        <div class="loss-grid">
+                            <div class="loss-metric dd-clickable" role="button" tabindex="0" onclick={onDrill} data-type="leadLostTask" data-label="Lead Lost — Not Interested">
+                                <div class="lm-num">{leadLostCount}</div>
+                                <div class="lm-cap">Not-Interested calls · {periodTag}</div>
+                                <div class="lm-rate">{leadLostRate}% of all leads</div>
+                            </div>
+                            <div class="loss-reasons">
+                                <div class="lr-head">By reason ({periodTag})</div>
+                                <template for:each={enrichedLeadLostReasons} for:item="rs">
+                                    <div key={rs.reason} class="reason-bar-row dd-clickable" role="button" tabindex="0" onclick={onDrill} data-type="leadLostReason" data-value={rs.reason} data-label={rs.drillLabel}>
+                                        <span class="rb-label" title={rs.reason}>{rs.reason}</span>
+                                        <div class="rb-track"><div class="rb-fill" style={rs.barStyle}></div></div>
+                                        <span class="rb-count">{rs.count}</span>
+                                        <span class="rb-pct">{rs.pct}%</span>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                        <div class="loss-cats">
+                            <div class="lr-head">Lost by category</div>
+                            <template for:each={leadLostCategories} for:item="c">
+                                <div key={c.key} class="reason-bar-row cat-row">
+                                    <span class="rb-label" title={c.label}>{c.label}</span>
+                                    <div class="rb-track"><div class="rb-fill cat-fill" style={c.barStyle}></div></div>
+                                    <span class="rb-count">{c.count}</span>
+                                    <span class="rb-pct">{c.pct}%</span>
+                                </div>
+                            </template>
+                        </div>
+                        <div class="loss-foot">
+                            <template lwc:if={hasLeadLossOwner}><span class="lf-chip">⚠ Most lost by <b>{leadLossTopOwner.name}</b> ({leadLossTopOwner.count})</span></template>
+                            <template lwc:if={hasLeadLossSource}><span class="lf-chip alt">Top source <b>{leadLossTopSource.name}</b> ({leadLossTopSource.count})</span></template>
+                        </div>
+                    </template>
+                    <template lwc:if={noLeadLost}><div class="empty">No leads lost in this period ✓</div></template>
+                </div>
+
+                <!-- ── Site Visit Loss Analysis ── -->
+                <div class="card">
+                    <div class="card-h danger">
+                        <lightning-icon icon-name="utility:error" size="xx-small"></lightning-icon>Opportunity Loss Analysis
+                        <button class="view-all" onclick={onDrill} data-type="svLost" data-label="SV Lost — Opportunity Closed Lost">View all ↗</button>
+                    </div>
+                    <template lwc:if={hasSVLost}>
+                        <div class="loss-grid">
+                            <div class="loss-metric dd-clickable" role="button" tabindex="0" onclick={onDrill} data-type="svLost" data-label="SV Lost — Opportunity Closed Lost">
+                                <div class="lm-num">{svLostCount}</div>
+                                <div class="lm-cap">{periodTag}</div>
+                                <div class="lm-rate">Opportunity Closed Lost</div>
+                            </div>
+                            <div class="loss-reasons">
+                                <div class="lr-head">By reason ({periodTag})</div>
+                                <template for:each={enrichedSVLostReasons} for:item="rs">
+                                    <div key={rs.reason} class="reason-bar-row dd-clickable" role="button" tabindex="0" onclick={onDrill} data-type="svLostReason" data-value={rs.reason} data-label={rs.drillLabel}>
+                                        <span class="rb-label" title={rs.reason}>{rs.reason}</span>
+                                        <div class="rb-track"><div class="rb-fill" style={rs.barStyle}></div></div>
+                                        <span class="rb-count">{rs.count}</span>
+                                        <span class="rb-pct">{rs.pct}%</span>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                        <div class="loss-foot">
+                            <template lwc:if={hasSvLossOwner}><span class="lf-chip">⚠ Most lost by <b>{svLossTopOwner.name}</b> ({svLossTopOwner.count})</span></template>
+                        </div>
+                    </template>
+                    <template lwc:if={noSVLost}><div class="empty">No site visits lost in this period ✓</div></template>
+                </div>
+
+                <!-- ── Source — RnR · Lead Lost · SV Lost ── -->
+                <!-- <div class="card">
+                    <div class="card-h">
+                        <lightning-icon icon-name="utility:phone_portrait" size="xx-small"></lightning-icon>Source — RnR · Lead Lost · SV Lost
+                        <button class="view-all" onclick={onDrill} data-type="dispoRnr" data-label="RnR dispositioned">View all ↗</button>
+                    </div>
+                    <div class="tbl-formula">Counts are <b>per call (task)</b>, not per lead — dispositions in the selected period (5:30 PM window). <b>RnR %</b> = RnR calls ÷ all calls · <b>Lead Lost</b> = lead calls marked Not Interested (Coordinator) · <b>SV Lost</b> = Opportunity Closed Lost with a single task marked Not Interested (Manager) · counted on Task <i>Last Modified</i> within the period · click any number to open the records</div>
+                    <template lwc:if={hasSourceRnr}>
+                        <table class="tbl">
+                            <thead><tr>
+                                <th>Source</th>
+                                <th class="num-col">RnR / Calls</th>
+                                <th class="num-col">RnR %</th>
+                                <th class="num-col">Lead Lost</th>
+                                <th class="num-col">SV Lost</th>
+                            </tr></thead>
+                            <tbody>
+                                <template for:each={enrichedSourceRnr} for:item="r">
+                                    <tr key={r.source}>
+                                        <td class="dd-clickable" role="button" tabindex="0" onclick={onDrill} data-type="source" data-value={r.source} data-label={r.source}><span class="src-name">{r.source}</span></td>
+                                        <td class="num dd-clickable" role="button" tabindex="0" onclick={onDrill} data-type="srcRnr" data-value={r.source} data-label={r.rnrLabel}>{r.rnrCount}/{r.total}</td>
+                                        <td class="num dd-clickable" role="button" tabindex="0" onclick={onDrill} data-type="srcRnr" data-value={r.source} data-label={r.rnrLabel}><span class={r.rnrPctCss}>{r.rnrPct}%</span></td>
+                                        <td class="num dd-clickable" role="button" tabindex="0" onclick={onDrill} data-type="srcLeadLost" data-value={r.source} data-label={r.llLabel}>{r.leadLost}</td>
+                                        <td class="num dd-clickable" role="button" tabindex="0" onclick={onDrill} data-type="srcSvLost" data-value={r.source} data-label={r.svlLabel}>{r.svLost}</td>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </template>
+                    <template lwc:if={noSourceRnr}><div class="empty">No RnR data.</div></template>
+                </div> -->
+
+            </div>
+        </div>
+        </template>
+
+        <!-- ══════ DRILL MODAL ══════ -->
+        <template lwc:if={showDetail}>
+            <section class="dd-backdrop" onclick={closeDetail}>
+                <div class="dd-modal" onclick={stopProp} role="dialog" aria-modal="true">
+                    <div class="dd-head">
+                        <div class="dd-head-l">
+                            <lightning-icon icon-name="utility:table" size="x-small"></lightning-icon>
+                            <div>
+                                <div class="dd-title">{detailTitle}</div>
+                                <div class="dd-sub">{filteredCount} of {detailCount} records · {windowLabel}</div>
+                            </div>
+                        </div>
+                        <button class="dd-close" onclick={closeDetail} title="Close">✕</button>
+                    </div>
+                    <div class="dd-toolbar">
+                        <div class="dd-search">
+                            <lightning-icon icon-name="utility:search" size="xx-small"></lightning-icon>
+                            <input type="text" placeholder="Search name, source, owner, reason…" oninput={onDetailSearch} />
+                        </div>
+                           <button class="dd-download-btn" onclick={handleDownload} disabled={noDetailRows} title="Download as CSV">
+                            <lightning-icon icon-name="utility:download" size="xx-small"></lightning-icon>
+                            <span>Download</span>
+                        </button>
+                        <a class="dd-hidden-anchor" style="display:none;"></a>
+                    </div>
+                    <div class="dd-body">
+                        <template lwc:if={detailLoading}>
+                            <div class="dd-loader"><lightning-spinner alternative-text="Loading" size="small"></lightning-spinner></div>
+                        </template>
+                        <template lwc:if={hasDetailError}><div class="dd-error">⚠ {detailError}</div></template>
+                        <template lwc:if={hasDetailRows}>
+                            <table class="dd-tbl">
+                                <thead><tr><th>Name</th><th>Source</th><th>Status</th><th>Owner</th><th>Reason / Remarks</th><th>Date</th><th></th></tr></thead>
+                                <tbody>
+                                    <template for:each={filteredDetailRows} for:item="r">
+                                        <tr key={r.id}>
+                                            <td class="dd-name">{r.name}</td>
+                                            <td><span class="dd-chip">{r.sourceShow}</span></td>
+                                            <td>{r.statusShow}</td>
+                                            <td>{r.ownerShow}</td>
+                                            <td class="dd-extra">{r.extraShow}</td>
+                                            <td class="dd-date">{r.dateShow}</td>
+                                            <td><template lwc:if={r.recordUrl}><a href={r.recordUrl} target="_blank" class="dd-open" title="Open record">↗</a></template></td>
+                                        </tr>
+                                    </template>
+                                </tbody>
+                            </table>
+                        </template>
+                        <template lwc:if={noDetailRows}><div class="dd-empty">No records found for this metric.</div></template>
+                    </div>
+                </div>
+            </section>
+        </template>
+
+
+    <!-- ── BY TEAM MEMBER ── -->
+                <div class="section-row slds-m-top_large">
+                    <span class="section-bar"></span>
+                    <span class="section-icon">👥</span>
+                    <!-- <span class="section-head">BY TEAM MEMBER — RNR &amp; NOT INTERESTED (SALES COORDINATOR) · SV LOST (SALES MANAGER)</span> -->
+                    <span class="section-head">BY TEAM MEMBER — RNR &amp; NOT INTERESTED (SALES COORDINATOR)</span><!-- · SV LOST (SALES MANAGER) -->
+                    <span class="section-rule"></span>
+                </div>
+
+                <div class="perf-card">
+                    <div class="tab-row">
+                        <template for:each={byTabs} for:item="tb">
+                            <button key={tb.value} class={tb.cls} data-tab={tb.value} onclick={handleByTab}>{tb.label}</button>
+                        </template>
+                    </div>
+
+                    <template lwc:if={showByCoord}>
+                        <div class="owner-cards">
+                            <div class="owner-card">
+                                <div class="owner-card-head">
+                                    <span class="owner-card-title">MAX RNR · SALES COORDINATOR</span>
+                                    <span class="period-pill">{periodPill}</span>
+                                </div>
+                                <template for:each={rnrByOwner} for:item="o">
+                                    <div key={o.key} class="owner-line">
+                                        <span class="owner-name">{o.name}</span>
+                                        <span class={o.countCls}>{o.count}</span>
+                                    </div>
+                                </template>
+                            </div>
+                            <div class="owner-card">
+                                <div class="owner-card-head">
+                                    <span class="owner-card-title">MAX NOT INTERESTED · SALES COORDINATOR</span>
+                                    <span class="period-pill">{periodPill}</span>
+                                </div>
+                                <template for:each={notIntByOwner} for:item="o">
+                                    <div key={o.key} class="owner-line">
+                                        <span class="owner-name">{o.name}</span>
+                                        <span class={o.countCls}>{o.count}</span>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                    </template>
+<!-- 
+                    <template lwc:if={showByMgr}>
+                        <div class="owner-cards">
+                            <div class="owner-card">
+                                <div class="owner-card-head">
+                                    <span class="owner-card-title">SV LOST · SALES MANAGER</span>
+                                    <span class="period-pill">{periodPill}</span>
+                                </div>
+                                <template for:each={svLostByOwner} for:item="o">
+                                    <div key={o.key} class="owner-line">
+                                        <span class="owner-name">{o.name}</span>
+                                        <span class={o.countCls}>{o.count}</span>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                    </template> -->
+                </div>
+
+                                <!-- ══════ ATTENTION — ESCALATIONS ══════ -->
+                <template lwc:if={isEscToday}>
+                <div class="section-row">
+                    <span class="section-bar"></span>
+                    <span class="section-icon">⚠️</span>
+                    <span class="section-head">ATTENTION — ESCALATIONS</span>
+                    <span class="section-rule"></span>
+                </div>
+                <div class="card esc-card" style="margin-bottom:12px">
+                    <div class="team-tab-bar">
+                        <button class={attnCoordCss} onclick={onAttnCoord}>Sales Coordinator</button>
+                        <button class={attnMgrCss}   onclick={onAttnMgr}>Sales Manager</button>
+                    </div>
+                    <div class="al-tab-bar">
+                        <template lwc:if={isAttnCoord}>
+                            <button class={alertNCCss} onclick={onAlertNC}>Not Contacted<span class="al-tab-badge al-red">{ncTotal}</span></button>
+                        </template>
+                        <button class={alertFUCss} onclick={onAlertFU}>Follow-up Due Today<span class="al-tab-badge al-amber">{fuTotal}</span></button>
+                        <button class={alertODCss} onclick={onAlertOD}>Overdue Follow-ups<span class="al-tab-badge al-orange">{odTotal}</span></button>
+                        <template lwc:if={isAttnCoord}>
+                            <button class={alertMCCss} onclick={onAlertMC}>Calls Missed Today<span class="al-tab-badge al-orange">{mcTotal}</span></button>
+                        </template>
+                    </div>
+
+                    <div style="display:flex;justify-content:flex-end;padding:8px 4px 0">
+                        <button class="view-all" onclick={onEscViewAll}>View all ↗</button>
+                    </div>
+
+                    <template lwc:if={hasAlertBuckets}>
+                        <div class="al-section">
+                            <div class="al-section-title">Severity / SLA buckets</div>
+                            <div class="bkt-chips bkt-chips-4">
+                                <template for:each={alertBuckets} for:item="b">
+                                    <div key={b.label} class={b.chipClass}>
+                                        <span class="bkt-chip-num">{b.count}</span>
+                                        <span class="bkt-chip-lbl">{b.label}</span>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                    </template>
+
+                    <template lwc:if={hasAlertOwners}>
+                        <div class="al-section">
+                            <div class="al-section-title">{alertOwnerTitle}</div>
+                            <template for:each={alertOwners} for:item="o">
+                                <div key={o.name} class={o.rowClass}>
+                                    <div class="av av-sm" style={o.avStyle}>{o.initials}</div>
+                                    <span class="own-name">{o.name}</span>
+                                    <span class="own-subtitle">{o.subtitle}</span>
+                                    <span class={o.badgeClass}>{o.count}</span>
+                                </div>
+                            </template>
+                        </div>
+                    </template>
+
+                    <template lwc:if={hasAlertRecords}>
+                        <div class="al-section al-section-last">
+                            <div class="al-section-title">Top 3 — most urgent</div>
+                            <template for:each={alertRecords} for:item="r">
+                                <div key={r.id} class="rec-row">
+                                    <span class={r.dotClass}></span>
+                                    <div class="rec-body">
+                                        <div class="rec-name">{r.leadName}</div>
+                                        <div class="rec-meta">{r.source} · {r.owner}</div>
+                                    </div>
+                                    <span class={r.ageClass}>{r.ageLabel}</span>
+                                </div>
+                            </template>
+                        </div>
+                    </template>
+
+                    <template lwc:if={noAlertRecords}>
+                        <div class="al-ok">{alertOkLabel}</div>
+                    </template>
+                </div>
+                </template>
+
+                        <!-- ── Escalation drill modal (View all) ── -->
+        <template lwc:if={escDrillOpen}>
+            <div class="drill-backdrop" onclick={closeEscDrill}>
+                <div class="drill-panel" onclick={stopProp}>
+                    <div class="drill-head drill-head-dark">
+                        <div>
+                            <span class="drill-title">{escDrillTitle}</span>
+                            <p class="drill-sub">{escDrillCountLabel} · {windowLabel}</p>
+                        </div>
+                        <button class="drill-close" onclick={closeEscDrill}>✕</button>
+                    </div>
+                    <div class="drill-search-wrap">
+                        <input type="text" class="drill-search" placeholder="Search name, phone, source, owner, project…"
+                               value={escDrillSearch} oninput={onEscDrillSearch} />
+                        <button class="drill-download-btn" onclick={handleEscDrillDownload} disabled={escDrillEmpty} title="Download as CSV">
+                            <lightning-icon icon-name="utility:download" size="xx-small"></lightning-icon>
+                            <span>Download</span>
+                        </button>
+                        <a class="esc-drill-hidden-anchor" style="display:none;"></a>
+                    </div>
+
+                    <template lwc:if={escDrillLoading}>
+                        <div class="spinner-holder"><lightning-spinner alternative-text="Loading" size="small"></lightning-spinner></div>
+                    </template>
+                    <template lwc:elseif={escDrillError}>
+                        <p class="split-empty">⚠ {escDrillError}</p>
+                    </template>
+                    <template lwc:elseif={escDrillEmpty}>
+                        <p class="split-empty">No records found for this selection.</p>
+                    </template>
+                    <template lwc:else>
+                        <div class="drill-body">
+                            <table class="drill-table-l">
+                                <thead><tr>
+                                    <th>NAME</th><th>PHONE</th><th>PROJECT</th><th>CITY</th>
+                                    <th>SOURCE</th><th>STATUS</th><th>RESPONSE</th><th>OWNER</th><th>DATE</th><th></th>
+                                </tr></thead>
+                                <tbody>
+                                    <template for:each={escDrillRows} for:item="r">
+                                        <tr key={r.key}>
+                                            <td class="strong-cell">{r.name}</td>
+                                            <td>{r.phoneShow}</td>
+                                            <td>{r.projShow}</td>
+                                            <td>{r.cityShow}</td>
+                                            <td><span class="src-pill">{r.sourceShow}</span></td>
+                                            <td>{r.statusShow}</td>
+                                            <td>{r.respShow}</td>
+                                            <td>{r.ownerShow}</td>
+                                            <td>{r.dateShow}</td>
+                                            <td>
+                                                <template lwc:if={r.recUrl}><a href={r.recUrl} target="_blank" class="rec-open" title="Play recording">▶</a></template>
+                                                <template lwc:if={r.recordUrl}><a href={r.recordUrl} target="_blank" class="rec-open" title="Open record">↗</a></template>
+                                            </td>
+                                        </tr>
+                                    </template>
+                                </tbody>
+                            </table>
+                        </div>
+                    </template>
+                </div>
+            </div>
+        </template>
+
+            </div>  
+        </template>

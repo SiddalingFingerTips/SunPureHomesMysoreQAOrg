@@ -1,0 +1,237 @@
+<template>
+    <div class="dashboard">
+        <header class="dashboard-header">
+            <div class="header-text">
+                <p class="eyebrow">Finance</p>
+                <h1>Finance Dashboard</h1>
+                <p class="subtitle">Closures, sales-rep-wise, for the month</p>
+            </div>
+            <div class="header-actions">
+                <div class="header-actions-row">
+                    <div class="mode-toggle">
+                        <button type="button" class={monthToggleClass} data-mode="month" onclick={handleModeChange}>Month</button>
+                        <button type="button" class={quarterToggleClass} data-mode="quarter" onclick={handleModeChange}>Quarter</button>
+                    </div>
+
+                    <template if:true={isMonthMode}>
+                        <div class="month-picker">
+                            <label for="month-picker-input">Month</label>
+                            <input
+                                id="month-picker-input"
+                                type="month"
+                                value={monthInputValue}
+                                onchange={handleMonthChange}>
+                        </div>
+                    </template>
+
+                    <template if:true={isQuarterMode}>
+                        <div class="quarter-picker">
+                            <label for="quarter-select">Quarter</label>
+                            <div class="quarter-picker-inputs">
+                                <select id="quarter-select" value={quarterValue} onchange={handleQuarterValueChange}>
+                                    <template for:each={quarterOptions} for:item="q">
+                                        <option key={q.value} value={q.value}>{q.label}</option>
+                                    </template>
+                                </select>
+                                <input
+                                    type="number"
+                                    class="quarter-year-input"
+                                    value={quarterYear}
+                                    onchange={handleQuarterYearChange}>
+                            </div>
+                        </div>
+                    </template>
+
+                    <button
+                        class="refresh-btn"
+                        type="button"
+                        onclick={handleRefresh}
+                        disabled={isLoading}
+                        title="Refresh">
+                        <lightning-icon icon-name="utility:refresh" size="x-small" class={refreshIconClass}></lightning-icon>
+                        <span>{refreshLabel}</span>
+                    </button>
+                </div>
+                <template if:true={lastUpdated}>
+                    <p class="last-updated">Updated at {lastUpdated}</p>
+                </template>
+            </div>
+        </header>
+
+        <template if:true={isLoading}>
+            <div class="loading-row">
+                <lightning-spinner alternative-text="Loading" size="small"></lightning-spinner>
+            </div>
+        </template>
+
+        <template if:true={hasError}>
+            <div class="error-banner">{errorMessage}</div>
+        </template>
+
+        <!-- ================= CLOSURES ================= -->
+        <section class="panel">
+            <div class="panel-heading">
+                <h2>Closures</h2>
+                <span class="panel-caption">Target against actual bookings. Click a row to expand.</span>
+
+            </div>
+
+
+
+
+            <div class="kpi-row">
+                <div class="kpi-tile">
+                    <span class="kpi-label">Target</span>
+                    <span class="kpi-value">{closureTotals.targetCount}</span>
+                    <span class="kpi-sub"><lightning-formatted-number value={closureTotals.targetValue} format-style="currency" currency-display-as="symbol"></lightning-formatted-number></span>
+                </div>
+                <div class="kpi-tile">
+                    <span class="kpi-label">Actual</span>
+                    <span class="kpi-value">{closureTotals.actualCount}</span>
+                    <span class="kpi-sub"><lightning-formatted-number value={closureTotals.actualValue} format-style="currency" currency-display-as="symbol"></lightning-formatted-number></span>
+                </div>
+                <div class="kpi-tile">
+                    <span class="kpi-label">Surplus / Shortfall</span>
+                    <span class={closureDiffValueClass}>{closureDiffCount}</span>
+                    <span class="kpi-sub"><lightning-formatted-number value={closureDiffValue} format-style="currency" currency-display-as="symbol"></lightning-formatted-number></span>
+                </div>
+            </div>
+            <div class="panel-toolbar">
+                <button type="button" class="view-all" onclick={onExpandAllToggle}>{expandAllLabel}</button>
+            </div>
+
+            <!-- ===== Accordion list (one card per Sales Rep) ===== -->
+            <div class="cls-proj-list">
+                <template for:each={closureData} for:item="row">
+                    <div key={row.ownerId} class="cls-proj">
+                        <div class="cls-proj-head" role="button" tabindex="0" data-id={row.ownerId}
+                            onclick={toggleClosureRow}>
+                            <span class="cls-chev">{row.chevron}</span>
+                            <span class="cls-proj-name">{row.ownerName}</span>
+
+                            <span class="cls-proj-kpis">
+                                <span class="cls-kpi-col">
+                                    <span class="cls-kpi-label">Target No's</span>
+                            <span class="cls-kpi-val">{row.targetCount}</span>
+                            </span>
+                            <span class="cls-kpi-col">
+                                    <span class="cls-kpi-label">Target Value</span>
+                            <span class="cls-kpi-val">
+                                        <lightning-formatted-number value={row.targetValue} format-style="currency" currency-display-as="symbol"></lightning-formatted-number>
+                                    </span>
+                            </span>
+                            <span class="cls-kpi-col">
+                                    <span class="cls-kpi-label">Actual No's</span>
+                            <span class="cls-kpi-val grn">{row.actualCount}</span>
+                            </span>
+                            <span class="cls-kpi-col">
+                                    <span class="cls-kpi-label">Actual Value</span>
+                            <span class="cls-kpi-val grn">
+                                        <lightning-formatted-number value={row.actualValue} format-style="currency" currency-display-as="symbol"></lightning-formatted-number>
+                                    </span>
+                            </span>
+                            <span class="cls-kpi-col">
+                                    <span class="cls-kpi-label">Surplus/Shortfall No's</span>
+                            <span class={row.diffValClass}>{row.diffCount}</span>
+                            </span>
+                            <span class="cls-kpi-col">
+                                    <span class="cls-kpi-label">Surplus/Shortfall Value</span>
+                            <span class={row.diffValClass}>
+                                        <lightning-formatted-number value={row.diffValue} format-style="currency" currency-display-as="symbol"></lightning-formatted-number>
+                                    </span>
+                            </span>
+                            </span>
+                        </div>
+
+                        <template if:true={row.expanded}>
+                            <div class="cls-proj-body">
+                                <template if:true={row.detailLoading}>
+                                    <lightning-spinner alternative-text="Loading" size="x-small"></lightning-spinner>
+                                </template>
+
+                                <template if:true={row.detailError}>
+                                    <div class="error-banner">{row.detailError}</div>
+                                </template>
+
+                                <template if:false={row.detailLoading}>
+                                    <template if:true={row.detailRows.length}>
+                                        <div class="cls-scroll">
+                                            <table class="tbl cls-tbl">
+                                                <thead>
+                                                    <tr>
+                                                        <th rowspan="2">Project</th>
+                                                        <th rowspan="2">Unit No</th>
+                                                        <th rowspan="2">Customer Name</th>
+                                                        <th colspan="3" class="grp-target">Target</th>
+                                                        <th colspan="3" class="grp-actual">Actual</th>
+                                                        <th colspan="3" class="grp-surplus">Surplus</th>
+                                                    </tr>
+                                                    <tr>
+                                                        <th class="num grp-target">Old O/S</th>
+                                                        <th class="num grp-target">New Booking</th>
+                                                        <th class="num grp-target">Total</th>
+                                                        <th class="num grp-actual">Old O/S</th>
+                                                        <th class="num grp-actual">New Booking</th>
+                                                        <th class="num grp-actual">Total</th>
+                                                        <th class="num grp-surplus">Old O/S</th>
+                                                        <th class="num grp-surplus">New Booking</th>
+                                                        <th class="num grp-surplus">Total</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <template for:each={row.pagedDetailRows} for:item="d">
+                                                        <tr key={d.bookingId}>
+                                                            <td>{d.projectName}</td>
+                                                            <td>{d.unitNo}</td>
+                                                            <td>{d.customerName}</td>
+                                                            <td class="num">{d.targetOldOs}</td>
+                                                            <td class="num">{d.targetNewBooking}</td>
+                                                            <td class="num">{d.targetTotal}</td>
+                                                            <td class="num">{d.actualOldOs}</td>
+                                                            <td class="num">{d.actualNewBooking}</td>
+                                                            <td class="num">{d.actualTotal}</td>
+                                                            <td class="num">{d.surplusOldOs}</td>
+                                                            <td class="num">{d.surplusNewBooking}</td>
+                                                            <td class="num">{d.surplusTotal}</td>
+                                                        </tr>
+                                                    </template>
+                                                </tbody>
+                                            </table>
+
+                                            <template if:true={row.detailShowPagination}>
+                                                <div class="cls-pagination-bar">
+                                                    <span class="cls-pagination-label">{row.detailPaginationLabel}</span>
+                                                    <div class="cls-pagination-controls">
+                                                        <button
+                                                            type="button"
+                                                            class="cls-page-btn"
+                                                            data-id={row.ownerId}
+                                                            disabled={row.detailIsFirstPage}
+                                                            onclick={handleDetailPrevPage}>
+                                                            Previous
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            class="cls-page-btn"
+                                                            data-id={row.ownerId}
+                                                            disabled={row.detailIsLastPage}
+                                                            onclick={handleDetailNextPage}>
+                                                            Next
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </template>
+                                        </div>
+                                    </template>
+                                    <template if:false={row.detailRows.length}>
+                                        <p class="modal-empty">No project data found for this Sales Rep this month.</p>
+                                    </template>
+                                </template>
+                            </div>
+                        </template>
+                    </div>
+                </template>
+            </div>
+        </section>
+    </div>
+</template>

@@ -1,0 +1,234 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   mgmtSourceMatrixDashboard.css
+   Source-Wise Performance — Project wise (split from Admin Dashboard)
+   Header/filter chrome matches the sibling Mgmt tabs; .sec/.card/.tbl and the
+   full .psm-* blocks are lifted verbatim from adminDashboard.css so the
+   rendering is identical to the source section.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+* { box-sizing: border-box; }
+
+/* ═══ page ═══ */
+.dash-wrap        { background:#f6f8fb; padding:0 1rem 1.5rem 1rem;
+                    font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; }
+
+/* ═══ dark header banner ═══ */
+.dash-header      { background:linear-gradient(135deg,#141c33 0%,#1c2747 100%);
+                    color:#fff; border-radius:.75rem; padding:1.1rem 1.4rem;
+                    display:flex; justify-content:space-between; align-items:center;
+                    flex-wrap:wrap; gap:.75rem; margin-top:1rem;
+                    box-shadow:0 8px 20px rgba(15,23,50,.25); }
+.head-left        { display:flex; align-items:center; gap:.8rem; }
+.head-logo        { width:2.4rem; height:2.4rem; border-radius:50%; background:#2c3a63;
+                    display:flex; align-items:center; justify-content:center;
+                    font-size:1.2rem; color:#7ea2ff; }
+.dash-title       { font-size:1.25rem; font-weight:700; color:#fff; line-height:1.2; }
+.dash-sub         { font-size:.78rem; color:#aeb9d6; margin-top:.2rem; }
+.live-dot         { display:inline-block; width:.5rem; height:.5rem; border-radius:50%;
+                    background:#39d98a; margin:0 .15rem; }
+.dash-window      { flex-basis:100%; font-size:.78rem; color:#8fa0c4; margin-top:.4rem; }
+
+.head-right       { display:flex; align-items:center; gap:.6rem; flex-wrap:wrap; }
+.seg-group        { display:flex; background:#2a3557; border-radius:.6rem; padding:.2rem; }
+.seg-btn          { border:0; background:transparent; color:#c3cce4; font-size:.85rem;
+                    font-weight:600; padding:.45rem 1.1rem; border-radius:.45rem;
+                    cursor:pointer; transition:all .15s ease; }
+.seg-btn:hover    { color:#fff; }
+.seg-btn-active   { background:#5568d8; color:#fff;
+                    box-shadow:0 2px 6px rgba(85,104,216,.5); }
+.refresh-btn      { border:0; background:#2a3557; color:#c3cce4; width:2.3rem; height:2.3rem;
+                    border-radius:.55rem; font-size:1.05rem; cursor:pointer; }
+.refresh-btn:hover{ color:#fff; background:#374470; }
+
+.filter-label     { font-size:.75rem; font-weight:600; color:#aeb9d6; }
+.filter-input     { border:0; background:#2a3557; color:#e6eaf6; font-size:.82rem;
+                    font-weight:600; padding:.45rem .7rem; border-radius:.55rem;
+                    outline:none; cursor:pointer; }
+.filter-input:hover { background:#374470; }
+.filter-input option { color:#17233d; background:#fff; }
+
+/* ═══ error / spinner ═══ */
+.err-banner       { background:#fdecea; color:#b3261e; border:1px solid #f5c6c0;
+                    border-radius:.5rem; padding:.8rem 1rem; margin-top:1rem; font-size:.85rem; }
+.spinner-holder   { position:relative; height:10rem; }
+
+/* ═══ section header (from adminDashboard.css .sec) ═══ */
+.sec {
+  position: relative;
+  font-size: 11px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase;
+  color: #1E293B; margin: 24px 0 12px; display: flex; align-items: center; gap: 9px;
+}
+.sec::before {
+  content: ''; width: 5px; height: 17px; border-radius: 4px;
+  background: linear-gradient(180deg, #818CF8, #6366F1);
+  box-shadow: 0 2px 8px rgba(99,102,241,.5);
+}
+.sec lightning-icon {
+  --sds-c-icon-color-foreground-default: #4F46E5;
+  background: linear-gradient(135deg, #EEF2FF, #E0E7FF);
+  border-radius: 9px; padding: 5px;
+  box-shadow: inset 0 0 0 1px rgba(99,102,241,.18), 0 2px 6px -2px rgba(99,102,241,.3);
+}
+.sec::after {
+  content: ''; flex: 1; height: 1.5px;
+  background: linear-gradient(90deg, #DCE3EC, transparent);
+}
+
+/* ═══ cards (from adminDashboard.css .card) ═══ */
+.card {
+  background: #fff;
+  border: 1px solid rgba(226,232,240,.9);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 1px 2px rgba(15,23,42,.04), 0 10px 30px -18px rgba(30,41,59,.28);
+  transition: transform .18s cubic-bezier(.22,.61,.36,1), box-shadow .18s;
+}
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 2px 6px rgba(15,23,42,.05), 0 26px 50px -26px rgba(79,70,229,.34);
+}
+.card-h {
+  padding: 11px 14px; border-bottom: 1px solid #EEF2F7;
+  font-size: 11px; font-weight: 700; color: #0F172A;
+  display: flex; align-items: center; gap: 7px;
+  background: linear-gradient(180deg, rgba(255,255,255,.9), rgba(244,247,251,.85));
+  text-transform: uppercase; letter-spacing: .5px;
+}
+.card-h lightning-icon { --sds-c-icon-color-foreground-default: #475569; }
+
+/* ═══ tables (from adminDashboard.css .tbl) ═══ */
+.tbl { width: 100%; border-collapse: collapse; font-size: 12px; }
+.tbl th {
+  padding: 11px 15px; text-align: left; font-size: 10px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .5px; color: #64748B;
+  background: linear-gradient(180deg,#FBFCFE,#F2F5F9);
+  border-bottom: 1.5px solid #E2E8F0;
+}
+.tbl th.num-col { text-align: right; }
+.tbl td {
+  padding: 13px 15px; border-bottom: 1px solid #F1F5F9; color: #0F172A;
+  vertical-align: middle; transition: background .15s;
+}
+.tbl tr:last-child td { border-bottom: none; }
+.tbl tbody tr:nth-child(even) td { background: rgba(248,250,252,.55); }
+.tbl tbody tr:hover td { background: #EEF2FF; }
+.num { font-weight: 600; font-size: 13.5px; text-align: right; font-variant-numeric: tabular-nums; }
+.grn { color: #047857; }
+.blue { color: #1D4ED8; }
+.empty { padding: 18px; font-size: 12px; color: #94A3B8; text-align: center; font-style: italic; }
+
+/* ═══ "View all" / Expand-all pill (from adminDashboard.css .view-all) ═══ */
+.view-all {
+  margin-left: auto;
+  border: 1px solid #C7D2FE;
+  background: #EEF2FF;
+  color: #4338CA;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .3px;
+  text-transform: none;
+  padding: 3px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all .15s;
+  box-shadow: 0 2px 8px -3px rgba(99,102,241,.4);
+}
+.view-all:hover {
+  background: linear-gradient(135deg,#818CF8,#6366F1);
+  color: #fff; border-color: transparent;
+  box-shadow: 0 3px 10px rgba(79,70,229,.3);
+}
+
+/* ═══════════ SOURCE-WISE MATRIX — sources as rows, metrics as columns ═══════════
+   (verbatim from adminDashboard.css) */
+.psm-card { padding: 0; }
+
+.psm-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.psm-tbl {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+/* sticky first column (Source label) so metric values stay aligned while scrolling */
+.psm-tbl thead th:first-child,
+.psm-tbl tbody td:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  background: #fff;
+  box-shadow: 1px 0 0 #E2E8F0;
+  text-align: left;
+}
+.psm-tbl thead th:first-child { z-index: 3; background: #F8FAFC; }
+
+.psm-metric { font-weight: 600; color: #334155; white-space: nowrap; }
+
+/* percent columns (Lead→SV %, SV→Sale %) get a subtle tint */
+.psm-tbl td.psm-pct { background: #FAFAF9; font-style: italic; color: #475569; }
+
+/* Total row pinned visually at the bottom of each table */
+.psm-total-row td {
+  font-weight: 700;
+  color: #1E293B;
+  background: #F1F5F9;
+  border-top: 2px solid #CBD5E1;
+}
+.psm-total-row td.psm-pct { background: #E2E8F0; }
+.psm-total-row td:first-child { background: #F1F5F9; }
+
+/* project accordion */
+.psm-proj-list { display: flex; flex-direction: column; gap: 8px; }
+
+.psm-proj {
+  border: 1px solid #E2E8F0;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #fff;
+}
+
+.psm-proj-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  cursor: pointer;
+  background: #F8FAFC;
+  user-select: none;
+}
+.psm-proj-head:hover { background: #F1F5F9; }
+
+.psm-chev { font-size: 12px; color: #64748B; width: 12px; flex-shrink: 0; }
+.psm-proj-name { font-weight: 700; color: #1E293B; flex-shrink: 0; }
+
+.psm-proj-kpis {
+  margin-left: auto;
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.psm-kpi { font-size: 12px; color: #64748B; white-space: nowrap; }
+.psm-kpi b { color: #1E293B; font-size: 13px; }
+.psm-kpi.grn b  { color: #15803D; }
+.psm-kpi.blue b { color: #1D4ED8; }
+/* ═══ download button ═══ */
+.card-h { position: relative; }
+.psm-download-btn {
+  margin-left: auto; display: flex; align-items: center; gap: .35rem;
+  border: 1px solid #C7D2FE; background: #EEF2FF; color: #4338CA;
+  font-size: 10px; font-weight: 700; letter-spacing: .3px;
+  padding: 4px 10px; border-radius: 999px; cursor: pointer;
+  font-family: inherit; transition: all .15s;
+}
+.psm-download-btn lightning-icon { --sds-c-icon-color-foreground-default: #4338CA; }
+.psm-download-btn:hover { background: linear-gradient(135deg,#818CF8,#6366F1); color: #fff; border-color: transparent; }
+.psm-download-btn:hover lightning-icon { --sds-c-icon-color-foreground-default: #fff; }
+
+.psm-proj-head { position: relative; }
+.psm-download-btn-sm { padding: 4px 6px; flex-shrink: 0; margin-left: 8px; }

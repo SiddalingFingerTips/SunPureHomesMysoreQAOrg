@@ -1,0 +1,144 @@
+<apex:page controller="UserProjectReportController"
+           renderAs="pdf"
+           applyBodyTag="false"
+           showHeader="false"
+           sidebar="false">
+
+    <head>
+        <style>
+            @page {
+                size: landscape;
+                margin: 15mm;
+            }
+            body {
+                font-family: Arial, sans-serif;
+                font-size: 7px;
+                margin: 0;
+            }
+            h2 {
+                text-align: center;
+                font-size: 13px;
+                margin-bottom: 2px;
+                color: #1a3c6e;
+            }
+            p.sub {
+                text-align: center;
+                font-size: 7px;
+                color: #555;
+                margin-top: 0;
+                margin-bottom: 10px;
+            }
+            table {
+                width: 100%;
+                border-collapse: collapse;
+                table-layout: fixed; /* ✅ forces equal column widths, prevents cramping */
+            }
+            /* ✅ Fixed widths: User + Status wider, project cols equal, Total narrow */
+            col.col-user   { width: 10%; }
+            col.col-status { width: 10%; }
+            col.col-proj   { width: 7%;  }
+            col.col-total  { width: 6%;  }
+
+            th {
+                background-color: #1a3c6e;
+                color: white;
+                padding: 4px 2px;
+                text-align: center;
+                font-size: 6.5px;
+                border: 1px solid #ccc;
+                word-wrap: break-word;   /* ✅ wraps long project names cleanly */
+                vertical-align: middle;
+            }
+            td {
+                border: 1px solid #ccc;
+                padding: 3px 2px;
+                text-align: center;
+                font-size: 6.5px;
+                word-wrap: break-word;
+                vertical-align: middle;
+            }
+            .left {
+                text-align: left;
+                padding-left: 4px;
+            }
+            .user-name {
+                font-weight: bold;
+                color: #1a3c6e;
+            }
+            /* ✅ Top border to visually group rows per user */
+            .user-first-row td {
+                border-top: 2px solid #1a3c6e;
+            }
+            /* ✅ Totals footer */
+            .totals-row td {
+                background-color: #e8f0fe;
+                font-weight: bold;
+                border-top: 2px solid #1a3c6e;
+            }
+        </style>
+    </head>
+
+    <body>
+        <h2>User Project Report</h2>
+        <p class="sub">
+            Reporting Window: 5:30 PM to 5:30 PM &nbsp;|&nbsp;
+            Generated: <apex:outputText value="{!NOW()}" />
+        </p>
+
+        <table>
+            <!-- ✅ colgroup controls column widths consistently -->
+            <colgroup>
+                <col class="col-user" />
+                <col class="col-status" />
+                <apex:repeat value="{!projectNames}" var="proj">
+                    <col class="col-proj" />
+                </apex:repeat>
+                <col class="col-total" />
+            </colgroup>
+
+            <thead>
+                <tr>
+                    <th class="left">User</th>
+                    <th class="left">Status</th>
+                    <apex:repeat value="{!projectNames}" var="proj">
+                        <th>{!proj}</th>
+                    </apex:repeat>
+                    <th>Total</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <apex:repeat value="{!reportForVF}" var="row">
+                    <tr class="{!IF(row.showUser, 'user-first-row', '')}">
+
+                        <td class="left">
+                            <!-- ✅ Name only on first row of each user group -->
+                            <apex:outputText value="{!row.userName}"
+                                rendered="{!row.showUser}"
+                                styleClass="user-name" />
+                        </td>
+
+                        <td class="left">{!row.metricName}</td>
+
+                        <apex:repeat value="{!projectNames}" var="proj">
+                            <td>
+                                <apex:outputText value="{!row.projectCounts[proj]}" />
+                            </td>
+                        </apex:repeat>
+
+                        <td><b>{!row.rowTotal}</b></td>
+                    </tr>
+                </apex:repeat>
+
+                <!-- ✅ Totals footer row -->
+                <tr class="totals-row">
+                    <td colspan="2" class="left">Total</td>
+                    <apex:repeat value="{!projectNames}" var="proj">
+                        <td>{!columnTotals[proj]}</td>
+                    </apex:repeat>
+                    <td>{!grandTotal}</td>
+                </tr>
+            </tbody>
+        </table>
+    </body>
+</apex:page>

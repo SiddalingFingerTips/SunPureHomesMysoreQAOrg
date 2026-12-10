@@ -85,6 +85,38 @@ private class SiteVisitOpportunityTest {
         System.assertNotEquals(qualified, [SELECT Status FROM Lead WHERE Id = :l.Id].Status, 'Lead not qualified by the visit');
     }
 
+    /** A Sales Manager (no Create on Opportunity) completing the visit still gets the Opportunity. */
+    @isTest
+    static void salesManagerCompletingVisitCreatesOpportunity() {
+        Test.setMock(HttpCalloutMock.class, new OkMock());
+        User sm = new User(ProfileId = [SELECT Id FROM Profile WHERE Name = 'Sales Manager Sunpure Profile'].Id,
+            LastName = 'SM User', Alias = 'smusr', Email = 'sm.user@example.com',
+            Username = 'sm.user.' + System.currentTimeMillis() + '@example.com', TimeZoneSidKey = 'Asia/Kolkata',
+            LocaleSidKey = 'en_IN', EmailEncodingKey = 'UTF-8', LanguageLocaleKey = 'en_US');
+        System.runAs(new User(Id = UserInfo.getUserId())) {
+            insert sm;
+            insert new PermissionSetAssignment(AssigneeId = sm.Id,
+                PermissionSetId = [SELECT Id FROM PermissionSet WHERE Name = 'Sales_Manager_Permission_Set'].Id);
+        }
+        Lead l = newLead();
+        Site_Visit__c v = visit(l.Id);
+        insert v;
+        update new Site_Visit__c(Id = v.Id, OwnerId = sm.Id);
+
+        Test.startTest();
+        System.runAs(sm) {
+            System.assert(!Schema.SObjectType.Opportunity.isCreateable(), 'Sales Manager cannot create Opportunities by hand');
+            update completed(v.Id);
+        }
+        Test.stopTest();
+
+        List<Opportunity> opps = [SELECT Id, Name, OwnerId FROM Opportunity WHERE Lead__c = :l.Id];
+        System.assertEquals(1, opps.size(), 'Opportunity created when the Sales Manager completes the visit');
+        System.assertEquals(sm.Id, opps[0].OwnerId, 'owned by the Sales Manager');
+        System.assertEquals('Visit Lead', opps[0].Name, 'named after the customer');
+        System.assertEquals(0, [SELECT COUNT() FROM Integration_Log__c WHERE Apex_Class__c = 'LeadOpportunityService'], 'no failure logged');
+    }
+
     @isTest
     static void revisitReusesOpenOpportunityAndPathStaysEditable() {
         Test.setMock(HttpCalloutMock.class, new OkMock());
@@ -124,5 +156,27 @@ private class SiteVisitOpportunityTest {
         System.assertEquals(before.OwnerId, [SELECT OwnerId FROM Opportunity WHERE Id = :oppId].OwnerId, 'owner unchanged');
         String qualified = [SELECT ApiName FROM LeadStatus WHERE IsConverted = true ORDER BY SortOrder LIMIT 1].ApiName;
         System.assertEquals(qualified, [SELECT Status FROM Lead WHERE Id = :l.Id].Status, 'Lead qualified');
+    }
+
+    @isTest
+    static void onlyANewCompletedVisitEndsTheBookedReopenWait() {
+        Test.setMock(HttpCalloutMock.class, new OkMock());
+        Lead l = newLead();
+        Site_Visit__c older = completedFirstVisit(l.Id);
+        update new Lead(Id = l.Id, Reopened_From_Booking_On__c = System.now());   // reopened booked customer
+        Test.startTest();
+        // the older completed visit saved again: not a new completion
+        Site_Visit__c again = [SELECT Id, Lead__c, Status__c FROM Site_Visit__c WHERE Id = :older.Id];
+        LeadOpportunityService.resumeAfterNewVisit(new List<Site_Visit__c>{ again }, new Map<Id, Site_Visit__c>{ again.Id => again });
+        System.assertNotEquals(null, [SELECT Reopened_From_Booking_On__c FROM Lead WHERE Id = :l.Id].Reopened_From_Booking_On__c,
+            'an older completed visit does not count');
+        Site_Visit__c next = visit(l.Id);
+        insert next;
+        System.assertNotEquals(null, [SELECT Reopened_From_Booking_On__c FROM Lead WHERE Id = :l.Id].Reopened_From_Booking_On__c,
+            'a scheduled visit does not count');
+        update completed(next.Id);
+        Test.stopTest();
+        System.assertEquals(null, [SELECT Reopened_From_Booking_On__c FROM Lead WHERE Id = :l.Id].Reopened_From_Booking_On__c,
+            'the new completed visit ends the wait');
     }
 }

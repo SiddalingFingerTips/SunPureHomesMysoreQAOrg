@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObjectTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <caseValues>
+        <plural>false</plural>
+        <value>Channel Partner</value>
+    </caseValues>
+    <caseValues>
+        <plural>true</plural>
+        <value>Channel Partners</value>
+    </caseValues>
+    <layouts>
+        <layout>Channel Partner Layout</layout>
+        <sections>
+            <label><!-- Partner Details --></label>
+            <section>Partner Details</section>
+        </sections>
+        <sections>
+            <label><!-- Registration &amp; Commercials --></label>
+            <section>Registration &amp; Commercials</section>
+        </sections>
+    </layouts>
+    <startsWith>Consonant</startsWith>
+    <validationRules>
+        <errorMessage><!-- Brokerage % must be between 0 and 10. --></errorMessage>
+        <name>Brokerage_Range</name>
+    </validationRules>
+    <validationRules>
+        <errorMessage><!-- Enter the Contact Person for a Firm or Company. --></errorMessage>
+        <name>Contact_Person_Required</name>
+    </validationRules>
+    <validationRules>
+        <errorMessage><!-- Enter a valid 15-character GSTIN in capitals, e.g. 29ABCDE1234F1Z5. --></errorMessage>
+        <name>GST_Format</name>
+    </validationRules>
+    <validationRules>
+        <errorMessage><!-- Enter a valid 10-digit Indian mobile number (optional +91). --></errorMessage>
+        <name>Mobile_Format</name>
+    </validationRules>
+    <validationRules>
+        <errorMessage><!-- Enter a valid PAN in capitals, e.g. ABCDE1234F. --></errorMessage>
+        <name>PAN_Format</name>
+    </validationRules>
+</CustomObjectTranslation>

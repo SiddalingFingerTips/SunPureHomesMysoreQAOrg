@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <help><!-- VILLA (auto): 1% of Plot Cost + 2% of Construction Price + 2% of Maintenance. --></help>
+    <label><!-- Total TDS --></label>
+    <name>Total_TDS__c</name>
+</CustomFieldTranslation>

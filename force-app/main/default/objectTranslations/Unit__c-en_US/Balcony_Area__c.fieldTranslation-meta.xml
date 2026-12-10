@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <help><!-- APARTMENT: balcony area in sq ft (information only). --></help>
+    <label><!-- Balcony Area --></label>
+    <name>Balcony_Area__c</name>
+</CustomFieldTranslation>

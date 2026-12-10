@@ -1,24 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <actionCalls>
-        <description>Booking milestones = the Payment Schedule of the booking quote (Create Quote).</description>
-        <name>From_Quote_Schedule</name>
-        <label>From Quote Schedule</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
-        <actionName>BookingQuoteScheduleService</actionName>
-        <actionType>apex</actionType>
-        <flowTransactionModel>Automatic</flowTransactionModel>
-        <inputParameters>
-            <name>bookingIds</name>
-            <value>
-                <elementReference>$Record.Id</elementReference>
-            </value>
-        </inputParameters>
-        <nameSegment>BookingQuoteScheduleService</nameSegment>
-        <offset>0</offset>
-    </actionCalls>
-    <actionCalls>
         <name>Generate_Booking_Milestones</name>
         <label>Generate Booking Milestones</label>
         <locationX>0</locationX>
@@ -116,28 +98,32 @@
         </rules>
     </decisions>
     <decisions>
-        <name>Quote_Schedule_Found</name>
-        <label>Quote Schedule Found?</label>
+        <name>Has_Quote_Schedule_Check</name>
+        <label>Quote Has Payment Schedule</label>
         <locationX>0</locationX>
         <locationY>0</locationY>
         <defaultConnector>
             <targetReference>Get_Unit_Milestones</targetReference>
         </defaultConnector>
-        <defaultConnectorLabel>No - old milestones</defaultConnectorLabel>
+        <defaultConnectorLabel>No Quote Schedule</defaultConnectorLabel>
         <rules>
-            <name>Yes_From_Quote</name>
+            <name>Quote_Schedule_Exists</name>
             <conditionLogic>and</conditionLogic>
             <conditions>
-                <leftValueReference>Get_Quote_Schedule</leftValueReference>
+                <leftValueReference>Get_Quote_Schedule_Check.Id</leftValueReference>
                 <operator>IsNull</operator>
                 <rightValue>
                     <booleanValue>false</booleanValue>
                 </rightValue>
             </conditions>
-            <connector>
-                <targetReference>From_Quote_Schedule</targetReference>
-            </connector>
-            <label>Yes - from quote</label>
+            <conditions>
+                <leftValueReference>$Record.Quote__c</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <label>Quote Schedule Exists</label>
         </rules>
     </decisions>
     <environments>Default</environments>
@@ -184,13 +170,13 @@
         <inputReference>varBookingMilestoneCollection</inputReference>
     </recordCreates>
     <recordLookups>
-        <name>Get_Quote_Schedule</name>
-        <label>Get Quote Schedule</label>
+        <name>Get_Quote_Schedule_Check</name>
+        <label>Get Quote Payment Schedule Lines</label>
         <locationX>0</locationX>
         <locationY>0</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Quote_Schedule_Found</targetReference>
+            <targetReference>Has_Quote_Schedule_Check</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -198,13 +184,6 @@
             <operator>EqualTo</operator>
             <value>
                 <elementReference>$Record.Quote__c</elementReference>
-            </value>
-        </filters>
-        <filters>
-            <field>Quote__c</field>
-            <operator>IsNull</operator>
-            <value>
-                <booleanValue>false</booleanValue>
             </value>
         </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
@@ -236,7 +215,7 @@
         <locationX>0</locationX>
         <locationY>0</locationY>
         <connector>
-            <targetReference>Get_Quote_Schedule</targetReference>
+            <targetReference>Get_Quote_Schedule_Check</targetReference>
         </connector>
         <object>Booking__c</object>
         <recordTriggerType>Create</recordTriggerType>

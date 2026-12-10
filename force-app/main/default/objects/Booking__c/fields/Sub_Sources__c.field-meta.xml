@@ -80,6 +80,61 @@
                 <default>false</default>
                 <label>Other</label>
             </value>
+            <value>
+                <fullName>Google Ads</fullName>
+                <default>false</default>
+                <label>Google Ads</label>
+            </value>
+            <value>
+                <fullName>Facebook / Instagram Ads</fullName>
+                <default>false</default>
+                <label>Facebook / Instagram Ads</label>
+            </value>
+            <value>
+                <fullName>Organic</fullName>
+                <default>false</default>
+                <label>Organic</label>
+            </value>
+            <value>
+                <fullName>CloveBuild</fullName>
+                <default>false</default>
+                <label>CloveBuild</label>
+            </value>
+            <value>
+                <fullName>Aajneeti</fullName>
+                <default>false</default>
+                <label>Aajneeti</label>
+            </value>
+            <value>
+                <fullName>Eyebird</fullName>
+                <default>false</default>
+                <label>Eyebird</label>
+            </value>
+            <value>
+                <fullName>Saboor</fullName>
+                <default>false</default>
+                <label>Saboor</label>
+            </value>
+            <value>
+                <fullName>Buds</fullName>
+                <default>false</default>
+                <label>Buds</label>
+            </value>
+            <value>
+                <fullName>Insider CRM</fullName>
+                <default>false</default>
+                <label>Insider CRM</label>
+            </value>
+            <value>
+                <fullName>Facebook - In House EA</fullName>
+                <default>false</default>
+                <label>Facebook - In House EA</label>
+            </value>
+            <value>
+                <fullName>Others</fullName>
+                <default>false</default>
+                <label>Others</label>
+            </value>
         </valueSetDefinition>
     </valueSet>
 </CustomField>

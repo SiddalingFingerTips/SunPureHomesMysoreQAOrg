@@ -403,12 +403,77 @@
                             <dd><lightning-formatted-date-time value={outcomeVisit.completedAt} day="2-digit" month="short" year="numeric" hour="2-digit" minute="2-digit"></lightning-formatted-date-time></dd>
                         </dl>
                     </div>
+                    <!-- Block and Unit Shown (2026-12-10, Basavaraju H S): Block for apartments, then the Unit shown -->
+                    <template lwc:if={inventory}>
+                        <div class="section">
+                            <p class="strong">{inventoryLabels.section}</p>
+                            <template lwc:if={inventory.message}><p class="muted">{inventory.message}</p></template>
+                            <template lwc:if={showInventoryBlock}>
+                                <div class="form-cell">
+                                    <lightning-combobox data-inventory="block" label={inventory.blockLabel}
+                                        placeholder={inventoryLabels.blockPlaceholder} options={inventory.blocks}
+                                        value={inventoryBlockId} required disabled={inventoryLoading}
+                                        variant="label-stacked" onchange={handleInventoryBlock}></lightning-combobox>
+                                </div>
+                            </template>
+                            <template lwc:if={inventory.unitRequired}>
+                                <div class="form-cell inventory-unit">
+                                    <template lwc:if={inventoryLoading}>
+                                        <lightning-spinner size="small" alternative-text={inventoryLabels.section}></lightning-spinner>
+                                    </template>
+                                    <lightning-combobox data-inventory="unit" label={inventory.unitLabel}
+                                        placeholder={inventoryLabels.unitPlaceholder} options={inventoryUnits}
+                                        value={inventoryUnitId} required disabled={inventoryUnitDisabled}
+                                        variant="label-stacked" onchange={handleInventoryUnit}></lightning-combobox>
+                                    <template lwc:if={showInventoryNoUnits}><p class="muted">{inventoryLabels.noUnits}</p></template>
+                                </div>
+                            </template>
+                        </div>
+                    </template>
                     <!-- no record-id: the outcome inputs start empty (existing values are not loaded into them) -->
                     <div class="section">
                         <lightning-record-edit-form object-api-name="Site_Visit__c" onload={clearFormInputs}>
-                            <template for:each={completionFields} for:item="f">
+                            <!-- completionFieldItems (2026-12-11, Basavaraju H S): the same fields, plus isNextAction for the card below Next Action -->
+                            <template for:each={completionFieldItems} for:item="f">
                                 <div key={f.name} class="form-cell">
-                                    <lightning-input-field field-name={f.name} required={f.required} variant="label-stacked"></lightning-input-field>
+                                    <lightning-input-field field-name={f.name} required={f.required} variant="label-stacked"
+                                        onchange={handleCompletionField}></lightning-input-field>
+                                    <!-- Next Action (2026-12-10, Basavaraju H S): Follow-up Call -> next follow-up (optional),
+                                         Re-visit -> next site visit (required); directly below the Next Action field -->
+                                    <template lwc:if={f.isNextAction}>
+                                        <template lwc:if={showFollowUpCard}>
+                                            <div class="section next-action" data-card="follow-up">
+                                                <p class="next-action-head"><lightning-icon icon-name="utility:clock" size="x-small"></lightning-icon><span>{nextActionLabels.nextFollowUp}</span></p>
+                                                <div class="next-action-row">
+                                                    <lightning-input type="date" data-name="fuDate" data-date label={nextActionLabels.date} value={fuDate}
+                                                        min={nextActionMinDate} variant="label-stacked" onchange={handleNextActionInput}></lightning-input>
+                                                    <lightning-input type="time" data-name="fuTime" label={nextActionLabels.time} value={fuTime}
+                                                        variant="label-stacked" onchange={handleNextActionInput}></lightning-input>
+                                                </div>
+                                                <!-- 2026-12-11 Basavaraju H S: any project can be chosen -->
+                                                <lightning-combobox data-name="fuProject" label={nextActionLabels.project} value={fuProject}
+                                                    options={nextActionProjectOptions} placeholder={nextActionLabels.projectPlaceholder}
+                                                    variant="label-stacked" onchange={handleNextActionInput}></lightning-combobox>
+                                                <lightning-input type="text" data-name="fuSubject" label={nextActionLabels.fuSubject} value={fuSubject}
+                                                    max-length="255" variant="label-stacked" onchange={handleNextActionInput}></lightning-input>
+                                            </div>
+                                        </template>
+                                        <template lwc:if={showRevisitCard}>
+                                            <div class="section next-action" data-card="revisit">
+                                                <p class="next-action-head"><lightning-icon icon-name="utility:event" size="x-small"></lightning-icon><span>{nextActionLabels.siteVisitDate}</span></p>
+                                                <div class="next-action-row">
+                                                    <lightning-input type="date" data-name="visitDate" data-date label={nextActionLabels.date} value={visitDate}
+                                                        min={nextActionMinDate} required variant="label-stacked" onchange={handleNextActionInput}></lightning-input>
+                                                    <lightning-input type="time" data-name="visitTime" label={nextActionLabels.time} value={visitTime}
+                                                        required variant="label-stacked" onchange={handleNextActionInput}></lightning-input>
+                                                </div>
+                                                <!-- 2026-12-11 Basavaraju H S: any project can be chosen -->
+                                                <lightning-combobox data-name="visitProject" label={nextActionLabels.project} value={visitProject}
+                                                    options={nextActionProjectOptions} placeholder={nextActionLabels.projectPlaceholder}
+                                                    required variant="label-stacked" onchange={handleNextActionInput}></lightning-combobox>
+                                            </div>
+                                        </template>
+                                    </template>
                                 </div>
                             </template>
                         </lightning-record-edit-form>

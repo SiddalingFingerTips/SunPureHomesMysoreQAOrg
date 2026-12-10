@@ -1,0 +1,277 @@
+<apex:page showHeader="false" sidebar="false" standardStylesheets="false" applyBodyTag="false" contentType="text/html" standardController="Quote" extensions="CurveQuotePriceListController">
+<html>
+<head>
+    <meta charset="UTF-8"/>
+    <style>
+       * { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, sans-serif; font-size: 11px; }
+body { background: #f0f0f0; padding: 20px; }
+
+.pdf-btn-wrapper { width: 750px; margin: 0 auto 10px auto; text-align: right; }
+.pdf-btn { background: #c8a84b; color: #fff; border: none; padding: 8px 20px; font-size: 12px; font-weight: bold; cursor: pointer; border-radius: 3px; }
+.pdf-btn:hover { background: #a8882b; }
+
+/* PAGE */
+.page-wrapper { width: 750px; margin: 0 auto; border: 2px solid #000; background: #fff; }
+
+/* HEADER */
+.header-table { width: 100%; border-collapse: collapse; border-bottom: 2px solid #000; }
+.logo-cell {
+    width: 45%;
+    border-right: 2px solid #000;
+    text-align: center;
+    vertical-align: middle;
+    padding: 18px 20px;
+}
+.title-cell {
+    width: 55%;
+    text-align: center;
+    vertical-align: middle;
+    padding: 16px 20px;
+}
+.price-list-title { font-size: 18px; font-weight: bold; color: #000; margin-bottom: 10px; }
+.address-text { font-size: 11px; color: #000; line-height: 1.6; }
+
+/* SECTION WRAPPER */
+.section-wrapper { border-left: 2px solid #000; border-right: 2px solid #000; }
+
+/* UNIT TABLE */
+.unit-table { width: 100%; border-collapse: collapse; border-bottom: 2px solid #000; }
+.unit-table tr { border-bottom: 1px solid #000; }
+.unit-table td { padding: 4px 10px; }
+.unit-table td.u-label { width: 50%; background:#d9d9d9; border-right: 1px solid #000; }
+.unit-table td.u-unit  { width: 12%; text-align: center; background:#fce4d6; border-right: 1px solid #000; }
+.unit-table td.u-value { width: 38%; text-align: right; background:#fce4d6; }
+
+/* GAP */
+.section-gap {
+    height: 6px;
+    background: #fff;
+    border-top: 1px solid #000;
+    border-bottom: 1px solid #000;
+    border-left: 2px solid #000;
+    border-right: 2px solid #000;
+}
+
+/* SECTION LABEL */
+.section-label {
+    padding: 5px 10px;
+    font-weight: bold;
+    color: #000;
+    border-bottom: 1px solid #000;
+    border-left: 2px solid #000;
+    border-right: 2px solid #000;
+    background: #fff;
+}
+
+/* SALE TABLE */
+.sale-table {
+    width: 100%;
+    border-collapse: collapse;
+    border-left: 2px solid #000;
+    border-right: 2px solid #000;
+    border-bottom: 2px solid #000;
+}
+.sale-table tr { border-bottom: 1px solid #000; }
+.sale-table td { padding: 4px 10px; }
+
+.sale-table td.s-label { width: 70%; background:#fce4d6; }
+.sale-table td.s-value { width: 30%; text-align: right; background:#fce4d6; }
+
+/* ROW TYPES */
+.row-normal td { }
+.row-italic td { font-style: italic; }
+.row-bold td   { font-weight: bold; }
+
+/* 🔥 EXACT COLORS */
+.row-yellow td { background: #fff200 !important; font-weight: bold; }
+.row-orange td { background: #f4b183 !important; font-weight: bold; }
+.row-tds td    { font-style: italic; }
+
+/* PAYMENT */
+.pay-label {
+    padding: 5px 10px;
+    font-weight: bold;
+    border-top: 6px solid #fff;
+    border-bottom: 1px solid #000;
+    border-left: 2px solid #000;
+    border-right: 2px solid #000;
+    background: #fff;
+}
+
+.pay-table {
+    width: 100%;
+    border-collapse: collapse;
+    border-left: 2px solid #000;
+    border-right: 2px solid #000;
+    border-bottom: 2px solid #000;
+}
+.pay-table tr { border-bottom: 1px solid #000; }
+.pay-table td { padding: 4px 10px; }
+
+.pay-table td.p-label { width: 58%; background:#d9d9d9; border-right: 1px solid #000; }
+.pay-table td.p-pct   { width: 10%; text-align: center; background:#fce4d6; border-right: 1px solid #000; }
+.pay-table td.p-amt   { width: 32%; text-align: right; }
+
+.pay-table tr.p-total td {
+    font-weight: bold;
+    background: #f4e1c1;
+    border-top: 1px solid #000;
+}
+
+/* NOTES */
+.notes-label {
+    padding: 5px 10px;
+    font-weight: bold;
+    border-top: 6px solid #fff;
+    border-left: 2px solid #000;
+    border-right: 2px solid #000;
+}
+.notes-section {
+    padding: 5px 10px 8px 10px;
+    border-left: 2px solid #000;
+    border-right: 2px solid #000;
+    border-bottom: 2px solid #000;
+}
+.notes-section p {
+    margin-bottom: 3px;
+    color: #000;
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+/* PRINT */
+@media print {
+    body { background: #fff; padding: 0; }
+    .pdf-btn-wrapper { display: none; }
+    .page-wrapper { width: 100%; margin: 0; }
+    @page { size: A4; margin: 10mm; }
+}
+    </style>
+</head>
+<body>
+
+<div class="pdf-btn-wrapper">
+    <button class="pdf-btn" onclick="window.print()">&#128438; Download as PDF</button>
+</div>
+
+<div class="page-wrapper">
+
+    <!-- HEADER -->
+    <table class="header-table">
+        <tr>
+            <td class="logo-cell">
+                <apex:image url="{!$Resource.SunpureLogo}" style="height:100px; max-width:180px; object-fit:contain; display:block; margin:0 auto;"/>
+            </td>
+            <td class="title-cell">
+                <div class="price-list-title">V4 - PRICE LIST</div>
+                <div class="address-text">
+                    Vijayanagar 4th Stage, Vijayanagar, Mysuru,<br/>
+                    Basavanahalli, Karnataka 570017
+                </div>
+            </td>
+        </tr>
+    </table>
+
+    <!-- UNIT DETAILS -->
+    <table class="unit-table">
+        <tr><td >Unit No.</td><td>{!unitRec.Name}</td></tr>
+        <tr><td>Super Built-up Area</td><td>Sq Ft</td><td>{!unitRec.SBA_sft__c}</td></tr>
+        <tr><td>Carpet Area</td><td>Sq Ft</td><td>{!unitRec.Carpet_Area__c}</td></tr>
+        <tr><td>UDS</td><td>Sq Ft</td><td>{!unitRec.UDS_sft__c}</td></tr>
+    </table>
+
+    <!-- GAP -->
+    <div class="section-gap"></div>
+
+    <!-- SALE VALUE DETAILS -->
+    <div class="section-label">Sale Value Details:</div>
+    <table class="sale-table">
+        <tr class="row-italic"><td>Basic Value</td><td>{!unitRec.Basic_Value__c}</td></tr>
+        <tr class="row-italic"><td>GST</td><td>4{!unitRec.GST__c}</td></tr>
+        <tr class="row-bold"><td class="s-label">Total Sale Value with GST</td><td class="s-value">1,36,19,428</td></tr>
+        <tr class="row-italic"><td>Maintenance</td><td>{!unitRec.Maint_Charges_for_2_years_Apartment__c}</td></tr>
+        <tr class="row-italic"><td>GST</td><td >{!unitRec.GST_18_on_Maintenance_Charges_Apartment__c}</td></tr>
+        <tr class="row-bold"><td class="s-label">Total Maint Value with GST</td><td class="s-value">93,647</td></tr>
+        <tr class="row-normal"><td class="s-label">Corpus</td><td class="s-value">{!unitRec.Corpus__c}</td></tr>
+        <tr class="row-yellow"><td class="s-label">Total Sale Value excluding Registration &amp; Stamp duty</td><td class="s-value">1,37,63,075</td></tr>
+        <tr class="row-tds"><td>TDS U/S 194 IA (on Unit Sale)</td><td>1,31,801</td></tr>
+        <tr class="row-tds"><td>TDS U/S 194 C (on Maintenance Charges)</td><td>1,587</td></tr>
+        <tr class="row-bold"><td class="s-label">Total TDS to be deducted and remitted to the Government by the Purchaser</td><td class="s-value">{!unitRec.TDS_Apartment__c}</td></tr>
+        <tr class="row-yellow"><td class="s-label">Total Sale Value Payable by the Purchaser</td><td class="s-value">1,36,29,687</td></tr>
+    </table>
+
+    <!-- PAYMENT SCHEDULE -->
+    <div class="pay-label">Payment Schedule</div>
+   <!-- <table class="pay-table">
+        <tr><td>&gt; On Booking</td><td></td><td class="p-amt">5,00,000</td></tr>
+        <tr><td>&gt; On Execution of Sale Agreement</td><td>20%</td><td class="p-amt">22,52,615</td></tr>
+        <tr><td>&gt; On Commencement of Foundation</td><td >10%</td><td class="p-amt">13,76,307</td></tr>
+        <tr><td>&gt; On Commencement of Basement Floor Roof Slab</td><td>10%</td><td class="p-amt">13,76,307</td></tr>
+        <tr><td>&gt; On Commencement of Ground Floor Roof Slab</td><td>10%</td><td class="p-amt">13,76,307</td></tr>
+        <tr><td>&gt; On Commencement of First Floor Roof Slab</td><td>5%</td><td class="p-amt">6,88,154</td></tr>
+        <tr><td>&gt; On Commencement of Second Floor Roof Slab</td><td>5%</td><td class="p-amt">6,88,154</td></tr>
+        <tr><td>&gt; On Commencement of Third Floor Roof Slab</td><td >5%</td><td class="p-amt">6,88,154</td></tr>
+        <tr><td>&gt; On Commencement of Fourth Floor Roof Slab</td><td>5%</td><td class="p-amt">6,88,154</td></tr>
+        <tr><td>&gt; On Commencement of Brick Work</td><td>5%</td><td class="p-amt">6,88,154</td></tr>
+        <tr><td>&gt; On Commencement of Plastering Work</td><td >5%</td><td class="p-amt">6,88,154</td></tr>
+        <tr><td>&gt; On Commencement of Flooring Work</td><td>5%</td><td class="p-amt">6,88,154</td></tr>
+        <tr><td>&gt; On Commencement of Plumbing Work</td><td >5%</td><td class="p-amt">6,88,154</td></tr>
+        <tr><td>&gt; TDS Payment</td><td></td><td class="p-amt">1,33,388</td></tr>
+        <tr><td>&gt; On Handover</td><td >10%</td><td class="p-amt">11,09,531</td></tr>
+        <tr class="p-total">
+            <td class="p-label">Total Sale Value excluding Registration &amp; Stamp duty</td>
+            <td class="p-pct"></td>
+            <td class="p-amt">1,36,29,687</td>
+        </tr>
+    </table> -->
+    <!-- <apex:repeat value="{!milestones}" var="m">
+    <tr>
+        <td class="p-label">&gt; {!m.Name}</td>
+        <td class="p-pct">{!m.Due__c}%</td>
+        <td class="p-amt">{!m.Amount__c}</td>
+    </tr>
+</apex:repeat> --> 
+   <table class="pay-table">
+       <apex:repeat value="{!milestonesUnit}" var="m" rendered="{!hasUnitMilestones}">
+        <tr>
+            <td class="p-label">&gt; {!m.Name}</td>
+            <td class="p-pct">
+                <apex:outputText rendered="{!NOT(ISNULL(m.Due__c))}">
+                    <apex:outputText value="{0, number, ##0}%">
+                        <apex:param value="{!m.Due__c * 100}"/>
+                    </apex:outputText>
+                </apex:outputText>
+            </td>
+            <td class="p-amt">{!m.Amount__c}</td>
+        </tr>
+    </apex:repeat>
+
+    <apex:repeat value="{!milestonesProject}" var="m" rendered="{!NOT(hasUnitMilestones)}">
+        <tr>
+            <td class="p-label">&gt; {!m.name}</td>
+            <td class="p-pct">
+                <apex:outputText rendered="{!NOT(ISNULL(m.due))}">
+                    <apex:outputText value="{0, number, ##0}%">
+                        <apex:param value="{!m.due * 100}"/>
+                    </apex:outputText>
+                </apex:outputText>
+            </td>
+            <td class="p-amt">{!m.amount}</td>
+        </tr>
+    </apex:repeat>
+</table>
+
+    <!-- NOTES -->
+    <div class="notes-label">Note:</div>
+    <div class="notes-section">
+        <p>1. Price wef 15th August 2025</p>
+        <p>2. Customer KYC mandatory (Aadhar No. and PAN)</p>
+        <p>3. Consideration shall be subject to deduction of the applicable TDS and the Purchaser shall issue a certificate of deduction of tax in Form:16B to the Owner within 15 (fifteen) days of receiving/generating the said form / certificate.</p>
+        <p>4. Prices indicated above are inclusive of applicable GST.</p>
+        <p>5. Legal &amp; Miscellaneous fees for Registration : Rs.35,000/- additional to be paid by the Purchaser.</p>
+    </div>
+
+</div>
+</body>
+</html>
+</apex:page>

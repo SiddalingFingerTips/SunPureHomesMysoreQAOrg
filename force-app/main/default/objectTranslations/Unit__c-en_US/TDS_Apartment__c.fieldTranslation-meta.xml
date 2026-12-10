@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <help><!-- APARTMENT (auto): 1% of Basic Value + 2% of maintenance. --></help>
+    <label><!-- TDS --></label>
+    <name>TDS_Apartment__c</name>
+</CustomFieldTranslation>

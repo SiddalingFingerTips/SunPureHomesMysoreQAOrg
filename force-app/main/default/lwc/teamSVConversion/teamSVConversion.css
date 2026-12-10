@@ -1,0 +1,190 @@
+/* ===== Card container ===== */
+.section-label {
+    font-weight: 600;
+    font-size: 0.78rem;
+    margin: 1.5rem 0 0.75rem 0.25rem;
+    color: #8a8d91;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+.leaderboard-label {
+    margin-top: 2rem;
+    border-top: 1px solid #3a4054;
+    padding-top: 1.5rem;
+}
+
+.formula {
+    font-size: 0.7rem;
+    letter-spacing: 0.06em;
+    color: #6b6e72;
+    padding: 0.25rem 0.25rem 1rem 0.25rem;
+}
+
+/* ===== Top KPI section (team lead) ===== */
+.container {
+    display: flex;
+    gap: 1rem;
+    padding: 0 0.25rem;
+    flex-wrap: wrap;
+}
+
+.kpi-box {
+    flex: 1;
+    min-width: 140px;
+    background: linear-gradient(145deg, #232a3d, #1c2233);
+    border: 1px solid #343c54;
+    border-radius: 14px;
+    padding: 1.1rem 0.75rem;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.kpi-box:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+}
+
+.period {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #9aa1b5;
+    margin-bottom: 0.5rem;
+}
+
+.percentage {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #f2f2f4;
+    margin-top: 0.4rem;
+}
+
+.stats {
+    font-size: 0.72rem;
+    color: #8b92a5;
+    margin-top: 0.2rem;
+}
+
+.kpi-month lightning-progress-ring,
+.kpi-ytd lightning-progress-ring {
+    filter: drop-shadow(0 0 6px rgba(64, 196, 160, 0.25));
+}
+
+/* ===== Leaderboard ===== */
+.leaderboard {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: 0.25rem;
+    box-sizing: border-box;
+    width: 100%;
+    overflow: visible;
+}
+
+.coord-row {
+    display: grid;
+    grid-template-columns: 32px minmax(120px, 160px) 1fr 1fr 1fr;
+    align-items: center;
+    gap: 1rem;
+    background: linear-gradient(145deg, #232a3d, #1c2233);
+    border: 1px solid #343c54;
+    border-radius: 10px;
+    padding: 0.75rem 1rem;
+    box-sizing: border-box;
+    transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.coord-row:hover {
+    border-color: #4a5476;
+    background: #262d42;
+}
+
+.coord-row-top {
+    background: linear-gradient(135deg, #3a3018, #232a3d);
+    border: 1px solid #6b5620;
+}
+
+/* Rank badge - always renders, no icon dependency */
+.rank {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    font-weight: 700;
+    font-size: 0.78rem;
+    color: #9aa1b5;
+    background: #2f3650;
+    margin: 0 auto;
+}
+
+.rank-top {
+    background: linear-gradient(135deg, #ffd166, #ffb400);
+    color: #2a2205;
+}
+
+.coord-name {
+    font-weight: 600;
+    font-size: 0.88rem;
+    color: #f0f0f4;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.bar-block {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.bar-label {
+    font-size: 0.7rem;
+    color: #9aa1b5;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.bar-track {
+    height: 5px;
+    background: #2f3650;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.4s ease;
+}
+
+.bar-today {
+    background: linear-gradient(90deg, #4fc3f7, #29a6e0);
+}
+
+.bar-month {
+    background: linear-gradient(90deg, #81c784, #4caf7d);
+}
+
+.bar-ytd {
+    background: linear-gradient(90deg, #ce93d8, #ab47bc);
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 768px) {
+    .coord-row {
+        grid-template-columns: 28px 1fr;
+        grid-template-areas:
+            "rank name"
+            "today today"
+            "month month"
+            "ytd ytd";
+        row-gap: 0.5rem;
+    }
+    .coord-name { grid-area: name; }
+}

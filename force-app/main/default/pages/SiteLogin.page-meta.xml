@@ -5,4 +5,9 @@
     <confirmationTokenRequired>false</confirmationTokenRequired>
     <description>Default Salesforce Sites Login page</description>
     <label>SiteLogin</label>
+    <packageVersions>
+        <majorNumber>1</majorNumber>
+        <minorNumber>37</minorNumber>
+        <namespace>tdc_360CTI</namespace>
+    </packageVersions>
 </ApexPage>

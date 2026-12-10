@@ -214,7 +214,8 @@ private class SalesCreditServiceTest {
     static void walkInNotOnSiteAndReferralAreNormalLeads() {
         settings();
         Lead notOnSite = lead('Walkin', TestLeadData.mobile());
-        Lead referral = lead('Referral', TestLeadData.mobile());
+        Lead referral = lead('Calls', TestLeadData.mobile());
+        referral.Lead_Sub_Source__c = 'Referral';
         referral.Customer_On_Site__c = true;   // referrals are skipped this phase
         Test.startTest();
         System.runAs(manager()) { insert new List<Lead>{ notOnSite, referral }; }
@@ -309,7 +310,7 @@ private class SalesCreditServiceTest {
         Test.startTest();
         System.runAs(sm) {
             update new Site_Visit__c(Id = v.Id, Status__c = 'Completed', Visit_Rating__c = 'Hot', Customer_Feedback__c = 'Good',
-                                     Next_Action__c = 'Booking', Expected_Closure__c = 'Within 7 days');
+                                     Next_Action__c = 'Re-visit', Expected_Closure__c = 'Within 7 days'); // 2026-12-10 Basavaraju H S: 'Booking' removed from Next Action
         }
         update new Site_Visit__c(Id = v.Id, Site_Visit_Remarks__c = 'Follow up later');
         Test.stopTest();
@@ -328,7 +329,7 @@ private class SalesCreditServiceTest {
         Site_Visit__c v = scheduled(l.Id);
         insert v;
         update new Site_Visit__c(Id = v.Id, Status__c = 'Completed', Visit_Rating__c = 'Hot', Customer_Feedback__c = 'Good',
-                                 Next_Action__c = 'Booking', Expected_Closure__c = 'Within 7 days');
+                                 Next_Action__c = 'Re-visit', Expected_Closure__c = 'Within 7 days'); // 2026-12-10 Basavaraju H S: 'Booking' removed from Next Action
         Test.startTest();
         update new Site_Visit__c(Id = v.Id, Completed_By__c = coordTwo().Id);
         Test.stopTest();
@@ -347,7 +348,7 @@ private class SalesCreditServiceTest {
         SalesCreditService.internal = false;
         Test.startTest();
         update new Site_Visit__c(Id = v.Id, Status__c = 'Completed', Visit_Rating__c = 'Hot', Customer_Feedback__c = 'Good',
-                                 Next_Action__c = 'Booking', Expected_Closure__c = 'Within 7 days');
+                                 Next_Action__c = 'Re-visit', Expected_Closure__c = 'Within 7 days'); // 2026-12-10 Basavaraju H S: 'Booking' removed from Next Action
         Test.stopTest();
         Site_Visit__c saved = [SELECT Credit_To__c, Credit_Reason__c FROM Site_Visit__c WHERE Id = :v.Id];
         System.assertEquals(coordOne().Id, saved.Credit_To__c, 'Q-2: the visit Sales Co-ordinator');
@@ -456,7 +457,7 @@ private class SalesCreditServiceTest {
         Site_Visit__c v = scheduled(l.Id);
         insert v;
         update new Site_Visit__c(Id = v.Id, Status__c = 'Completed', Visit_Rating__c = 'Hot', Customer_Feedback__c = 'Good',
-                                 Next_Action__c = 'Booking', Expected_Closure__c = 'Within 7 days');
+                                 Next_Action__c = 'Re-visit', Expected_Closure__c = 'Within 7 days'); // 2026-12-10 Basavaraju H S: 'Booking' removed from Next Action
         Test.startTest();
         SalesCreditService.correctCredit(v.Id, manager().Id, SalesCreditService.ROLE_SM, 'Manager took the visit');
         Test.stopTest();
@@ -540,5 +541,66 @@ private class SalesCreditServiceTest {
             'counts for the credited coordinator');
         System.assertEquals(null, SalesCreditService.achievementName(sv, 'Owner Name', SalesCreditService.ROLE_SM),
             'not counted in the Sales Manager table');
+    }
+
+    // ---- New Lead form: owner of a manually created Lead (Lead assignment BRD 2.1) ----
+
+    private static String formLead(String lastName, String mobile) {
+        return JSON.serialize(new Map<String, Object>{
+            'LastName' => lastName, 'Company' => 'N/A', 'Status' => 'New',
+            'Primary_Phone_No__c' => mobile, 'Project__c' => project(), 'LeadSource' => 'Calls',
+            'Lead_Sub_Source__c' => 'Referral'
+        });
+    }
+
+    @isTest
+    static void formLeadOfACoordinatorStaysWithThatCoordinator() {
+        settings();
+        User two = coordTwo();   // not in the Round Robin pool: Round Robin would give coordOne
+        LeadEnquiryService.EnquiryResult r;
+        Test.startTest();
+        System.runAs(two) { r = LeadEnquiryService.saveFromForm(formLead('Own Lead', TestLeadData.mobile())); }
+        Test.stopTest();
+        System.assertEquals(true, r.isNewLead);
+        Lead saved = reload(r.leadId);
+        System.assertEquals(two.Id, saved.OwnerId, 'own Lead, no Round Robin');
+        System.assertEquals(two.Id, saved.Sales_Coordinator__c);
+        System.assertEquals(two.Id, saved.Lead_Credit_To__c, 'credit to the Co-ordinator who created it');
+        System.assertEquals(false, RoundRobinService.keepPresetOwner, 'flag reset after the save');
+    }
+
+    @isTest
+    static void formLeadsOfAdminAndSalesManagerUseRoundRobin() {
+        settings();
+        LeadEnquiryService.EnquiryResult byAdmin;
+        LeadEnquiryService.EnquiryResult byManager;
+        Test.startTest();
+        byAdmin = LeadEnquiryService.saveFromForm(formLead('Admin Lead', TestLeadData.mobile()));
+        System.runAs(manager()) { byManager = LeadEnquiryService.saveFromForm(formLead('Manager Lead', TestLeadData.mobile())); }
+        Test.stopTest();
+        System.assertEquals(coordOne().Id, reload(byAdmin.leadId).OwnerId, 'Admin: Round Robin');
+        System.assertEquals(coordOne().Id, reload(byManager.leadId).OwnerId, 'Sales Manager: Round Robin');
+    }
+
+    @isTest
+    static void lostLeadEnteredByACoordinatorIsReopenedForThatCoordinator() {
+        settings();
+        User two = coordTwo();
+        String mobile = TestLeadData.mobile();
+        Lead l = lead('Referral', mobile);
+        insert l;
+        update new Lead(Id = l.Id, Status = 'Unqualified',
+            Lost_Unqualified_Reason__c = Lead.Lost_Unqualified_Reason__c.getDescribe().getPicklistValues()[0].getValue());
+        Test.startTest();
+        LeadEnquiryService.EnquiryResult r;
+        System.runAs(two) { r = LeadEnquiryService.saveFromForm(formLead('Credit Customer', mobile)); }
+        Test.stopTest();
+        System.assertEquals(l.Id, r.leadId, 'existing customer, no new Lead');
+        System.assertEquals('Re-Opened', r.leadType);
+        Lead saved = [SELECT OwnerId, Sales_Coordinator__c, Sales_Manager__c, Status FROM Lead WHERE Id = :l.Id];
+        System.assertEquals(two.Id, saved.OwnerId, 're-opened for the Co-ordinator who entered it');
+        System.assertEquals(two.Id, saved.Sales_Coordinator__c);
+        System.assertEquals(null, saved.Sales_Manager__c);
+        System.assertEquals(LeadEnquiryService.STATUS_NEW, saved.Status);
     }
 }

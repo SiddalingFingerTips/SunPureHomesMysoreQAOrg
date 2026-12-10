@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomPermission xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Home &gt; User Availability: see and switch Working / Available for every Round Robin member (Sales Managers and Sales Head), like an admin.</description>
+    <isLicensed>false</isLicensed>
+    <label>Manage User Availability</label>
+</CustomPermission>

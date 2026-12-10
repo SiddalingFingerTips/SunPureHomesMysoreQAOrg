@@ -90,3 +90,10 @@
     .f { max-width: none; }
     .unit-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
 }
+
+/* live refresh */
+.live { display: flex; align-items: center; gap: 0.4rem; margin-left: auto; }
+.live-time { font-size: 0.75rem; color: #706e6b; }
+
+/* property type filter */
+.type-filter { margin: 0 0 0.75rem; }

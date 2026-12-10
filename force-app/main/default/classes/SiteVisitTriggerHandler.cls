@@ -41,6 +41,7 @@ public class SiteVisitTriggerHandler {
      * customer has checked in cannot be rescheduled (complete or cancel it instead).
      */
     public static void guardScannerFields(List<Site_Visit__c> visits, Map<Id, Site_Visit__c> oldMap) {
+        resetRemindersOnNewDate(visits, oldMap);
         if (SiteVisitCheckInService.scannerUpdate) return;
         String rescheduled = SiteVisitNotificationService.setting().Rescheduled_Status__c;
         for (Site_Visit__c v : visits) {
@@ -62,6 +63,20 @@ public class SiteVisitTriggerHandler {
                 || v.Re_scheduled_Date_Time__c != old.Re_scheduled_Date_Time__c;
             if (reschedule && old.Customer_Check_In__c != null && old.Customer_Checked_Out__c == null) {
                 v.addError(System.Label.SV_Scan_Reschedule_Blocked);
+            }
+        }
+    }
+
+    /**
+     * BRD 6.2: a re-schedule edits the same visit. A new date starts the customer reminders again
+     * (1 day / 3 hours / 1 hour before the new date).
+     */
+    private static void resetRemindersOnNewDate(List<Site_Visit__c> visits, Map<Id, Site_Visit__c> oldMap) {
+        for (Site_Visit__c v : visits) {
+            if (v.Scheduled_Date_Time__c != oldMap.get(v.Id).Scheduled_Date_Time__c) {
+                v.Reminder_1_Day_Sent__c = false;
+                v.Reminder_3_Hour_Sent__c = false;
+                v.Reminder_1_Hour_Sent__c = false;
             }
         }
     }

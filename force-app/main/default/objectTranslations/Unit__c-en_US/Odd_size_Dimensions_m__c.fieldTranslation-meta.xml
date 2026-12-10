@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <help><!-- PLOT: dimensions of an odd-shaped plot in metres (information only). --></help>
+    <label><!-- Odd size Dimensions (m) --></label>
+    <name>Odd_size_Dimensions_m__c</name>
+</CustomFieldTranslation>

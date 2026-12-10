@@ -53,10 +53,13 @@ private class WebhookLeadPartnerRestServiceTest {
         System.assertEquals('Ravi', ld.FirstName);
         System.assertEquals('Kumar', ld.LastName);
         System.assertEquals('Third Party Agency', ld.LeadSource);
-        System.assertEquals('Partner A', ld.Lead_Sub_Source__c);
+        System.assertEquals(null, ld.Lead_Sub_Source__c, 'not an allowed Sub Source for Third Party Agency');
+        System.assertEquals('Partner A', [SELECT Other_Sub_Source__c FROM Lead WHERE Id = :r.leadId].Other_Sub_Source__c);
         System.assertNotEquals(null, ld.Project__c);
         System.assertEquals('Mysore', ld.City__c);
         System.assertEquals('1 Cr', ld.Price_Range__c);
+        System.assertNotEquals(null, [SELECT Budget_Ranges__c FROM Lead WHERE Id = :r.leadId].Budget_Ranges__c,
+            'Budget -> Budget Range');
         System.assert(ld.Description.contains('Partner: Partner A'));
         System.assert(ld.Description.contains('Campaign: Diwali'));
         System.assert(ld.Description.contains('Partner Lead Id: P-1'));
@@ -145,7 +148,7 @@ private class WebhookLeadPartnerRestServiceTest {
         WebhookLeadPartnerRestService.LeadResponse r = WebhookLeadPartnerRestService.createLead();
         Lead ld = [SELECT LeadSource, Lead_Sub_Source__c, Project__c, Project_Name__c FROM Lead WHERE Id = :r.leadId];
         System.assertEquals('Channel Partner', ld.LeadSource);
-        System.assertEquals('Others', ld.Lead_Sub_Source__c);
+        System.assertEquals(null, ld.Lead_Sub_Source__c, 'Channel Partner has no Sub Sources');
         System.assertEquals(null, ld.Project__c);
         System.assertEquals('Unknown', ld.Project_Name__c);
     }

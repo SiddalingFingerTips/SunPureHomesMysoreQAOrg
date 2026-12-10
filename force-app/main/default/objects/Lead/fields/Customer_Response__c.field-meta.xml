@@ -12,7 +12,7 @@
             <value>
                 <fullName>RnR</fullName>
                 <default>false</default>
-                <label>RnR</label>
+                <label>RNR</label>
             </value>
             <value>
                 <fullName>Follow-Up</fullName>
@@ -22,7 +22,7 @@
             <value>
                 <fullName>Interested In Site Visit</fullName>
                 <default>false</default>
-                <label>Interested In Site Visit</label>
+                <label>Interested in Site Visit</label>
             </value>
             <value>
                 <fullName>Interested in Revisit</fullName>
@@ -37,7 +37,7 @@
             <value>
                 <fullName>Invalid Lead</fullName>
                 <default>false</default>
-                <label>Invalid Lead</label>
+                <label>Junk / Invalid Lead</label>
             </value>
             <value>
                 <fullName>Direct Purchase</fullName>

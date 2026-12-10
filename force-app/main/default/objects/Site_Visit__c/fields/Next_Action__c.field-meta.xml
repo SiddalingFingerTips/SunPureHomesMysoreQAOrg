@@ -27,19 +27,21 @@
                 <label>Share Quote</label>
             </value>
             <value>
-                <fullName>Negotiation</fullName>
+                <fullName>Not Interested</fullName>
                 <default>false</default>
-                <label>Negotiation</label>
+                <label>Not Interested</label>
             </value>
             <value>
                 <fullName>Booking</fullName>
                 <default>false</default>
+                <isActive>false</isActive>
                 <label>Booking</label>
             </value>
             <value>
-                <fullName>Not Interested</fullName>
+                <fullName>Negotiation</fullName>
                 <default>false</default>
-                <label>Not Interested</label>
+                <isActive>false</isActive>
+                <label>Negotiation</label>
             </value>
         </valueSetDefinition>
     </valueSet>

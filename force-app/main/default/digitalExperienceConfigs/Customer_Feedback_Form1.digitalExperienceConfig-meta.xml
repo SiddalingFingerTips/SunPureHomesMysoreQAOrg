@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<DigitalExperienceConfig xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label>Customer Feedback Form</label>
+    <site>
+        <urlPathPrefix>customerfeedbackform</urlPathPrefix>
+    </site>
+    <space>site/Customer_Feedback_Form1</space>
+</DigitalExperienceConfig>

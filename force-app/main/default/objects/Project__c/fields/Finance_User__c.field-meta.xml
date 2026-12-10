@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Finance_User__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <description>Finance user who approves Advance Draft Receipts for bookings in this project. Copied to the Receipt when the booking is created. Optional; if blank the booking flow falls back to the default Finance user.</description>
+    <label>Finance User</label>
+    <referenceTo>User</referenceTo>
+    <relationshipLabel>Projects (Finance User)</relationshipLabel>
+    <relationshipName>Finance_User_Projects</relationshipName>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>

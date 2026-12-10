@@ -1,0 +1,196 @@
+<template>
+    <lightning-card icon-name="utility:call">
+        <h2 slot="title">
+            My Call Performance
+        </h2>
+
+        <!-- ══════ TODAY / MONTHLY / YEARLY TABS ══════ -->
+        <div class="tab-bar">
+            <button class={todayTabClass} onclick={onTodayTab}>Today</button>
+            <button class={monthTabClass} onclick={onMonthTab}>Monthly</button>
+            <button class={yearTabClass} onclick={onYearTab}>Yearly</button>
+        </div>
+
+        <template if:true={summary}>
+
+            <div class="dashboard-container">
+
+                <!-- KPI CARDS -->
+                <div class="stats-grid">
+
+                    <div class="stat-card stat-card-clickable" role="button" tabindex="0" onclick={openDetail}>
+                        <div class="label">{totalCallsLabel}</div>
+                        <div class="value">{summary.totalCalls}</div>
+                        <div class="click-hint">View details →</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="label">Outbound Made</div>
+                        <div class="value">{summary.outboundMade}</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="label">Outbound Connected</div>
+                        <div class="value success">
+                            {summary.outboundConnected}
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="label">Outbound Missed</div>
+                        <div class="value danger">
+                            {summary.outboundMissed}
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="label">Inbound Received</div>
+                        <div class="value">
+                            {summary.inboundReceived}
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="label">Inbound Missed</div>
+                        <div class="value danger">
+                            {summary.inboundMissed}
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="label">Talk Time (Min)</div>
+                        <div class="value">
+                            {summary.minutes}
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="label">Connect %</div>
+                        <div class="value success">
+                            {summary.connectPercent}%
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- CONNECT RATE -->
+                <div class="progress-section">
+
+                    <div class="section-title">
+                        Connection Rate
+                    </div>
+
+                    <lightning-progress-bar
+                        value={summary.connectPercent}
+                        size="large">
+                    </lightning-progress-bar>
+
+                    <div class="progress-value">
+                        {summary.connectPercent}%
+                    </div>
+
+                </div>
+
+            </div>
+
+        </template>
+
+        <template if:true={error}>
+            <div class="slds-p-around_medium slds-text-color_error">
+                {error}
+            </div>
+        </template>
+
+        <template if:false={summary}>
+            <div class="slds-p-around_medium">
+                Loading...
+            </div>
+        </template>
+
+        <!-- ══════ CALL DETAIL MODAL ══════ -->
+        <template if:true={showDetail}>
+            <section class="dd-backdrop" onclick={closeDetail}>
+                <div class="dd-modal" onclick={stopProp} role="dialog" aria-modal="true">
+                    <div class="dd-head">
+                        <div class="dd-head-l">
+                            <lightning-icon icon-name="utility:call" size="x-small"></lightning-icon>
+                            <div>
+                                <div class="dd-title">My Call Details</div>
+                                <div class="dd-sub">{filteredCount} of {totalCount} records · {rangeLabel}</div>
+                            </div>
+                        </div>
+                        <button class="dd-close" onclick={closeDetail} title="Close">✕</button>
+                    </div>
+
+                    <div class="dd-toolbar">
+                        <div class="dd-search">
+                            <lightning-icon icon-name="utility:search" size="xx-small"></lightning-icon>
+                            <input type="text" placeholder="Search name, phone, source, status…" oninput={onSearch} />
+                        </div>
+                    </div>
+
+                    <div class="dd-body">
+                        <template if:true={detailLoading}>
+                            <div class="dd-loader">
+                                <lightning-spinner alternative-text="Loading" size="small"></lightning-spinner>
+                            </div>
+                        </template>
+
+                        <template if:true={hasDetailError}>
+                            <div class="dd-error">⚠ {detailError}</div>
+                        </template>
+
+                        <template if:false={detailLoading}>
+                            <template if:true={hasDetailRows}>
+                                <table class="dd-tbl">
+                                    <thead>
+                                        <tr>
+                                            <th>Name</th>
+                                            <th>Phone</th>
+                                            <th>Project</th>
+                                            <th>City</th>
+                                            <th>Source</th>
+                                            <th>Status</th>
+                                            <th>Response</th>
+                                            <th>Owner / Rep</th>
+                                            <th>Site Visit Type</th>
+                                            <th class="dd-col-duration">Duration</th>
+                                            <th class="dd-col-date">Date</th>
+                                            <th></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <template for:each={detailRows} for:item="r">
+                                            <tr key={r.id}>
+                                                <td>{r.name}</td>
+                                                <td class="dd-mono">{r.phoneShow}</td>
+                                                <td>—</td>
+                                                <td>—</td>
+                                                <td><span class="dd-chip">{r.sourceShow}</span></td>
+                                                <td>{r.statusShow}</td>
+                                                <td>—</td>
+                                                <td>{r.ownerShow}</td>
+                                                <td><span class="dd-chip">{r.siteVisitTypeShow}</span></td>
+                                                <td class="dd-mono dd-col-duration">{r.durationShow}</td>
+                                                <td class="dd-date dd-col-date">{r.dateShow}</td>
+                                                <td>
+                                                    <template if:true={r.recUrl}>
+                                                        <a href={r.recUrl} target="_blank" class="dd-rec">▶ Rec</a>
+                                                    </template>
+                                                </td>
+                                            </tr>
+                                        </template>
+                                    </tbody>
+                                </table>
+                            </template>
+                            <template if:true={noDetailRows}>
+                                <div class="dd-empty">No calls in this window.</div>
+                            </template>
+                        </template>
+                    </div>
+                </div>
+            </section>
+        </template>
+
+    </lightning-card>
+</template>

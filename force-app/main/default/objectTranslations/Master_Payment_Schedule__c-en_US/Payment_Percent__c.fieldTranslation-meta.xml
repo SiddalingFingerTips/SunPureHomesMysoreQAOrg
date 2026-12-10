@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <help><!-- Percent of the Base Field. Leave empty for: a fixed amount; a stage that takes the Base Field amount itself (e.g. TDS); or the last stage of a Part (balance). --></help>
+    <label><!-- Percent --></label>
+    <name>Payment_Percent__c</name>
+</CustomFieldTranslation>

@@ -3,6 +3,6 @@
     <fullName>Swap_Quote__c</fullName>
     <defaultValue>false</defaultValue>
     <label>Swap Quote</label>
-    <trackHistory>false</trackHistory>
+    <trackHistory>true</trackHistory>
     <type>Checkbox</type>
 </CustomField>

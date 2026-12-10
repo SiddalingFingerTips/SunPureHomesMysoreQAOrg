@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <help><!-- PLOT: plot area as written on documents (information only). --></help>
+    <label><!-- Plot Area (Identity) --></label>
+    <name>Plot_Area_Identity__c</name>
+</CustomFieldTranslation>

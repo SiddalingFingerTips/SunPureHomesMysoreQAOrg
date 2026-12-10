@@ -6,11 +6,11 @@ import getPhoneFields from '@salesforce/apex/mCubeController.getPhoneFields';
 import clickToCallMultiple from '@salesforce/apex/mCubeController.clickToCallMultiple';
 import getForm from '@salesforce/apex/LeadCallOutcomeService.getForm';
 import getOpportunityForm from '@salesforce/apex/LeadCallOutcomeService.getOpportunityForm';
-import saveOpportunityCall from '@salesforce/apex/LeadCallOutcomeService.saveOpportunityCall';
+import saveOpportunityCall from '@salesforce/apex/LeadCallOutcomeService.saveOpportunityCallWithDetails';
 import STAGE_WILL from '@salesforce/label/c.Call_Outcome_Stage_Will';
 import STAGE_KEPT from '@salesforce/label/c.Call_Outcome_Stage_Kept';
 import WILL_LOSE_OPP from '@salesforce/label/c.Call_Outcome_Will_Lose_Opp';
-import saveCall from '@salesforce/apex/LeadCallOutcomeService.saveCall';
+import saveCall from '@salesforce/apex/LeadCallOutcomeService.saveCallWithDetails';
 import TITLE from '@salesforce/label/c.Call_Outcome_Title';
 import PICK_NUMBER from '@salesforce/label/c.Call_Outcome_Pick_Number';
 import CALL from '@salesforce/label/c.Call_Outcome_Call';
@@ -55,6 +55,13 @@ import WILL_CANCEL_VISIT from '@salesforce/label/c.Call_Outcome_Will_Cancel_Visi
 import WILL_CLOSE_OPP from '@salesforce/label/c.Call_Outcome_Will_Close_Opp';
 import DIRECT_PURCHASE_INFO from '@salesforce/label/c.Call_Outcome_Direct_Purchase_Info';
 import PROJECT_REQUIRED from '@salesforce/label/c.Call_Outcome_Project_Required';
+import CLOSURE_DATE_FIELD from '@salesforce/schema/Lead.Lead_Closure_Date__c';
+import CLOSURE_PAST from '@salesforce/label/c.Call_Outcome_Closure_Past';
+import FOLLOW_UP_PAST from '@salesforce/label/c.Call_Outcome_Follow_Up_Past';
+import OPEN_FOLLOW_UP from '@salesforce/label/c.Call_Outcome_Open_Follow_Up';
+import CUSTOMER_ENQUIRY from '@salesforce/label/c.Call_Outcome_Customer_Enquiry';
+import PREFERRED_TIME_FIELD from '@salesforce/schema/Lead.Preferred_time_call__c';
+import DESCRIPTION_FIELD from '@salesforce/schema/Lead.Description';
 
 /**
  * Lead "Call Customer" action (BRD 5). One number -> dialled straight away through MCUBE;
@@ -81,6 +88,8 @@ export default class LeadCallCustomer extends LightningElement {
     choiceLabels = { callAndUpdate: CALL_AND_UPDATE, updateOnly: UPDATE_ONLY, choose: CHOOSE, callNow: CALL_NOW,
         callHelp: CALL_HELP, updateHelp: UPDATE_HELP, date: DATE_LBL, time: TIME_LBL, project: PROJECT_LBL };
     fuProject;
+    /** Follow-up shown in the date / time / subject (the project's open one). */
+    prefilledFrom;
     visitProject;
     fuDate;
     fuTime;
@@ -88,6 +97,7 @@ export default class LeadCallCustomer extends LightningElement {
     numbers = [];
     selectedNumber;
     calledNumber;
+    calledAt;
     callOk = false;
     callMessage;
     form;
@@ -96,12 +106,20 @@ export default class LeadCallCustomer extends LightningElement {
     remarks = '';
     siteVisitAt;
     busy = false;
+    /** Error with no field of its own (load / unexpected save errors). */
     error;
+    /** Field key (data-field: popup input or Lead field API name) -> message shown under that field. */
+    fieldErrors = {};
 
     connected = false;
 
     @api
     get recordId() { return this._recordId; }
+
+    /** Customer Enquiry (read-only): preferred time to call and the website message / intent. Lead calls only. */
+    enquiryLabel = CUSTOMER_ENQUIRY;
+    enquiryFields = { time: PREFERRED_TIME_FIELD.fieldApiName, message: DESCRIPTION_FIELD.fieldApiName };
+    get showEnquiry() { return !this.opportunityId && Boolean(this._recordId); }
     set recordId(value) {
         this._recordId = value;
         this.tryInit();
@@ -130,6 +148,7 @@ export default class LeadCallCustomer extends LightningElement {
             this.form = form;
             this.fuProject = form.defaultProjectId;
             this.visitProject = form.defaultProjectId;
+            this.prefillFollowUp();
             this.numbers = (nums || []).map((n) => ({ label: n.label + ' - ' + n.value, value: n.value }));
             if (this.numbers.length > 0) {
                 // first ask: call the customer and update, or only update (no call)
@@ -170,11 +189,14 @@ export default class LeadCallCustomer extends LightningElement {
             const r = (res || [])[0] || {};
             this.callOk = r.success === true;
             this.calledNumber = this.selectedNumber;
+            this.calledAt = new Date().toISOString();
             this.callMessage = this.callOk
                 ? CALL_PLACED.replace('{0}', this.selectedNumber)
                 : CALL_FAILED.replace('{0}', this.selectedNumber).replace('{1}', r.message || '');
         } catch (e) {
             this.callOk = false;
+            this.calledNumber = this.selectedNumber;
+            this.calledAt = new Date().toISOString();
             this.callMessage = CALL_FAILED.replace('{0}', this.selectedNumber).replace('{1}', this.reduce(e));
         } finally {
             this.busy = false;
@@ -193,7 +215,7 @@ export default class LeadCallCustomer extends LightningElement {
         const seen = new Set();
         const out = [];
         ((this.form && this.form.options) || []).forEach((o) => {
-            if (!seen.has(o.response)) { seen.add(o.response); out.push({ label: o.response, value: o.response }); }
+            if (!seen.has(o.response)) { seen.add(o.response); out.push({ label: o.responseLabel || o.response, value: o.response }); }
         });
         return out;
     }
@@ -255,7 +277,13 @@ export default class LeadCallCustomer extends LightningElement {
     }
     /** Visit date: always for visit options; with an open visit it shows that visit's date (change it to re-schedule). */
     get askSiteVisit() { return this.schedulesVisit; }
-    get hasOpenVisit() { return Boolean(this.form && this.form.openVisitId); }
+    /** Open site visit of the chosen project (one open visit per Lead + Project): its date is moved on save. */
+    get openVisit() {
+        const list = (this.form && this.form.openVisits) || [];
+        return list.find((v) => (v.projectId || null) === (this.visitProject || null));
+    }
+    get openVisitAt() { return this.openVisit ? this.openVisit.scheduledAt : undefined; }
+    get hasOpenVisit() { return Boolean(this.openVisit); }
     /** Postpone option (Visit Condition = Open Visit): a new date is required. */
     get isPostpone() { const o = this.selectedOption; return Boolean(o && o.visitCondition === 'Open Visit'); }
     get siteVisitLabel() {
@@ -263,16 +291,16 @@ export default class LeadCallCustomer extends LightningElement {
         return this.hasOpenVisit ? RESCHEDULE_DATE : this.labels.siteVisitDate;
     }
     get openVisitPassed() {
-        return this.hasOpenVisit && this.form.openVisitAt && new Date(this.form.openVisitAt) < new Date();
+        return this.hasOpenVisit && this.openVisitAt && new Date(this.openVisitAt) < new Date();
     }
     get visitDateRequired() { return !this.hasOpenVisit || this.openVisitPassed || this.isPostpone; }
     sameMinute(a, b) {
         return Boolean(a && b) && Math.abs(new Date(a).getTime() - new Date(b).getTime()) < 60000;
     }
     get openVisitText() {
-        if (!this.schedulesVisit || !this.form || !this.form.openVisitId) return null;
-        const when = this.form.openVisitAt ? new Intl.DateTimeFormat(undefined, {
-            day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(this.form.openVisitAt)) : '';
+        if (!this.schedulesVisit || !this.hasOpenVisit) return null;
+        const when = this.openVisitAt ? new Intl.DateTimeFormat(undefined, {
+            day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(this.openVisitAt)) : '';
         return SITE_VISIT_EXISTING.replace('{0}', when);
     }
     /** Direct Purchase: the Lead is qualified and its Opportunity created (project required). */
@@ -301,12 +329,12 @@ export default class LeadCallCustomer extends LightningElement {
     fmt(v) {
         return v ? new Intl.DateTimeFormat(undefined, { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(v)) : '';
     }
-    get openVisitUrl() { return this.form && this.form.openVisitId ? '/' + this.form.openVisitId : null; }
+    get openVisitUrl() { return this.openVisit ? '/' + this.openVisit.id : null; }
     get minVisitDate() { return new Date().toISOString(); }
 
     /**
-     * Next follow-up: required when the response needs one (Needs Follow-Up); optional for the
-     * other open responses (e.g. RnR); hidden for closing responses and visit responses.
+     * Next follow-up: required when the response needs one (Needs Follow-Up, RnR included); optional
+     * for the other open responses; hidden for closing responses and visit responses.
      */
     get showFollowUp() {
         const opts = ((this.form && this.form.options) || []).filter((o) => o.response === this.response);
@@ -317,47 +345,116 @@ export default class LeadCallCustomer extends LightningElement {
     }
 
     get fields() { return (this.form && this.form.fields) || []; }
+    /** Customer Requirement fields with their own error line. */
+    get fieldItems() {
+        return this.fields.map((f) => {
+            const error = this.fieldErrors[f];
+            return { name: f, error, cls: error ? 'fld slds-has-error' : 'fld' };
+        });
+    }
     get hasFields() { return this.fields.length > 0; }
 
     handleResponse(e) {
+        this.clearError('response', 'detail');
         this.response = e.detail.value;
         this.optionKey = undefined;
-        if (!this.showFollowUp) { this.fuDate = undefined; this.fuTime = undefined; }
+        if (!this.showFollowUp) { this.fuDate = undefined; this.fuTime = undefined; this.prefilledFrom = undefined; }
+        else if (!this.fuDate && !this.fuTime) this.prefillFollowUp();
     }
     handleDetail(e) {
+        this.clearError('detail', 'visitAt', 'fuDate', 'fuTime');
         this.optionKey = e.detail.value;
         if (!this.askSiteVisit) this.siteVisitAt = undefined;
         else if (this.isPostpone) this.siteVisitAt = undefined;   // postpone: pick the new date
-        else if (this.hasOpenVisit && !this.siteVisitAt && !this.openVisitPassed) this.siteVisitAt = this.form.openVisitAt;
+        else if (this.hasOpenVisit && !this.siteVisitAt && !this.openVisitPassed) this.siteVisitAt = this.openVisitAt;
     }
-    handleSiteVisit(e) { this.siteVisitAt = e.detail.value; }
+    handleSiteVisit(e) { this.clearError('visitAt'); this.siteVisitAt = e.detail.value; }
     handleRemarks(e) { this.remarks = e.detail.value; }
-    handleFuDate(e) { this.fuDate = e.detail.value; }
-    handleFuProject(e) { this.fuProject = e.detail.value; }
-    handleVisitProject(e) { this.visitProject = e.detail.value; }
+    handleFuDate(e) { this.clearError('fuDate', 'fuTime'); this.fuDate = e.detail.value; }
+    handleFuProject(e) {
+        this.fuProject = e.detail.value;
+        this.prefillFollowUp();
+    }
+
+    /** Open follow-up (not due yet) of the chosen project: one per Lead + Project, moved on save. */
+    get plannedFollowUp() {
+        const list = (this.form && this.form.plannedFollowUps) || [];
+        return list.find((f) => (f.projectId || null) === (this.fuProject || null));
+    }
+    get plannedFollowUpText() {
+        const f = this.plannedFollowUp;
+        return f ? OPEN_FOLLOW_UP.replace('{0}', f.name).replace('{1}', this.fmt(f.scheduledAt)) : null;
+    }
+    get plannedFollowUpUrl() { return this.plannedFollowUp ? '/' + this.plannedFollowUp.id : null; }
+
+    /** Shows the project's open follow-up in the date / time / subject (the executive changes the date to re-schedule it). */
+    prefillFollowUp() {
+        const f = this.plannedFollowUp;
+        if (f && f.scheduledAt) {
+            const d = new Date(f.scheduledAt);
+            const pad = (n) => String(n).padStart(2, '0');
+            this.fuDate = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+            this.fuTime = `${pad(d.getHours())}:${pad(d.getMinutes())}:00.000`;
+            this.followUpSubject = f.subject || '';
+            this.prefilledFrom = f.id;
+        } else if (this.prefilledFrom) {
+            this.fuDate = undefined;
+            this.fuTime = undefined;
+            this.followUpSubject = '';
+            this.prefilledFrom = undefined;
+        }
+    }
+    handleVisitProject(e) {
+        this.clearError('visitProject', 'visitAt');
+        this.visitProject = e.detail.value;
+        // the chosen project's open visit: its date is shown (change it to re-schedule); none: pick a date
+        if (this.askSiteVisit && !this.isPostpone) this.siteVisitAt = this.hasOpenVisit && !this.openVisitPassed ? this.openVisitAt : undefined;
+    }
     get projectOptions() { return (this.form && this.form.projects) || []; }
     get projectLocked() { return Boolean(this.form && this.form.projectLocked); }
-    handleFuTime(e) { this.fuTime = e.detail.value; }
+    /** Follow-up project: an Opportunity's follow-ups stay on its own project. */
+    get fuProjectLocked() { return this.projectLocked || Boolean(this.opportunityId); }
+    handleFuTime(e) { this.clearError('fuDate', 'fuTime'); this.fuTime = e.detail.value; }
+    handleFieldChange(e) { this.clearError(e.target.dataset.field); }
     handleFollowUpSubject(e) { this.followUpSubject = e.detail.value; }
+
+    /** Every check of the popup, each message under its own field (all shown at once). */
+    validate(values) {
+        const errs = {};
+        if (!this.response) errs.response = PICK_RESPONSE;
+        else if (!this.optionKey) errs.detail = PICK_RESPONSE;
+        if (!this.optionKey) return errs;
+        if ((this.followUpRequired && !this.nextFollowUp) || (this.showFollowUp && this.followUpHalf)) {
+            if (!this.fuDate) errs.fuDate = FOLLOW_UP_REQUIRED;
+            if (!this.fuTime) errs.fuTime = FOLLOW_UP_REQUIRED;
+        } else if (this.showFollowUp && this.nextFollowUp && new Date(this.nextFollowUp) < new Date()) {
+            errs.fuTime = FOLLOW_UP_PAST;
+        }
+        if (this.askSiteVisit && this.visitDateRequired && !this.siteVisitAt) {
+            errs.visitAt = this.hasOpenVisit ? VISIT_DATE_PASSED : SITE_VISIT_REQUIRED;
+        } else if (this.isPostpone && this.sameMinute(this.siteVisitAt, this.openVisitAt)) {
+            errs.visitAt = POSTPONE_NEW_DATE;
+        } else if (this.askSiteVisit && this.openVisitPassed && this.sameMinute(this.siteVisitAt, this.openVisitAt)) {
+            errs.visitAt = VISIT_DATE_PASSED;
+        }
+        if (this.createsOpportunity && !this.visitProject) errs.visitProject = PROJECT_REQUIRED;
+        // Lead Closure Date + Closure Reason (Customer Requirement): optional at every stage; a date
+        // that is entered cannot be in the past (follow-up responses, not RnR / Closure Optional)
+        const closureField = CLOSURE_DATE_FIELD.fieldApiName;
+        if (this.followUpRequired && !this.selectedOption.closureOptional && this.nextFollowUp && closureField in values) {
+            const closureDate = values[closureField];
+            if (closureDate && closureDate < this.minFollowUpDate) errs[closureField] = CLOSURE_PAST;
+        }
+        return errs;
+    }
 
     async handleSave() {
         this.error = undefined;
-        if (!this.optionKey) { this.error = PICK_RESPONSE; return; }
-        if ((this.followUpRequired && !this.nextFollowUp) || (this.showFollowUp && this.followUpHalf)) {
-            this.error = FOLLOW_UP_REQUIRED; return;
-        }
-        if (this.askSiteVisit && this.visitDateRequired && !this.siteVisitAt) {
-            this.error = this.hasOpenVisit ? VISIT_DATE_PASSED : SITE_VISIT_REQUIRED; return;
-        }
-        if (this.isPostpone && this.sameMinute(this.siteVisitAt, this.form.openVisitAt)) {
-            this.error = POSTPONE_NEW_DATE; return;
-        }
-        if (this.askSiteVisit && this.openVisitPassed && this.sameMinute(this.siteVisitAt, this.form.openVisitAt)) {
-            this.error = VISIT_DATE_PASSED; return;
-        }
-        if (this.createsOpportunity && !this.visitProject) { this.error = PROJECT_REQUIRED; return; }
         const values = {};
         this.template.querySelectorAll('lightning-input-field').forEach((f) => { values[f.fieldName] = f.value; });
+        const errs = this.validate(values);
+        if (Object.keys(errs).length) { this.showFieldErrors(errs); return; }
+        this.showFieldErrors({});
         this.busy = true;
         try {
             const common = {
@@ -367,7 +464,12 @@ export default class LeadCallCustomer extends LightningElement {
                 fieldsJson: JSON.stringify(values),
                 followUpSubject: (this.showFollowUp && this.nextFollowUp && this.followUpSubject) || null,
                 followUpProject: (this.showFollowUp && this.nextFollowUp && this.fuProject) || null,
-                visitProject: ((this.askSiteVisit || this.createsOpportunity) && this.visitProject) || null
+                visitProject: ((this.askSiteVisit || this.createsOpportunity) && this.visitProject) || null,
+                // shown on the Call activity: number, time, placed or not
+                callJson: JSON.stringify({
+                    dialed: Boolean(this.calledAt), connected: this.callOk, calledNumber: this.calledNumber || null,
+                    calledAt: this.calledAt || null, message: this.calledAt && !this.callOk ? this.callMessage : null
+                })
             };
             if (this.opportunityId) await saveOpportunityCall({ opportunityId: this.opportunityId, ...common });
             else await saveCall({ leadId: this._recordId, ...common });
@@ -377,7 +479,7 @@ export default class LeadCallCustomer extends LightningElement {
             this.closePopup(true);
             notifyRecordUpdateAvailable(ids).catch(() => {});
         } catch (e) {
-            this.error = this.reduce(e);
+            this.showServerError(e);
         } finally {
             this.busy = false;
         }
@@ -389,6 +491,51 @@ export default class LeadCallCustomer extends LightningElement {
     closePopup(saved) {
         if (this.inModal) this.dispatchEvent(new CustomEvent('close', { detail: { saved } }));
         else this.dispatchEvent(new CloseActionScreenEvent());
+    }
+
+    /** Puts each message under its field (popup inputs: custom validity; Lead fields: error line) and scrolls to the first. */
+    showFieldErrors(errs) {
+        const before = this.fieldErrors;
+        this.fieldErrors = errs;
+        this.template.querySelectorAll('[data-field]').forEach((el) => {
+            const key = el.dataset.field;
+            if (el.tagName === 'LIGHTNING-INPUT-FIELD' || typeof el.setCustomValidity !== 'function') return;
+            if (errs[key] || before[key]) {
+                el.setCustomValidity(errs[key] || '');
+                el.reportValidity();
+            }
+        });
+        const first = Object.keys(errs)[0];
+        if (first) {
+            // eslint-disable-next-line @lwc/lwc/no-async-operation
+            requestAnimationFrame(() => {
+                const el = this.template.querySelector(`[data-field="${first}"]`);
+                if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); if (el.focus) el.focus(); }
+            });
+        }
+    }
+
+    clearError(...keys) {
+        const left = { ...this.fieldErrors };
+        let changed = false;
+        keys.forEach((k) => { if (k && left[k]) { delete left[k]; changed = true; } });
+        if (changed) this.showFieldErrors(left);
+    }
+
+    /** Save errors from the server: {"field","message"} goes under that field when it is on the popup, else the banner. */
+    showServerError(e) {
+        const msg = this.reduce(e);
+        let parsed;
+        try { parsed = JSON.parse(msg); } catch (x) { parsed = undefined; }
+        if (parsed && parsed.message) {
+            if (parsed.field && this.template.querySelector(`[data-field="${parsed.field}"]`)) {
+                this.showFieldErrors({ [parsed.field]: parsed.message });
+            } else {
+                this.error = parsed.message;
+            }
+            return;
+        }
+        this.error = msg;
     }
 
     reduce(e) {

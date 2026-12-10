@@ -1,0 +1,237 @@
+<template>
+
+    <lightning-card title="Team Lead → Site Visit Conversion">
+
+        <div class="formula">
+            FORMULA: SITE VISITS ÷ TOTAL LEADS × 100
+        </div>
+
+        <!-- Team Lead KPI Cards -->
+        <template if:true={teamLead}>
+
+            <div class="section-label">
+                {teamLead.name}
+            </div>
+
+            <div class="container">
+
+                <!-- TODAY -->
+                <div class="kpi-box kpi-today clickable"
+                     data-period="today"
+                     data-userid={teamLead.userId}
+                     onclick={handleKpiClick}>
+
+                    <div class="period">
+                        TODAY (6PM–6PM)
+                    </div>
+
+                    <lightning-progress-ring
+                        value={teamLead.today.conversionPct}
+                        size="large">
+                    </lightning-progress-ring>
+
+                    <div class="percentage">
+                        {teamLead.today.conversionPct}%
+                    </div>
+
+                    <div class="stats">
+                        {teamLead.today.siteVisits} SV /
+                        {teamLead.today.leads} Leads
+                    </div>
+
+                </div>
+
+                <!-- MONTH -->
+                <div class="kpi-box kpi-month clickable"
+                     data-period="month"
+                     data-userid={teamLead.userId}
+                     onclick={handleKpiClick}>
+
+                    <div class="period">
+                        THIS MONTH
+                    </div>
+
+                    <lightning-progress-ring
+                        value={teamLead.month.conversionPct}
+                        size="large">
+                    </lightning-progress-ring>
+
+                    <div class="percentage">
+                        {teamLead.month.conversionPct}%
+                    </div>
+
+                    <div class="stats">
+                        {teamLead.month.siteVisits} SV /
+                        {teamLead.month.leads} Leads
+                    </div>
+
+                </div>
+
+                <!-- YTD -->
+                <div class="kpi-box kpi-ytd clickable"
+                     data-period="ytd"
+                     data-userid={teamLead.userId}
+                     onclick={handleKpiClick}>
+
+                    <div class="period">
+                        YTD
+                    </div>
+
+                    <lightning-progress-ring
+                        value={teamLead.ytd.conversionPct}
+                        size="large">
+                    </lightning-progress-ring>
+
+                    <div class="percentage">
+                        {teamLead.ytd.conversionPct}%
+                    </div>
+
+                    <div class="stats">
+                        {teamLead.ytd.siteVisits} SV /
+                        {teamLead.ytd.leads} Leads
+                    </div>
+
+                </div>
+
+            </div>
+
+        </template>
+
+        <!-- Coordinator Leaderboard -->
+        <div class="section-label leaderboard-label">
+            Sales Coordinators — Ranked by YTD %
+        </div>
+
+        <div class="leaderboard">
+
+            <template for:each={coordinators} for:item="row">
+
+                <div key={row.userId} class={row.rowClass}>
+
+                    <div class={row.rankClass}>
+                        {row.rank}
+                    </div>
+
+                    <div class="coord-name">
+                        {row.name}
+                    </div>
+
+                    <div class="bar-block">
+
+                        <div class="bar-label">
+                            Today:
+                            {row.today.conversionPct}%
+                            ({row.today.siteVisits}/{row.today.leads})
+                        </div>
+
+                        <div class="bar-track">
+                            <div class="bar-fill bar-today"
+                                 style={row.todayBarStyle}>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="bar-block">
+
+                        <div class="bar-label">
+                            Month:
+                            {row.month.conversionPct}%
+                            ({row.month.siteVisits}/{row.month.leads})
+                        </div>
+
+                        <div class="bar-track">
+                            <div class="bar-fill bar-month"
+                                 style={row.monthBarStyle}>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="bar-block">
+
+                        <div class="bar-label">
+                            YTD:
+                            {row.ytd.conversionPct}%
+                            ({row.ytd.siteVisits}/{row.ytd.leads})
+                        </div>
+
+                        <div class="bar-track">
+                            <div class="bar-fill bar-ytd"
+                                 style={row.ytdBarStyle}>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </template>
+
+        </div>
+
+        <!-- Loading -->
+        <template if:true={isLoading}>
+            <lightning-spinner alternative-text="Loading"></lightning-spinner>
+        </template>
+
+        <!-- Lead Details Modal -->
+        <template if:true={showModal}>
+
+            <section role="dialog" tabindex="-1" class="slds-modal slds-fade-in-open">
+
+                <div class="slds-modal__container">
+
+                    <header class="slds-modal__header">
+
+                        <lightning-button-icon
+                            icon-name="utility:close"
+                            alternative-text="Close"
+                            onclick={closeModal}
+                            class="slds-modal__close">
+                        </lightning-button-icon>
+
+                        <h2 class="slds-text-heading_medium">
+                            Lead Details - {modalTitle}
+                        </h2>
+
+                    </header>
+
+                    <div class="slds-modal__content slds-p-around_medium">
+
+                        <template if:true={hasLeadRecords}>
+
+                            <lightning-datatable
+                                key-field="leadId"
+                                data={leadRecords}
+                                columns={columns}
+                                hide-checkbox-column>
+                            </lightning-datatable>
+
+                        </template>
+
+                        <template if:false={hasLeadRecords}>
+
+                            <div class="slds-align_absolute-center">
+                                No Leads Found
+                            </div>
+
+                        </template>
+
+                    </div>
+
+                    <footer class="slds-modal__footer">
+                        <lightning-button label="Close" onclick={closeModal}></lightning-button>
+                    </footer>
+
+                </div>
+
+            </section>
+
+            <div class="slds-backdrop slds-backdrop_open"></div>
+
+        </template>
+
+    </lightning-card>
+
+</template>

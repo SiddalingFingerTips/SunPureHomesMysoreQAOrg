@@ -6,14 +6,6 @@
     <picklistValues>
         <picklist>AccountSource</picklist>
         <values>
-            <fullName>99 acres</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Buds</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>Calls</fullName>
             <default>false</default>
         </values>
@@ -22,39 +14,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Direction Boards</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Events</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Exhibition</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Facebook</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Google</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Hoarding</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Insider CRM</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>Other</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Referral</fullName>
             <default>false</default>
         </values>
         <values>
@@ -71,10 +31,6 @@
         </values>
         <values>
             <fullName>WhatsApp</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>housing%2Ecom</fullName>
             <default>false</default>
         </values>
     </picklistValues>

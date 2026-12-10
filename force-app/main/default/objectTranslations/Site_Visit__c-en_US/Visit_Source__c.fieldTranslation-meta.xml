@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label><!-- Visit Source --></label>
+    <name>Visit_Source__c</name>
+    <picklistValues>
+        <masterLabel>GRE Walk-in</masterLabel>
+        <translation><!-- GRE Walk-in --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Re-visit</masterLabel>
+        <translation><!-- Re-visit --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Sales Manager</masterLabel>
+        <translation><!-- Sales Manager --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Scheduled by Co-ordinator</masterLabel>
+        <translation><!-- Scheduled by Co-ordinator --></translation>
+    </picklistValues>
+</CustomFieldTranslation>

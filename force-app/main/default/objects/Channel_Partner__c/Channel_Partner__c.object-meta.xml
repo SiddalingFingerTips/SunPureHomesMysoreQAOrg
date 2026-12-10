@@ -156,21 +156,20 @@
     <externalSharingModel>Private</externalSharingModel>
     <label>Channel Partner</label>
     <nameField>
-        <displayFormat>CP-{0000}</displayFormat>
-        <label>Channel Partner ID</label>
+        <label>Channel Partner Name</label>
         <trackHistory>false</trackHistory>
-        <type>AutoNumber</type>
+        <type>Text</type>
     </nameField>
     <pluralLabel>Channel Partners</pluralLabel>
     <searchLayouts>
-        <customTabListAdditionalFields>Channel_Partner_Name__c</customTabListAdditionalFields>
+        <customTabListAdditionalFields>Channel_Partner_ID__c</customTabListAdditionalFields>
         <customTabListAdditionalFields>Channel_Partner_Type__c</customTabListAdditionalFields>
         <customTabListAdditionalFields>Mobile__c</customTabListAdditionalFields>
         <customTabListAdditionalFields>Channel_Partner_Status__c</customTabListAdditionalFields>
-        <lookupDialogsAdditionalFields>Channel_Partner_Name__c</lookupDialogsAdditionalFields>
+        <lookupDialogsAdditionalFields>Channel_Partner_ID__c</lookupDialogsAdditionalFields>
         <lookupDialogsAdditionalFields>Mobile__c</lookupDialogsAdditionalFields>
         <lookupDialogsAdditionalFields>Channel_Partner_Status__c</lookupDialogsAdditionalFields>
-        <searchResultsAdditionalFields>Channel_Partner_Name__c</searchResultsAdditionalFields>
+        <searchResultsAdditionalFields>Channel_Partner_ID__c</searchResultsAdditionalFields>
         <searchResultsAdditionalFields>Channel_Partner_Type__c</searchResultsAdditionalFields>
         <searchResultsAdditionalFields>Mobile__c</searchResultsAdditionalFields>
         <searchResultsAdditionalFields>Channel_Partner_Status__c</searchResultsAdditionalFields>

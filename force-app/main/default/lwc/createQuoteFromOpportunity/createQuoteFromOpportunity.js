@@ -376,7 +376,6 @@ export default class CreateQuoteFromOpportunity extends NavigationMixin(
         sNo: r.sNo,
         name: r.name,
         percent: r.percent == null ? "" : `${area.format(r.percent)}%`,
-        barStyle: `width:${Math.min(100, Math.max(0, r.percent || 0))}%`,
         amount: money.format(r.amount)
       });
     });

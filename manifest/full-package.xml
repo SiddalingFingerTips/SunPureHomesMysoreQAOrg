@@ -1,0 +1,389 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  SunPure Homes Sandbox retrieval manifest.
+
+  IMPORTANT NOTES ON WHAT DOES / DOES NOT COME BACK:
+  1. FOLDER-BASED TYPES (Report, Dashboard, EmailTemplate, Document): "*" does not
+     work for these. Their contents are listed by name in manifest/folders-package.xml
+     (generated from the org - see the Analytics section). Items saved in a PRIVATE / personal folder ("Private Reports", "My Personal
+     Dashboards", a user's private email templates) are NOT exposed by the
+     Metadata API and can never be retrieved - move them to a PUBLIC folder first.
+  2. PROFILES are "thin": a profile only returns object/field/tab/app permissions
+     for components that are ALSO in this manifest. Because CustomObject / CustomField /
+     Layout / CustomTab / CustomApplication / ApexClass / etc. are all wildcarded
+     below, profiles come back fully populated.
+  3. EMAIL TEMPLATES: only CLASSIC (Aloha) templates are retrievable. LIGHTNING /
+     Enhanced templates (UiType = SFX, e.g. email template builder templates)
+     are org data only - the Metadata API cannot retrieve or deploy them.
+  4. STANDARD OBJECTS must be named explicitly under CustomObject so their custom
+     fields / validation rules / record types / list views are pulled ("*" only
+     returns custom __c objects).
+
+  Retrieve with:  sf project retrieve start -x manifest/package.xml
+                  sf project retrieve start -x manifest/folders-package.xml
+-->
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+
+    <!-- ===================== Code ===================== -->
+    <types>
+        <members>*</members>
+        <name>ApexClass</name>
+    </types>
+    <types>
+        <members>*</members>
+        <name>ApexTrigger</name>
+    </types>
+    <types>
+        <members>*</members>
+        <name>ApexPage</name>
+    </types>
+    <types>
+        <members>*</members>
+        <name>ApexComponent</name>
+    </types>
+    <types>
+        <members>*</members>
+        <name>ApexTestSuite</name>
+    </types>
+
+    <!-- ===================== Lightning ===================== -->
+    <types>
+        <members>*</members>
+        <name>LightningComponentBundle</name>
+    </types>
+    <types>
+        <members>*</members>
+        <name>AuraDefinitionBundle</name>
+    </types>
+    <types>
+        <members>*</members>
+        <name>LightningMessageChannel</name>
+    </types>
+
+    <!-- ===================== Objects, fields & schema ===================== -->
+    <!-- "*" returns custom (__c) objects only; standard objects are named so their
+         custom fields / validation rules / record types / list views come through. -->
+    <types>
+        <members>*</members>
+        <members>Account</members>
+        <members>Contact</members>
+        <members>Lead</members>
+        <members>Opportunity</members>
+        <members>Case</members>
+        <members>Campaign</members>
+        <members>Task</members>
+        <members>Event</members>
+        <members>User</members>
+        <members>Product2</members>
+        <members>Pricebook2</members>
+        <members>Order</members>
+        <members>Contract</members>
+        <members>Asset</members>
+        <members>Activity</members>
+        <name>CustomObject</name>
+    </types>
+    <types>
+        <members>*</members>
+        <name>CustomField</name>
+    </types>
+    <types>
+        <members>*</members>
+        <name>RecordType</name>
+    </types>
+    <types>
+        <members>*</members>
+        <name>BusinessProcess</name>
+    </types>
+    <types>
+        <members>*</members>
+        <name>CompactLayout</name>
+    </types>
+    <types>
+        <members>*</members>
+        <name>ValidationRule</name>
+    </types>
+    <types>
+        <members>*</members>
+        <name>ListView</name>
+    </types>
+    <types>
+        <members>*</members>
+        <name>WebLink</name>
+    </types>
+    <types>
+        <members>*</members>
+        <name>FieldSet</name>
+    </types>
+    <types>
+        <members>*</members>
+        <name>SharingReason</name>
+    </types>
+    <!-- Picklist value sets -->
+    <types>
+        <members>*</members>
+        <name>GlobalValueSet</name>
+    </types>
+    <types>
+        <members>*</members>
+        <name>StandardValueSet</name>
+    </types>
+    <types>
+        <members>*</members>
+        <name>GlobalValueSetTranslation</name>
+    </types>
+
+    <!-- ===================== UI ===================== -->
+    <types>
+        <members>*</members>
+        <name>Layout</name>
+    </types>
+    <types>
+        <members>*</members>
+        <name>FlexiPage</name>
+    </types>
+    <types>
+        <members>*</members>
+        <name>QuickAction</name>
+    </types>
+    <types>
+        <members>*</members>
+        <name>PathAssistant</name>
+    </types>
+    <types>
+        <members>*</members>
+        <name>CustomTab</name>
+    </types>
+    <types>
+        <members>*</members>
+        <name>CustomApplication</name>
+    </types>
+    <types>
+        <members>AppSwitcher</members>
+        <name>AppMenu</name>
+    </types>
+    <types>
+        <members>*</members>
+        <name>HomePageLayout</name>
+    </types>
+    <types>
+        <members>*</members>
+        <name>HomePageComponent</name>
+    </types>
+    <types>
+        <members>*</members>
+        <name>CustomLabel</name>
+    </types>
+
+    <!-- ===================== Automation ===================== -->
+    <types>
+        <members>*</members>
+        <name>Flow</name>
+    </types>
+    <types>
+        <members>*</members>
+        <name>FlowDefinition</name>
+    </types>
+    <types>
+        <members>*</members>
+        <name>Workflow</name>
+    </types>
+    <types>
+        <members>*</members>
+        <name>ApprovalProcess</name>
+    </types>
+    <types>
+        <members>*</members>
+        <name>CustomNotificationType</name>
+    </types>
+    <types>
+        <members>*</members>
+        <name>AssignmentRules</name>
+    </types>
+    <types>
+        <members>*</members>
+        <name>AutoResponseRules</name>
+    </types>
+    <types>
+        <members>*</members>
+        <name>EscalationRules</name>
+    </types>
+    <types>
+        <members>*</members>
+        <name>MatchingRule</name>
+    </types>
+    <types>
+        <members>*</members>
+        <name>DuplicateRule</name>
+    </types>
+
+    <!-- ===================== Security & access ===================== -->
+    <types>
+        <members>*</members>
+        <name>Profile</name>
+    </types>
+    <types>
+        <members>*</members>
+        <name>PermissionSet</name>
+    </types>
+    <types>
+        <members>*</members>
+        <name>PermissionSetGroup</name>
+    </types>
+    <types>
+        <members>*</members>
+        <name>MutingPermissionSet</name>
+    </types>
+    <types>
+        <members>*</members>
+        <name>CustomPermission</name>
+    </types>
+    <types>
+        <members>*</members>
+        <name>Role</name>
+    </types>
+    <types>
+        <members>*</members>
+        <name>Group</name>
+    </types>
+    <types>
+        <members>*</members>
+        <name>Queue</name>
+    </types>
+    <types>
+        <members>*</members>
+        <name>SharingRules</name>
+    </types>
+
+    <!-- ===================== Analytics (public folders only) ===================== -->
+    <!-- Report / Dashboard do NOT accept "*" (error: named '*/' cannot be found).
+         The reports, dashboards, email templates and documents inside folders are
+         listed by name in manifest/folders-package.xml, generated from the org with:
+         sf project generate manifest -o <alias> -m Report,Dashboard,EmailTemplate,Document -n folders-package -d manifest -->
+    <types>
+        <members>*</members>
+        <name>ReportFolder</name>
+    </types>
+    <types>
+        <members>*</members>
+        <name>ReportType</name>
+    </types>
+    <types>
+        <members>*</members>
+        <name>DashboardFolder</name>
+    </types>
+
+    <!-- ===================== Content & communications ===================== -->
+    <!-- Classic email templates + the letterheads they depend on. -->
+    <types>
+        <members>*</members>
+        <name>EmailTemplate</name>
+    </types>
+    <types>
+        <members>*</members>
+        <name>EmailFolder</name>
+    </types>
+    <types>
+        <members>*</members>
+        <name>Letterhead</name>
+    </types>
+    <types>
+        <members>*</members>
+        <name>Document</name>
+    </types>
+    <types>
+        <members>*</members>
+        <name>DocumentFolder</name>
+    </types>
+    <types>
+        <members>*</members>
+        <name>StaticResource</name>
+    </types>
+    <types>
+        <members>*</members>
+        <name>ContentAsset</name>
+    </types>
+
+    <!-- ===================== Custom metadata & settings ===================== -->
+    <types>
+        <members>*</members>
+        <name>CustomMetadata</name>
+    </types>
+    <types>
+        <members>*</members>
+        <name>CustomObjectTranslation</name>
+    </types>
+    <!-- Translations removed: only available when Translation Workbench is enabled. -->
+
+    <!-- ===================== Integration & security config ===================== -->
+    <types>
+        <members>*</members>
+        <name>RemoteSiteSetting</name>
+    </types>
+    <types>
+        <members>*</members>
+        <name>NamedCredential</name>
+    </types>
+    <types>
+        <members>*</members>
+        <name>ConnectedApp</name>
+    </types>
+    <types>
+        <members>*</members>
+        <name>CorsWhitelistOrigin</name>
+    </types>
+    <types>
+        <members>*</members>
+        <name>CspTrustedSite</name>
+    </types>
+    <types>
+        <members>*</members>
+        <name>AuthProvider</name>
+    </types>
+    <types>
+        <members>*</members>
+        <name>Certificate</name>
+    </types>
+
+    <!-- ===================== Experience / Sites ===================== -->
+    <types>
+        <members>*</members>
+        <name>CustomSite</name>
+    </types>
+    <types>
+        <members>*</members>
+        <name>Network</name>
+    </types>
+    <types>
+        <members>*</members>
+        <name>ExperienceBundle</name>
+    </types>
+    <!-- LWR sites (Build Your Own (LWR), D2C Commerce (LWR)) are NOT retrievable as
+         SiteDotCom; they come through DigitalExperienceBundle / DigitalExperienceConfig. -->
+    <types>
+        <members>*</members>
+        <name>DigitalExperienceBundle</name>
+    </types>
+    <types>
+        <members>*</members>
+        <name>DigitalExperienceConfig</name>
+    </types>
+
+    <!-- ===================== Org settings ===================== -->
+    <!-- Settings has no wildcard; name each one you want (exact names come from
+         sf org list metadata -m Settings -o <alias>). Unknown members are
+         reported as errors but do not stop the rest of the retrieve. -->
+    <types>
+        <members>Account</members>
+        <members>Activities</members>
+        <members>Case</members>
+        <members>LeadConfig</members>
+        <members>Opportunity</members>
+        <members>Search</members>
+        <members>Security</members>
+        <members>FileUploadAndDownloadSecurity</members>
+        <members>PathAssistant</members>
+        <name>Settings</name>
+    </types>
+
+    <version>68.0</version>
+</Package>

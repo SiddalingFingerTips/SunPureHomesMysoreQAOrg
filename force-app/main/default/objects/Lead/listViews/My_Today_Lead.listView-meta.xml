@@ -11,11 +11,11 @@
     <columns>Customer_Response_Description__c</columns>
     <columns>CORE.USERS.FIRST_NAME</columns>
     <columns>LEAD.CREATED_DATE</columns>
-    <filterScope>Mine</filterScope>
+    <filterScope>Everything</filterScope>
     <filters>
-        <field>Ad_Set_Name__c</field>
+        <field>LEAD.CREATED_DATE</field>
         <operation>equals</operation>
-        <value>Today</value>
+        <value>TODAY</value>
     </filters>
     <label>My Today Lead</label>
     <sharedTo>

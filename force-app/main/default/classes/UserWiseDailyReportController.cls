@@ -87,32 +87,9 @@ public without sharing class UserWiseDailyReportController {
         // LATEST TASKS
         // =========================================
 
-        Map<Id, Task> latestTaskMap = new Map<Id, Task>();
-
-        if(!leadIds.isEmpty()){
-
-            List<Task> taskList = [
-
-                SELECT Id,
-                       WhoId,
-                       Sub_Status__c,
-                       CreatedDate
-
-                FROM Task
-
-                WHERE WhoId IN :leadIds
-
-                ORDER BY CreatedDate DESC
-            ];
-
-            for(Task t : taskList){
-
-                if(!latestTaskMap.containsKey(t.WhoId)){
-
-                    latestTaskMap.put(t.WhoId, t);
-                }
-            }
-        }
+        // latest call response per lead (Activity Log)
+        Map<Id, String> latestTaskMap = leadIds.isEmpty() ? new Map<Id, String>()
+            : CallLogData.latestLeadResponse(new Set<Id>(leadIds));
 
         // =========================================
         // SITE VISITS
@@ -179,21 +156,21 @@ public without sharing class UserWiseDailyReportController {
 
                 if(latestTaskMap.containsKey(ld.Id)){
 
-                    Task t = latestTaskMap.get(ld.Id);
+                    String subStatus = latestTaskMap.get(ld.Id);
 
-                    if(t.Sub_Status__c == 'RnR'){
+                    if(subStatus == 'RnR'){
 
                         rw.rnr++;
                     }
-                    else if(t.Sub_Status__c == 'Poor'){
+                    else if(subStatus == 'Poor'){
 
                         rw.poor++;
                     }
-                    else if(t.Sub_Status__c == 'Follow-Up'){
+                    else if(subStatus == 'Follow-Up'){
 
                         rw.followUp++;
                     }
-                    else if(t.Sub_Status__c == 'Not Interested') {
+                    else if(subStatus == 'Not Interested') {
     rw.notInterested++;
 }
                 }

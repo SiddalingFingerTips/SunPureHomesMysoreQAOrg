@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label><!-- Amount Type --></label>
+    <name>Amount_Type__c</name>
+    <picklistValues>
+        <masterLabel>Full Amount</masterLabel>
+        <translation><!-- Full Amount --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Partial Amount</masterLabel>
+        <translation><!-- Partial Amount --></translation>
+    </picklistValues>
+</CustomFieldTranslation>

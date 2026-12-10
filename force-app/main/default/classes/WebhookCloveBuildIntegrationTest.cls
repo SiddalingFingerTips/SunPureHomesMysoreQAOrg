@@ -58,9 +58,9 @@ private class WebhookCloveBuildIntegrationTest {
         System.assertEquals('9876543210',       created.Phone);
         System.assertEquals('rahul@example.com',created.Email);
         System.assertEquals('Bangalore',        created.City);
-        System.assertEquals('Website',          created.LeadSource);
+        System.assertEquals('Property Portal',  created.LeadSource);
         System.assertEquals('CloveBuild',       created.Company);
-        System.assertEquals('Google Ads',       created.Lead_Sub_Source__c);
+        System.assertEquals('CloveBuild',       created.Lead_Sub_Source__c, 'CloveBuild channel Sub Source');
         System.assertEquals(true,               created.Round_Robin__c);
         System.assertEquals('Villa',            created.Property_Type__c);
         System.assertEquals('2400 sqft',        created.Size__c);

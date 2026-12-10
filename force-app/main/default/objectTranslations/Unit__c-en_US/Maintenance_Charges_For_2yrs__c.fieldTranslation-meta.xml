@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <help><!-- VILLA (auto): Site Area x 2 x 24 months, without the 18% GST. --></help>
+    <label><!-- Maintenance Charges (For 2yrs) --></label>
+    <name>Maintenance_Charges_For_2yrs__c</name>
+</CustomFieldTranslation>

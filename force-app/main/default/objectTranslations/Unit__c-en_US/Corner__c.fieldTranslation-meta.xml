@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <help><!-- PLOT: tick if corner plot (information only - enter the amount in Corner Price). --></help>
+    <label><!-- Corner --></label>
+    <name>Corner__c</name>
+</CustomFieldTranslation>

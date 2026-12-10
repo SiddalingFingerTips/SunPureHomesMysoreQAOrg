@@ -44,14 +44,9 @@ private class UserLeadReportControllerTest {
             }
             insert leads;
 
-            List<Task> tasks = new List<Task>();
+            List<Activity_Log__c> tasks = new List<Activity_Log__c>();
             for (Lead ld : leads) {
-                tasks.add(new Task(
-                    WhoId         = ld.Id,
-                    Subject       = 'Call',
-                    Sub_Status__c = 'Interested In Site Visit',
-                    Status        = 'Completed'
-                ));
+                tasks.add(CallLogData.call(ld.Id, null, 'Interested In Site Visit', null, null));
             }
             insert tasks;
         }

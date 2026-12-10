@@ -14,7 +14,7 @@
             <value>
                 <fullName>RnR</fullName>
                 <default>false</default>
-                <label>RnR</label>
+                <label>RNR</label>
             </value>
             <value>
                 <fullName>Follow-Up</fullName>
@@ -29,7 +29,7 @@
             <value>
                 <fullName>Interested In Site Visit</fullName>
                 <default>false</default>
-                <label>Interested In Site Visit</label>
+                <label>Interested in Site Visit</label>
             </value>
             <value>
                 <fullName>Interested in Revisit</fullName>

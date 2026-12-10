@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CompactLayout xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Activity_Log_Compact</fullName>
+    <fields>Subject__c</fields>
+    <fields>Type__c</fields>
+    <fields>Logged_At__c</fields>
+    <fields>OwnerId</fields>
+    <label>Activity Log Compact</label>
+</CompactLayout>

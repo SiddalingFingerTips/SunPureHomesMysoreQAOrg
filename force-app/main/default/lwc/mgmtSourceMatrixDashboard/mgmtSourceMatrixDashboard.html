@@ -1,0 +1,190 @@
+<template>
+    <div class="dash-wrap">
+
+        <!-- ── Header ─────────────────────────────────────────────── -->
+        <div class="dash-header">
+            <div class="head-left">
+                <div class="head-logo">📊</div>
+                <div>
+                    <h1 class="dash-title">Source-Wise Performance — Management Dashboard</h1>
+                    <p class="dash-sub">Live data · <span class="live-dot"></span> Cutoff 6:30 PM → 6:30 PM (IST)
+                        <template lwc:if={asOf}>&nbsp;· as of {asOf}</template>
+                    </p>
+                </div>
+            </div>
+
+            <div class="head-right">
+                <div class="seg-group">
+                    <template for:each={periodButtons} for:item="p">
+                        <button key={p.value} class={p.cls} data-period={p.value} onclick={handlePeriod}>
+                            {p.label}
+                        </button>
+                    </template>
+                </div>
+
+                <template lwc:if={showWeekFilter}>
+                    <span class="filter-label">From</span>
+                    <input type="date" class="filter-input" value={weekFrom} onchange={handleWeekFrom} />
+                    <span class="filter-label">To</span>
+                    <input type="date" class="filter-input" value={weekTo} onchange={handleWeekTo} />
+                </template>
+
+                <template lwc:if={showMonthFilter}>
+                    <select class="filter-input" onchange={handleMonth}>
+                        <template for:each={monthOptions} for:item="m">
+                            <option key={m.value} value={m.value} selected={m.selected}>{m.label}</option>
+                        </template>
+                    </select>
+                    <select class="filter-input" onchange={handleYear}>
+                        <template for:each={yearOptions} for:item="y">
+                            <option key={y.value} value={y.value} selected={y.selected}>{y.label}</option>
+                        </template>
+                    </select>
+                </template>
+
+                <button class="refresh-btn" title="Refresh" onclick={handleRefresh}>⟳</button>
+            </div>
+
+            <p class="dash-window">{windowLabel}</p>
+        </div>
+
+        <template lwc:if={loadError}>
+            <div class="err-banner"><strong>Dashboard load failed:</strong>&nbsp;{loadError}</div>
+        </template>
+
+        <template lwc:if={isLoading}>
+            <div class="spinner-holder">
+                <lightning-spinner alternative-text="Loading" size="medium"></lightning-spinner>
+            </div>
+        </template>
+
+        <template lwc:else>
+
+            <!-- ══════ SOURCE-WISE MATRIX (project wise + all-projects total) ══════ -->
+            <!-- <div class="sec">
+                <lightning-icon icon-name="utility:table" size="xx-small"></lightning-icon>
+                Source-Wise Performance — Project wise
+            </div> -->
+
+            <template lwc:if={hasPsm}>
+                                <template lwc:if={showGrandTotal}>
+
+                <!-- Grand total (always open) -->
+                <!-- <div class="card psm-card" style="margin-bottom:12px">
+                    <div class="card-h">
+                        <lightning-icon icon-name="utility:summary" size="xx-small"></lightning-icon>
+                        All Projects — Total
+
+                        <button class="psm-download-btn" onclick={onDownloadGrand} title="Download as CSV">
+                            <lightning-icon icon-name="utility:download" size="xx-small"></lightning-icon>
+                            <span>Download</span>
+                        </button>
+                    </div>
+                    <div class="psm-scroll">
+                        <table class="tbl psm-tbl">
+                            <thead>
+                                <tr>
+                                    <th>Source</th>
+                                    <template for:each={psmHeaderCols} for:item="c">
+                                        <th key={c.key} class="num-col">{c.label}</th>
+                                    </template>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <template for:each={psmGrandRows} for:item="s">
+                                    <tr key={s.key}>
+                                        <td class="psm-metric">{s.label}</td>
+                                        <template for:each={s.values} for:item="v">
+                                            <td key={v.key} class={v.cls}>{v.show}</td>
+                                        </template>
+                                    </tr>
+                                </template>
+                                <tr class="psm-total-row">
+                                    <td class="psm-metric">{psmGrandTotalRow.label}</td>
+                                    <template for:each={psmGrandTotalRow.values} for:item="v">
+                                        <td key={v.key} class={v.cls}>{v.show}</td>
+                                    </template>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div> -->
+
+                                </template>
+
+                <!-- Expand-all control -->
+               <div style="display:flex;justify-content:flex-end;margin-bottom:8px;margin-top:25px">
+    <button class="view-all" onclick={onPsmExpandAll}>{psmExpandAllLabel}</button>
+</div>
+
+                <!-- Project accordion -->
+                <div class="psm-proj-list">
+                    <template for:each={psmProjects} for:item="p">
+                        <div key={p.uiKey} class="psm-proj">
+                            <div class="psm-proj-head" role="button" tabindex="0" onclick={onPsmToggle}
+                                data-proj={p.projectName}>
+                                <span class="psm-chev">{p.chevron}</span>
+                                <span class="psm-proj-name">{p.projectName}</span>
+                                <span class="psm-proj-kpis">
+                                    <span class="psm-kpi"><b>{p.leads}</b> Leads</span>
+                                <span class="psm-kpi grn"><b>{p.svDone}</b> SV Done</span>
+                                <span class="psm-kpi blue"><b>{p.sale}</b> Sales</span>
+                                <span class="psm-kpi"><b>{p.leadToSv}%</b> L→SV</span>
+                                </span>
+                                <button class="psm-download-btn psm-download-btn-sm"
+                                        onclick={onDownloadProject} data-proj={p.projectName}
+                                        title="Download as CSV">
+                                    <lightning-icon icon-name="utility:download" size="xx-small"></lightning-icon>
+                                                                <span>Download</span>
+
+                                </button>
+
+                            </div>
+                            <template lwc:if={p.expanded}>
+                                <div class="psm-scroll">
+                                    <table class="tbl psm-tbl">
+                                        <thead>
+                                            <tr>
+                                                <th>Source</th>
+                                                <template for:each={psmHeaderCols} for:item="c">
+                                                    <th key={c.key} class="num-col">{c.label}</th>
+                                                </template>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <template for:each={p.sourceRows} for:item="s">
+                                                <tr key={s.key}>
+                                                    <td class="psm-metric">{s.label}</td>
+                                                    <template for:each={s.values} for:item="v">
+                                                        <td key={v.key} class={v.cls}>{v.show}</td>
+                                                    </template>
+                                                </tr>
+                                            </template>
+                                            <tr class="psm-total-row">
+                                                <td class="psm-metric">{p.totalRow.label}</td>
+                                                <template for:each={p.totalRow.values} for:item="v">
+                                                    <td key={v.key} class={v.cls}>{v.show}</td>
+                                                </template>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </template>
+                        </div>
+                    </template>
+                </div>
+            </template>
+
+            <template lwc:else>
+                <div class="card" style="margin-bottom:12px">
+                    <div class="empty">{psmEmptyMsg}</div>
+                </div>
+            </template>
+
+            <!-- hidden anchor for CSV downloads — lives in this component's own
+                 template/shadow DOM so Lightning Web Security allows the click -->
+            <a class="psm-hidden-anchor" style="display:none;"></a>
+        </template>
+
+    </div>
+</template>

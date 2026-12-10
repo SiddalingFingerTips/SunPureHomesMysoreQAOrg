@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <help><!-- PLOT: plot size in feet, e.g. 30x40 (information only). --></help>
+    <label><!-- Plot Type (Ft) --></label>
+    <name>Plot_Type_Ft__c</name>
+</CustomFieldTranslation>

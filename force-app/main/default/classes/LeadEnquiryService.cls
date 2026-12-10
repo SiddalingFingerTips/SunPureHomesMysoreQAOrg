@@ -27,7 +27,14 @@
  *                 current owner, as the round robin already does for new
  *                 Leads). The Opportunity is re-opened later, when the Lead
  *                 is qualified again (LeadOpportunityService).
- *   A booked customer (Opportunity won) stays Re-Engaged for now (to be decided).
+ *   Booked      - match, Lead Status Booked (Opportunity won): Re-Opened for a new sale -
+ *                 Status New, owner and Sales Manager kept (no Round Robin), the Opportunity
+ *                 reset to the default stage (owner kept, LeadOpportunityService
+ *                 .resetBookedOpportunities). Until a NEW site visit is completed
+ *                 (Lead.Reopened_From_Booking_On__c) repeat enquiries are not linked to the
+ *                 Opportunity and the bell goes to the Lead owner, not the Opportunity owner.
+ *   New Lead form by a Sales Co-ordinator: the new Lead (or a Re-Opened one) is owned by that
+ *                 Co-ordinator, no Round Robin turn (role from Site Visit Setting).
  *
  * ENTRY POINTS
  *   processEnquiries() - used by entry points we own (New Lead form, APIs,
@@ -91,19 +98,59 @@ public without sharing class LeadEnquiryService {
      */
     @TestVisible
     private static final List<String> LATEST_DETAIL_FIELDS = new List<String>{
-        'Project__c', 'Project_Name__c', 'Interested_In__c', 'Property_Type__c',
-        'Price_Range__c', 'Plot_Range__c', 'Plot_No__c', 'Size__c', 'Facing__c',
+        'Project__c', 'Project_Name__c', 'Projects_Requested__c', 'Interested_In__c', 'Property_Type__c',
+        'Price_Range__c', 'Budget_Ranges__c', 'Plot_Range__c', 'Plot_No__c', 'Size__c', 'Facing__c',
         'Timeline_to_Buy__c', 'Purpose_of_Purchase__c', 'City__c',
         'Preferred_time_call__c', 'Interested_to_buy_property_in_Mysore__c',
         'Campaign_Name__c', 'UTM_Source__c', 'UTM_Medium__c', 'UTM_Campaign__c',
-        'Ad_Set_Name__c', 'Google_Form_Name__c', 'Referral_Name__c', 'Rating',
+        'Ad_Set_Name__c', 'Google_Form_Name__c', 'Referral_Name__c', 'Channel_Partner__c', 'Rating',
         'Street', 'City', 'PostalCode', 'State', 'Country'
     };
+
+    // Contact fields have their own fill-only-when-blank rules below.
+    private static final Set<String> CONTACT_FIELDS = new Set<String>{
+        String.valueOf(Lead.Secondary_Phone_No__c).toLowerCase(),
+        String.valueOf(Lead.Seconday_Email_Id__c).toLowerCase(),
+        String.valueOf(Lead.WhatsApp_Number__c).toLowerCase()
+    };
+    private static List<String> detailFieldCache;
+
+    /**
+     * LATEST_DETAIL_FIELDS plus every Lead field in Lead Intake Field Map (custom
+     * metadata), so a field mapped from a lead channel is also refreshed on a re-enquiry.
+     */
+    @TestVisible
+    private static List<String> detailFields() {
+        if (detailFieldCache != null) return detailFieldCache;
+        List<String> out = new List<String>(LATEST_DETAIL_FIELDS);
+        Set<String> seen = new Set<String>();
+        for (String f : out) seen.add(f.toLowerCase());
+        Map<String, Schema.SObjectField> leadFields = Lead.SObjectType.getDescribe().fields.getMap();
+        for (Lead_Intake_Field_Map__mdt m : Lead_Intake_Field_Map__mdt.getAll().values()) {
+            if (!m.Active__c || String.isBlank(m.Lead_Field__c)) continue;
+            String key = m.Lead_Field__c.trim().toLowerCase();
+            Schema.SObjectField f = leadFields.get(key);
+            if (f == null || seen.contains(key) || CONTACT_FIELDS.contains(key)
+                || !f.getDescribe().isUpdateable()) continue;
+            seen.add(key);
+            out.add(f.getDescribe().getName());
+        }
+        detailFieldCache = out;
+        return out;
+    }
 
     // Set while processEnquiries() inserts new Leads: they were already
     // matched, so the trigger must not match them again.
     private static Boolean serviceInsert = false;
     private static String  currentChannel;
+
+    // Set by saveFromForm while a Sales Co-ordinator enters a Lead: a Lead re-opened by that
+    // entry (Unqualified / Lost) is owned by that Co-ordinator, without a Round Robin turn.
+    private static Id reopenOwner;
+
+    // Bell recipients sent in this transaction (tests: recipient and one bell per Lead).
+    @TestVisible
+    private static List<Id> notifiedUsers = new List<Id>();
 
     // =====================================================================
     //  Result returned to entry points
@@ -234,7 +281,25 @@ public without sharing class LeadEnquiryService {
     public static EnquiryResult saveFromForm(String fieldsJson) {
         try {
             Lead enquiry = buildLeadFromFields(fieldsJson);
-            EnquiryResult r = processEnquiries(new List<Lead>{ enquiry }, 'Manual Entry')[0];
+            EnquiryResult r;
+            // A Sales Co-ordinator's own Lead stays with that Co-ordinator (no Round Robin turn).
+            // Admin / Sales Manager / others: Round Robin as before. Role from Site Visit Setting.
+            Id selfOwner = coordinatorSelfOwner();
+            if (selfOwner != null) {
+                enquiry.OwnerId = selfOwner;
+                enquiry.Sales_Coordinator__c = selfOwner;
+                Boolean keepBefore = RoundRobinService.keepPresetOwner;
+                RoundRobinService.keepPresetOwner = true;
+                reopenOwner = selfOwner;
+                try {
+                    r = processEnquiries(new List<Lead>{ enquiry }, 'Manual Entry')[0];
+                } finally {
+                    RoundRobinService.keepPresetOwner = keepBefore;
+                    reopenOwner = null;
+                }
+            } else {
+                r = processEnquiries(new List<Lead>{ enquiry }, 'Manual Entry')[0];
+            }
 
             List<UserRecordAccess> access = [
                 SELECT RecordId, HasReadAccess
@@ -513,7 +578,7 @@ public without sharing class LeadEnquiryService {
         String soql = 'SELECT Id, Name, OwnerId, Status, LeadSource, Lead_Sub_Source__c, Description, Customer_On_Site__c, '
             + 'Phone, Email, Primary_Phone_No__c, Secondary_Phone_No__c, Primary_Phone_Key__c, '
             + 'Secondary_Phone_Key__c, Primary_Email_Id__c, Seconday_Email_Id__c, WhatsApp_Number__c, '
-            + String.join(LATEST_DETAIL_FIELDS, ', ')
+            + String.join(detailFields(), ', ')
             + ' FROM Lead WHERE Id IN :dupIdSet AND IsConverted = false AND Is_Duplicate__c = true';
         List<Lead> duplicates = Database.query(soql);
         if (duplicates.isEmpty()) return;
@@ -582,6 +647,13 @@ public without sharing class LeadEnquiryService {
         List<Re_Enquiry__c> history = new List<Re_Enquiry__c>();
         List<EnquiryMatch> historyMatches = new List<EnquiryMatch>();
         List<Id> skippedNoProject = new List<Id>();
+        // Booked customer enquires again (BRD): Lead reopened (Status New, owner kept, no Round Robin),
+        // its booked Opportunity reset; until a NEW site visit is completed the Opportunity owner gets
+        // no bell and repeat enquiries are not linked to the Opportunity (Reopened_From_Booking_On__c).
+        String bookedStatus = System.Label.Lead_Booked_Status;
+        Set<Id> bookedReopened = new Set<Id>();
+        Set<Id> waitingVisit = new Set<Id>();
+        List<Opportunity> resetOpps = new List<Opportunity>();
 
         for (EnquiryMatch m : matches) {
             Id leadId = m.primary.Id;
@@ -591,12 +663,19 @@ public without sharing class LeadEnquiryService {
                 && ((status != null && inactive.contains(status.trim().toLowerCase()))
                     || oppState == LeadOpportunityService.STATE_LOST);
             if (statusNow.containsKey(leadId)) isInactive = false;   // already re-opened by an earlier enquiry
-            m.leadType = isInactive ? TYPE_RE_OPENED : TYPE_RE_ENGAGED;
-            // Open deal, or a booked customer (client: a booked customer's new enquiry stays
-            // with the original Sales Manager): Re-Engaged, bell to the Opportunity owner,
-            // Re-Enquiry linked to that Opportunity; owner and status unchanged.
-            if (!isInactive && (oppState == LeadOpportunityService.STATE_OPEN
-                                || oppState == LeadOpportunityService.STATE_WON)) {
+            Boolean bookedReopen = !statusNow.containsKey(leadId) && !isInactive
+                && oppState == LeadOpportunityService.STATE_WON
+                && String.isNotBlank(bookedStatus) && status == bookedStatus;
+            if (!isInactive && (bookedReopen || m.primary.Reopened_From_Booking_On__c != null)) {
+                waitingVisit.add(leadId);
+            }
+            m.leadType = (isInactive || bookedReopen) ? TYPE_RE_OPENED : TYPE_RE_ENGAGED;
+            // Open deal: Re-Engaged, bell to the Opportunity owner, Re-Enquiry linked to that
+            // Opportunity; owner and status unchanged. Not while a reopened booked customer waits
+            // for a new site visit (waitingVisit).
+            if (!isInactive && !waitingVisit.contains(leadId)
+                    && (oppState == LeadOpportunityService.STATE_OPEN
+                        || oppState == LeadOpportunityService.STATE_WON)) {
                 liveOppByLead.put(leadId, oppByLead.get(leadId));
             }
 
@@ -611,6 +690,14 @@ public without sharing class LeadEnquiryService {
                 statusNow.put(leadId, STATUS_NEW);
                 reopened.add(leadId);
             }
+            if (bookedReopen) {
+                // Owner and Sales Manager kept: not added to `reopened` (no Round Robin).
+                upd.Status = STATUS_NEW;
+                upd.Reopened_From_Booking_On__c = System.now();
+                statusNow.put(leadId, STATUS_NEW);
+                bookedReopened.add(leadId);
+                resetOpps.add(oppByLead.get(leadId));
+            }
             copyLatestDetails(m.enquiry, upd, m.primary, channel);
 
             Id projectId = m.enquiry.Project__c != null ? m.enquiry.Project__c
@@ -621,6 +708,7 @@ public without sharing class LeadEnquiryService {
             }
             Re_Enquiry__c re = buildEnquiry(leadId, m.leadType, projectId, m.enquiry, channel);
             if (liveOppByLead.containsKey(leadId)) re.Opportunity__c = liveOppByLead.get(leadId).Id;
+            else if (bookedReopen) re.Opportunity__c = oppByLead.get(leadId).Id;   // why the deal was reset
             history.add(re);
             historyMatches.add(m);
         }
@@ -636,8 +724,16 @@ public without sharing class LeadEnquiryService {
                 rotate.add(upd);
                 previousOwners.put(upd.Id, m.primary.OwnerId);
             }
-            RoundRobinService.reassignReopened(rotate, previousOwners);
+            if (reopenOwner != null) {
+                // Entered by a Sales Co-ordinator in the New Lead form: owned by that Co-ordinator.
+                RoundRobinService.assignReopenedTo(rotate, reopenOwner);
+            } else {
+                RoundRobinService.reassignReopened(rotate, previousOwners);
+            }
         }
+
+        // Booked customers: the Opportunity first (no longer booked), then the Lead can leave Booked.
+        LeadOpportunityService.resetBookedOpportunities(resetOpps);
 
         serviceUpdate = true;
         try {
@@ -667,10 +763,21 @@ public without sharing class LeadEnquiryService {
             insert history;
         }
 
+        // on-site walk-in of an existing customer (Sales Manager, walk-in source): the project's open
+        // visit is completed, else a Completed visit is added (SalesCreditService Q-10).
+        // Auto-merged duplicates already got theirs in SalesCreditService.leadsAfterInsert.
+        Map<Id, Lead> onSite = new Map<Id, Lead>();
+        for (EnquiryMatch m : matches) {
+            if (channel == CHANNEL_MERGED) break;
+            if (SalesCreditService.isOnSiteEnquiry(m.enquiry) && !onSite.containsKey(m.primary.Id)) onSite.put(m.primary.Id, m.enquiry);
+        }
+        SalesCreditService.completeOnSiteVisits(onSite);
+
         if (notify) {
             Map<Id, String> typeByLead = new Map<Id, String>();
             for (EnquiryMatch m : matches) typeByLead.put(m.primary.Id, m.leadType);
-            notifyOwners(ownerByLead, typeByLead, nameByLead, mobileByLead, projectByLead, liveOppByLead);
+            notifyOwners(ownerByLead, typeByLead, nameByLead, mobileByLead, projectByLead, liveOppByLead,
+                         bookedReopened);
         }
         if (!skippedNoProject.isEmpty()) {
             // Expected (e.g. WhatsApp enquiries without a project): not an error.
@@ -689,12 +796,12 @@ public without sharing class LeadEnquiryService {
     private static void copyLatestDetails(Lead enquiry, Lead upd, Lead primary, String channel) {
         // R-2: an on-site walk-in of an existing customer keeps the lead's Lead Source
         // (the Re-Enquiry still records Walkin); other channels: latest source wins.
-        Boolean onSiteWalkIn = enquiry.Customer_On_Site__c == true && enquiry.LeadSource == SalesCreditService.WALKIN;
+        Boolean onSiteWalkIn = SalesCreditService.isOnSiteEnquiry(enquiry);
         if (String.isNotBlank(enquiry.LeadSource) && !onSiteWalkIn) {
             upd.LeadSource         = enquiry.LeadSource;
             upd.Lead_Sub_Source__c = enquiry.Lead_Sub_Source__c;   // dependent picklist
         }
-        for (String field : LATEST_DETAIL_FIELDS) {
+        for (String field : detailFields()) {
             Object value = enquiry.get(field);
             if (value != null && String.isNotBlank(String.valueOf(value))) {
                 upd.put(field, value);
@@ -778,6 +885,8 @@ public without sharing class LeadEnquiryService {
             Project__c              = projectId,
             Source__c               = enquiry.LeadSource,
             Sub_Source__c           = enquiry.Lead_Sub_Source__c,
+            // not every enquiry row is queried with the partner (e.g. flagged duplicates)
+            Channel_Partner__c      = (Id) enquiry.getPopulatedFieldsAsMap().get('Channel_Partner__c'),
             Source_Type__c          = channel,
             Re_Enquiry_Date_Time__c = System.now()
         );
@@ -858,7 +967,13 @@ public without sharing class LeadEnquiryService {
         + 'Lead_Sub_Source__c, Project__c, WhatsApp_Phone_Key__c, '
         + 'Description, Email, Primary_Phone_No__c, Secondary_Phone_No__c, Primary_Phone_Key__c, '
         + 'Secondary_Phone_Key__c, Primary_Email_Id__c, Seconday_Email_Id__c, WhatsApp_Number__c, '
-        + 'Is_Duplicate__c, Lead_Type__c';
+        + 'Is_Duplicate__c, Lead_Type__c, Reopened_From_Booking_On__c';
+
+    /** New Lead form: the running user when that user is a Sales Co-ordinator (SalesCreditService.roleOf), else null. */
+    private static Id coordinatorSelfOwner() {
+        Id me = UserInfo.getUserId();
+        return SalesCreditService.roleOf(me) == SalesCreditService.ROLE_SC ? me : null;
+    }
 
     private static List<Lead> queryPrimaryFields(Set<Id> leadIds) {
         return Database.query('SELECT ' + PRIMARY_FIELDS + ' FROM Lead WHERE Id IN :leadIds');
@@ -968,7 +1083,8 @@ public without sharing class LeadEnquiryService {
      */
     private static void notifyOwners(Map<Id, Id> ownerByLead, Map<Id, String> typeByLead,
                                      Map<Id, String> nameByLead, Map<Id, String> mobileByLead,
-                                     Map<Id, Id> projectByLead, Map<Id, Opportunity> liveOppByLead) {
+                                     Map<Id, Id> projectByLead, Map<Id, Opportunity> liveOppByLead,
+                                     Set<Id> bookedReopened) {
         List<CustomNotificationType> types = [
             SELECT Id FROM CustomNotificationType WHERE DeveloperName = 'Lead_Notification' LIMIT 1
         ];
@@ -1009,6 +1125,10 @@ public without sharing class LeadEnquiryService {
                     ? 'This Lead has been reopened and assigned to you.'
                     : (bookedCustomer ? 'Your booked customer has enquired again.' : 'The customer has enquired again.'))
                 + detailText;
+            if (bookedReopened.contains(leadId)) {
+                // Booked customer reopened: the Lead owner (owner kept), not the Opportunity owner.
+                body = System.Label.Lead_Booked_Reopened_Notice + detailText;
+            }
             try {
                 Messaging.CustomNotification n = new Messaging.CustomNotification();
                 n.setNotificationTypeId(types[0].Id);
@@ -1016,6 +1136,7 @@ public without sharing class LeadEnquiryService {
                 n.setTitle(title.abbreviate(250));
                 n.setBody(body.abbreviate(750));
                 n.send(new Set<String>{ recipient });
+                notifiedUsers.add(recipient);
             } catch (Exception e) {
                 log('Notification failed for Lead ' + leadId + ': ' + e.getMessage(), null);
             }

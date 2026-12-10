@@ -1,0 +1,200 @@
+<template>
+    <div class="tracker-wrapper">
+        <div class="tracker-header">
+            <div class="header-left">
+                <lightning-icon icon-name="standard:opportunity" size="small" class="header-icon"></lightning-icon>
+                <div>
+                    <div class="header-title">{monthLabel}</div>
+                    <div class="header-subtitle">{recordCountLabel} · Stage: Pre Booking</div>
+                </div>
+            </div>
+
+            <div class="header-right">
+                <lightning-combobox
+                    name="month"
+                    label="Month"
+                    variant="label-hidden"
+                    value={selectedMonthStr}
+                    options={monthOptions}
+                    onchange={handleMonthChange}
+                    class="month-picker"
+                ></lightning-combobox>
+                <lightning-combobox
+                    name="year"
+                    label="Year"
+                    variant="label-hidden"
+                    value={selectedYearStr}
+                    options={yearOptions}
+                    onchange={handleYearChange}
+                    class="year-picker"
+                ></lightning-combobox>
+                <lightning-button
+                    icon-name="utility:refresh"
+                    label="Refresh"
+                    variant="brand-outline"
+                    onclick={handleRefresh}
+                    class="refresh-btn"
+                ></lightning-button>
+            </div>
+        </div>
+
+        <div class="table-card">
+            <template if:true={isLoading}>
+                <div class="loading-overlay">
+                    <lightning-spinner alternative-text="Loading" size="medium"></lightning-spinner>
+                </div>
+            </template>
+
+            <div class="table-wrap">
+            <template if:true={hasBookings}>
+                <table class="tracker-table">
+                    <thead>
+                        <tr class="grp-row">
+                            <th colspan="6" class="grp-plain"></th>
+                            <th colspan="2" class="grp-pink">Receivable</th>
+                            <th colspan="2" class="grp-green">Received</th>
+                            <th colspan="2" class="grp-yellow">Balance</th>
+                            <th colspan="7" class="grp-status">Status</th>
+                        </tr>
+                        <tr>
+                            <th>Project</th>
+                            <th>SR</th>
+                            <th>Unit No.</th>
+                            <th>Customer Name</th>
+                            <th>Date of Booking</th>
+                            <th class="num">Value</th>
+                            <th class="num grp-pink">On Booking</th>
+                            <th class="num grp-pink">On Signing Agmt</th>
+                            <th class="num grp-green">On Booking</th>
+                            <th class="num grp-green">On SA</th>
+                            <th class="num grp-yellow">On Booking</th>
+                            <th class="num grp-yellow">On SA</th>
+                            <th class="grp-status">KYC Received</th>
+                            <th class="grp-status">Booking Form Received</th>
+                            <th class="grp-status">Booking Amt Received</th>
+                            <th class="grp-status">SA Amt Received</th>
+                            <th class="grp-status">Agmt Prepared</th>
+                            <th class="grp-status">Agmt Sent</th>
+                            <th class="grp-status">Agmt Signed</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <template for:each={bookings} for:item="row">
+                            <tr key={row.id}>
+                                <td>{row.project}</td>
+                                <td>{row.sr}</td>
+                                <td>{row.unitNo}</td>
+                                <td>{row.customerName}</td>
+                                <td>
+                                    <lightning-formatted-date-time value={row.bookingDate}>
+                                    </lightning-formatted-date-time>
+                                </td>
+                                <td class="num">
+                                    <lightning-formatted-number value={row.value} format-style="decimal">
+                                    </lightning-formatted-number>
+                                </td>
+                                <td class="num bg-pink">
+                                    <lightning-formatted-number value={row.receivableOnBooking} format-style="decimal">
+                                    </lightning-formatted-number>
+                                </td>
+                                <td class="num bg-pink">
+                                    <lightning-formatted-number value={row.receivableOnSA} format-style="decimal">
+                                    </lightning-formatted-number>
+                                </td>
+                                <td class="num bg-green">
+                                    <lightning-formatted-number value={row.receivedOnBooking} format-style="decimal">
+                                    </lightning-formatted-number>
+                                </td>
+                                <td class="num bg-green">
+                                    <lightning-formatted-number value={row.receivedOnSA} format-style="decimal">
+                                    </lightning-formatted-number>
+                                </td>
+                                <td class="num bg-yellow">
+                                    <lightning-formatted-number value={row.balanceOnBooking} format-style="decimal">
+                                    </lightning-formatted-number>
+                                </td>
+                                <td class="num bg-yellow">
+                                    <lightning-formatted-number value={row.balanceOnSA} format-style="decimal">
+                                    </lightning-formatted-number>
+                                </td>
+                                <td class="chk-cell">
+                                    <div class={row.kycReceivedClass}></div>
+                                </td>
+                                <td class="chk-cell">
+                                    <div class={row.bookingFormReceivedClass}></div>
+                                </td>
+                                <td class="chk-cell">
+                                    <div class={row.bookingAmountReceivedClass}></div>
+                                </td>
+                                <td class="chk-cell">
+                                    <div class={row.saAmountReceivedClass}></div>
+                                </td>
+                                <td class="chk-cell">
+                                    <div class={row.agreementPreparedClass}></div>
+                                </td>
+                                <td class="chk-cell">
+                                    <div class={row.agreementSentClass}></div>
+                                </td>
+                                <td class="chk-cell">
+                                    <div class={row.agreementSignedClass}></div>
+                                </td>
+                            </tr>
+                        </template>
+                    </tbody>
+                    <tfoot>
+                        <tr class="totals-row">
+                            <td colspan="5">TOTAL</td>
+                            <td class="num">
+                                <lightning-formatted-number value={totalValue} format-style="decimal">
+                                </lightning-formatted-number>
+                            </td>
+                            <td class="num bg-pink">
+                                <lightning-formatted-number value={totalReceivableOnBooking} format-style="decimal">
+                                </lightning-formatted-number>
+                            </td>
+                            <td class="num bg-pink">
+                                <lightning-formatted-number value={totalReceivableOnSA} format-style="decimal">
+                                </lightning-formatted-number>
+                            </td>
+                            <td class="num bg-green">
+                                <lightning-formatted-number value={totalReceivedOnBooking} format-style="decimal">
+                                </lightning-formatted-number>
+                            </td>
+                            <td class="num bg-green">
+                                <lightning-formatted-number value={totalReceivedOnSA} format-style="decimal">
+                                </lightning-formatted-number>
+                            </td>
+                            <td class="num bg-yellow">
+                                <lightning-formatted-number value={totalBalanceOnBooking} format-style="decimal">
+                                </lightning-formatted-number>
+                            </td>
+                            <td class="num bg-yellow">
+                                <lightning-formatted-number value={totalBalanceOnSA} format-style="decimal">
+                                </lightning-formatted-number>
+                            </td>
+                            <td colspan="7"></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </template>
+
+            <template if:false={hasBookings}>
+                <div class="empty-state">
+                    <lightning-icon icon-name="utility:info" size="small" variant="warning"></lightning-icon>
+                    <span>No Pre Booking records found for this month.</span>
+                </div>
+            </template>
+
+            <template if:true={error}>
+                <div class="error-state">
+                    Error loading bookings: {error.body.message}
+                </div>
+            </template>
+            </div>
+        </div>
+
+        <!-- Receipt matrix table, nested right below the booking table -->
+        <div class="section-spacer"></div>
+        <c-receiptmatrix></c-receiptmatrix>
+    </div>
+</template>

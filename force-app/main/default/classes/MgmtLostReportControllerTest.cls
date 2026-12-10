@@ -38,26 +38,12 @@ private class MgmtLostReportControllerTest {
 
 
         // --------------------------------------------------------
-        // Tasks
+        // Calls (Activity Log)
         // --------------------------------------------------------
 
-        insert new List<Task>{
-
-            new Task(
-                WhoId = lostLead.Id,
-                Subject = 'Call - Not Interested',
-                Status = 'Completed',
-                Priority = 'Normal',
-                Sub_Status__c = 'Not Interested'
-            ),
-
-            new Task(
-                WhoId = rnrLead.Id,
-                Subject = 'Call - RnR',
-                Status = 'Completed',
-                Priority = 'Normal',
-                Sub_Status__c = 'RnR'
-            )
+        insert new List<Activity_Log__c>{
+            CallLogData.call(lostLead.Id, null, 'Not Interested', 'Budget issues', 'Too costly'),
+            CallLogData.call(rnrLead.Id, null, 'RnR', null, null)
         };
     }
 
@@ -528,27 +514,24 @@ private class MgmtLostReportControllerTest {
         );
 
 
-        List<Task> tasks = [
-            SELECT
-                Id,
-                WhoId,
-                Subject,
-                Status,
-                Priority,
-                Sub_Status__c
-            FROM Task
-            WHERE Subject IN (
-                'Call - Not Interested',
-                'Call - RnR'
-            )
+        List<Activity_Log__c> tasks = [
+            SELECT Id, Lead__c, Call_Result__c, Details__c
+            FROM Activity_Log__c
+            WHERE Type__c = :CallLogData.CALL AND Lead__c IN :leads
         ];
 
 
         System.assertEquals(
             2,
             tasks.size(),
-            'Two test tasks should be created'
+            'Two test calls should be created'
         );
+        for (Activity_Log__c a : tasks) {
+            if (CallLogData.response(a) == 'Not Interested') {
+                System.assertEquals('Budget issues', CallLogData.reason(a));
+                System.assertEquals('Too costly', CallLogData.remarks(a));
+            }
+        }
     }
 
 

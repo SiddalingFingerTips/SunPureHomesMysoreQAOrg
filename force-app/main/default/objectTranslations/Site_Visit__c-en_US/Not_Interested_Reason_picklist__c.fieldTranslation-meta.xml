@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label><!-- Not Interested Reason --></label>
+    <name>Not_Interested_Reason_picklist__c</name>
+    <picklistValues>
+        <masterLabel>Amenities</masterLabel>
+        <translation><!-- Amenities --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Booked with Competitor</masterLabel>
+        <translation><!-- Booked with Competitor --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Budget High</masterLabel>
+        <translation><!-- Budget High --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Layout Not Suitable</masterLabel>
+        <translation><!-- Layout Not Suitable --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Location Far</masterLabel>
+        <translation><!-- Location Far --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>No Response</masterLabel>
+        <translation><!-- No Response --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Others</masterLabel>
+        <translation><!-- Others --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Plan Drop</masterLabel>
+        <translation><!-- Plan Drop --></translation>
+    </picklistValues>
+</CustomFieldTranslation>

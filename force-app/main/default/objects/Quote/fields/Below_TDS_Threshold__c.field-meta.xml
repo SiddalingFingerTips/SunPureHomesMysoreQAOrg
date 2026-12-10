@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Below_TDS_Threshold__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>Plot quote: ticked automatically when the plot cost after discount is below Unit Price Setting (Plot) TDS Threshold (50 lakh) - then no 1% TDS u/s 194-IA. Set on save by QuoteTdsService.</description>
+    <inlineHelpText>Ticked automatically: the plot cost after discount is below 50 lakh, so no 1% TDS u/s 194-IA.</inlineHelpText>
+    <label>Below TDS Threshold</label>
+    <trackHistory>true</trackHistory>
+    <type>Checkbox</type>
+</CustomField>

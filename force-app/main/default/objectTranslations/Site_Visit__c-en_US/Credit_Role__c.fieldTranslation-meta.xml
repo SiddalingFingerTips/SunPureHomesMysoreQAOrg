@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label><!-- Credit Role --></label>
+    <name>Credit_Role__c</name>
+    <picklistValues>
+        <masterLabel>Sales Co-ordinator</masterLabel>
+        <translation><!-- Sales Co-ordinator --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Sales Manager</masterLabel>
+        <translation><!-- Sales Manager --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Unassigned</masterLabel>
+        <translation><!-- Unassigned --></translation>
+    </picklistValues>
+</CustomFieldTranslation>

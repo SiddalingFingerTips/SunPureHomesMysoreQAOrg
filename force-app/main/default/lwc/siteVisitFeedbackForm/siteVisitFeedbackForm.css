@@ -45,12 +45,17 @@
     height: 4px;
     background: var(--fb-gold-gradient);
 }
-/* the logo image has wide white margins: show it larger and trim the margins */
+/* the logo image has wide white margins: crop them (object-fit) and show the logo larger so the
+   "SUNPURE HOMES" wordmark reads clearly; the filter deepens the gold and keeps the white background pure white */
 .logo {
-    width: 150px;
-    height: auto;
+    width: 240px;
+    max-width: 70%;
+    aspect-ratio: 554 / 362;
+    object-fit: cover;
     display: block;
-    margin: -18px auto -16px;
+    margin: 0 auto;
+    filter: brightness(0.85) contrast(1.43) saturate(1.2);
+    box-shadow: none;
 }
 .tagline {
     font-size: 12px;

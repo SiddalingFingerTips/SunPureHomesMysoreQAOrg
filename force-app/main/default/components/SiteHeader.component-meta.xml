@@ -3,4 +3,9 @@
     <apiVersion>65.0</apiVersion>
     <description>Default Lightning Platform site header component</description>
     <label>SiteHeader</label>
+    <packageVersions>
+        <majorNumber>1</majorNumber>
+        <minorNumber>37</minorNumber>
+        <namespace>tdc_360CTI</namespace>
+    </packageVersions>
 </ApexComponent>

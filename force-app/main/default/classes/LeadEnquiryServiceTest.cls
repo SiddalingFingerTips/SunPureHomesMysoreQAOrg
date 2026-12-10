@@ -115,6 +115,28 @@ private class LeadEnquiryServiceTest {
         System.assertEquals('Facebook', h[1].Source__c);
     }
 
+    /** Enquiry from a Channel Partner for an existing lead: the partner is kept on the Re-Enquiry and on the Lead. */
+    @isTest
+    static void channelPartnerEnquiryMapsPartner() {
+        Test.setMock(HttpCalloutMock.class, new OkMock());
+        Channel_Partner__c cp = new Channel_Partner__c(Name = 'Zz Partner', Channel_Partner_Name__c = 'Zz Partner',
+            Channel_Partner_Type__c = 'Individual', Channel_Partner_Status__c = 'Active',
+            Mobile__c = '9876543210', PAN__c = 'ABCDE1234F', RERA_Registration_No__c = 'RERA-1');
+        insert cp;
+        Id leadId = LeadEnquiryService.processEnquiries(
+            new List<Lead>{ enquiry('Partner Customer', '9876543288', null, 'Project A', 'Website') }, 'Website')[0].leadId;
+
+        Lead second = enquiry('Partner Customer', '9876543288', null, 'Project A', Label.Lead_Source_Channel_Partner);
+        second.Channel_Partner__c = cp.Id;
+        LeadEnquiryService.processEnquiries(new List<Lead>{ second }, 'Manual Entry');
+
+        Re_Enquiry__c last = [SELECT Source__c, Channel_Partner__c FROM Re_Enquiry__c WHERE Lead__c = :leadId
+                              ORDER BY CreatedDate DESC, Id DESC LIMIT 1];
+        System.assertEquals(Label.Lead_Source_Channel_Partner, last.Source__c);
+        System.assertEquals(cp.Id, last.Channel_Partner__c, 'Partner on the Re-Enquiry');
+        System.assertEquals(cp.Id, [SELECT Channel_Partner__c FROM Lead WHERE Id = :leadId].Channel_Partner__c, 'Partner on the Lead');
+    }
+
     @isTest
     static void crossFieldPhoneAndEmailMatch() {
         Test.setMock(HttpCalloutMock.class, new OkMock());
@@ -145,7 +167,7 @@ private class LeadEnquiryServiceTest {
 
         Id leadId = LeadEnquiryService.processEnquiries(
             new List<Lead>{ enquiry('Lost Customer', '9222222222', null, 'Project A', 'Website') }, 'Website')[0].leadId;
-        update new Lead(Id = leadId, Status = 'Lost', Lost_Unqualified_Reason__c = Lead.Lost_Unqualified_Reason__c.getDescribe().getPicklistValues()[0].getValue());
+        update new Lead(Id = leadId, Status = 'Unqualified', Lost_Unqualified_Reason__c = Lead.Lost_Unqualified_Reason__c.getDescribe().getPicklistValues()[0].getValue());
 
         LeadEnquiryService.EnquiryResult r = LeadEnquiryService.processEnquiries(
             new List<Lead>{ enquiry('Lost Customer', '9222222222', null, null, 'Facebook') }, 'WhatsApp')[0];
@@ -434,6 +456,35 @@ private class LeadEnquiryServiceTest {
     }
 
     @isTest
+    static void liveDealBellGoesOnceToTheOpportunityOwner() {
+        Test.setMock(HttpCalloutMock.class, new OkMock());
+        Id leadId = LeadEnquiryService.processEnquiries(
+            new List<Lead>{ enquiry('Bell Customer', '9333355555', null, 'Project A', 'Website') }, 'Website')[0].leadId;
+        Opportunity deal = openDeal(leadId);   // Site Visit Completed / Qualified: the deal is open
+        Id dealOwner = [SELECT OwnerId FROM Opportunity WHERE Id = :deal.Id].OwnerId;
+        Id leadOwner = reload(leadId).OwnerId;
+
+        Test.startTest();
+        LeadEnquiryService.notifiedUsers.clear();
+        LeadEnquiryService.processEnquiries(new List<Lead>{
+            enquiry('Bell Customer', '9333355555', null, 'Project A', 'Facebook'),
+            enquiry('Bell Customer', '9333355555', null, 'Project A', 'Website')
+        }, 'API');
+        Test.stopTest();
+
+        System.assertEquals(leadOwner, reload(leadId).OwnerId, 'Lead owner kept');
+        System.assertEquals(dealOwner, [SELECT OwnerId FROM Opportunity WHERE Id = :deal.Id].OwnerId, 'Opportunity owner kept');
+        System.assertEquals(1, [SELECT COUNT() FROM Opportunity WHERE Lead__c = :leadId], 'no new Opportunity');
+        for (Re_Enquiry__c re : [SELECT Opportunity__c FROM Re_Enquiry__c WHERE Lead__c = :leadId AND Lead_Type__c = 'Re-Engaged']) {
+            System.assertEquals(deal.Id, re.Opportunity__c, 'each repeat enquiry linked to the open Opportunity');
+        }
+        if (![SELECT Id FROM CustomNotificationType WHERE DeveloperName = 'Lead_Notification'].isEmpty()) {
+            System.assertEquals(new List<Id>{ dealOwner }, LeadEnquiryService.notifiedUsers,
+                'one bell per Lead, to the Opportunity owner');
+        }
+    }
+
+    @isTest
     static void enquiryAfterLostOpportunityReOpensLead() {
         Test.setMock(HttpCalloutMock.class, new OkMock());
         String lost = lostStage();
@@ -578,5 +629,19 @@ private class LeadEnquiryServiceTest {
         String longCity = 'Llanfairpwllgwyngyllgogerychwyrndrobwllllantysiliogogogoch'.left(Lead.City.getDescribe().getLength());
         update new Lead(Id = web.Id, City = longCity);
         System.assertEquals(longCity.left(Lead.City__c.getDescribe().getLength()), geo(web.Id).City__c);
+    }
+
+    @isTest
+    static void reEnquiryCopiesIntakeMapFields() {
+        Set<String> f = new Set<String>();
+        for (String s : LeadEnquiryService.detailFields()) f.add(s.toLowerCase());
+        System.assert(f.contains('project__c'), 'standard detail fields kept');
+        for (Lead_Intake_Field_Map__mdt m : Lead_Intake_Field_Map__mdt.getAll().values()) {
+            String k = m.Lead_Field__c.toLowerCase();
+            if (!m.Active__c || k == 'whatsapp_number__c' || k == 'secondary_phone_no__c' || k == 'seconday_email_id__c') continue;
+            System.assert(f.contains(k), 'intake field copied on re-enquiry: ' + k);
+        }
+        System.assert(!f.contains('whatsapp_number__c'), 'contact fields keep their own rule');
+        System.assertEquals(LeadEnquiryService.detailFields().size(), f.size(), 'no duplicates');
     }
 }

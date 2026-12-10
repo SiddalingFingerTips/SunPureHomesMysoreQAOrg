@@ -93,13 +93,19 @@
         }
     },
 
-    // Referral / Other is needed only for Lead Source Referral or Other;
+    // Referral / Other is needed for Lead Source Other or Sub Source Referral;
     // Channel Partner shows the Channel Partner lookup in place of Sub Source.
     handleSourceChange: function (component, event, helper) {
         var source = event.getParam("value");
-        component.set("v.showReferral", helper.rules().sourcesNeedingReferral.indexOf(source) !== -1);
+        component.set("v.leadSource", source);
         // Channel Partner: the partner lookup replaces Sub Source
         component.set("v.showChannelPartner", source === $A.get("$Label.c.Lead_Source_Channel_Partner"));
+        helper.updateReferral(component);
+    },
+
+    handleSubSourceChange: function (component, event, helper) {
+        component.set("v.subSource", event.getParam("value"));
+        helper.updateReferral(component);
     },
 
     // Save clicked: show the form errors at the same time as the

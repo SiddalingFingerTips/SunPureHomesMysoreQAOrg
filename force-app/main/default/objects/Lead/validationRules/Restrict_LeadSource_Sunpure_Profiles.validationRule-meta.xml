@@ -2,35 +2,22 @@
 <ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Restrict_LeadSource_Sunpure_Profiles</fullName>
     <active>true</active>
+    <description>Lead Source a user may pick when entering or changing a lead. Custom permission Lead_Source_Limit_Coordinator: Calls / Other. Lead_Source_Limit_Manager: Calls / Walkin / Channel Partner / Other. Users without either permission are not limited.</description>
     <errorConditionFormula>AND(
-    OR(
-        ISNEW(),
-        ISCHANGED(LeadSource)
-    ),
+    OR(ISNEW(), ISCHANGED(LeadSource)),
     NOT(ISBLANK(TEXT(LeadSource))),
-    CASE(
-        $Profile.Name,
-        &quot;Sunpure Profile&quot;,
-        IF(
-            OR(
-                ISPICKVAL(LeadSource, &quot;Other&quot;),
-                ISPICKVAL(LeadSource, &quot;Referral&quot;)
-            ),
-            0,
-            1
+    OR(
+        AND(
+            $Permission.Lead_Source_Limit_Coordinator,
+            NOT(OR(ISPICKVAL(LeadSource, &quot;Calls&quot;), ISPICKVAL(LeadSource, &quot;Other&quot;)))
         ),
-        &quot;Sales Manager Sunpure Profile&quot;,
-        IF(
-            OR(
-                ISPICKVAL(LeadSource, &quot;Other&quot;),
-                ISPICKVAL(LeadSource, &quot;Referral&quot;),
-                ISPICKVAL(LeadSource, &quot;Walkin&quot;)
-            ),
-            0,
-            1
-        ),
-        0
-    ) = 1
+        AND(
+            $Permission.Lead_Source_Limit_Manager,
+            NOT($Permission.Lead_Source_Limit_Coordinator),
+            NOT(OR(ISPICKVAL(LeadSource, &quot;Calls&quot;), ISPICKVAL(LeadSource, &quot;Walkin&quot;), ISPICKVAL(LeadSource, &quot;Channel Partner&quot;), ISPICKVAL(LeadSource, &quot;Other&quot;)))
+        )
+    )
 )</errorConditionFormula>
-    <errorMessage>Invalid Lead Source selected</errorMessage>
+    <errorDisplayField>LeadSource</errorDisplayField>
+    <errorMessage>Pick a Lead Source you are allowed to enter: Sales Co-ordinator - Calls or Other; Sales Manager - Calls, Walkin, Channel Partner or Other. Use Lead Sub Source for how the customer heard about us (e.g. Referral).</errorMessage>
 </ValidationRule>

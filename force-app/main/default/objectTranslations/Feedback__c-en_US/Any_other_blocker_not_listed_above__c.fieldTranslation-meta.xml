@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <help><!-- Other concerns that stop the customer from booking. --></help>
+    <label><!-- Other Concerns --></label>
+    <name>Any_other_blocker_not_listed_above__c</name>
+</CustomFieldTranslation>

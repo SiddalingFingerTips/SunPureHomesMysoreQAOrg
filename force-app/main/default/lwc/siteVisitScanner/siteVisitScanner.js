@@ -73,6 +73,29 @@ import COMPLETED_AT from '@salesforce/label/c.SV_Scan_Completed_At';
 import OUTCOME_TITLE from '@salesforce/label/c.SV_Scan_Outcome_Title';
 import SAVE_OUTCOME from '@salesforce/label/c.SV_Scan_Save_Outcome';
 import COMPLETING from '@salesforce/label/c.SV_Scan_Completing';
+// Block and Unit Shown (2026-12-10, Basavaraju H S)
+import visitInventory from '@salesforce/apex/SiteVisitCheckInService.visitInventory';
+import visitUnits from '@salesforce/apex/SiteVisitCheckInService.visitUnits';
+import INVENTORY_SECTION from '@salesforce/label/c.SV_Inventory_Section';
+import INVENTORY_BLOCK_PLACEHOLDER from '@salesforce/label/c.SV_Inventory_Block_Placeholder';
+import INVENTORY_UNIT_PLACEHOLDER from '@salesforce/label/c.SV_Inventory_Unit_Placeholder';
+import INVENTORY_NO_UNITS from '@salesforce/label/c.SV_Inventory_No_Units';
+import INVENTORY_UNIT_REQUIRED from '@salesforce/label/c.SV_Inventory_Unit_Required';
+// Next Action (2026-12-10, Basavaraju H S): the same texts as the Call / Update popup (leadCallCustomer)
+import NEXT_ACTION_FIELD from '@salesforce/schema/Site_Visit__c.Next_Action__c';
+import NEXT_ACTION_FOLLOW_UP from '@salesforce/label/c.SV_Next_Action_Follow_Up';
+import NEXT_ACTION_REVISIT from '@salesforce/label/c.SV_Next_Action_Revisit';
+import NA_NEXT_FOLLOW_UP from '@salesforce/label/c.Call_Outcome_Next_Follow_Up';
+import NA_SITE_VISIT_DATE from '@salesforce/label/c.Call_Outcome_Site_Visit_Date';
+import NA_DATE from '@salesforce/label/c.Call_Outcome_Date';
+import NA_TIME from '@salesforce/label/c.Call_Outcome_Time';
+import NA_PROJECT from '@salesforce/label/c.Call_Outcome_Project';
+import NA_FU_SUBJECT from '@salesforce/label/c.Call_Outcome_Follow_Up_Subject_Field';
+import NA_FOLLOW_UP_REQUIRED from '@salesforce/label/c.Call_Outcome_Follow_Up_Required';
+import NA_FOLLOW_UP_PAST from '@salesforce/label/c.Call_Outcome_Follow_Up_Past';
+import NA_SITE_VISIT_REQUIRED from '@salesforce/label/c.Call_Outcome_Site_Visit_Required';
+import NA_SITE_VISIT_PAST from '@salesforce/label/c.Call_Outcome_Site_Visit_Past';
+import NA_PROJECT_REQUIRED from '@salesforce/label/c.SV_Next_Action_Project_Required';   // 2026-12-11 Basavaraju H S
 import DATE_RANGE from '@salesforce/label/c.SV_Scan_Date_Range';
 import SEARCH_PROJECTS from '@salesforce/label/c.SV_Scan_Search_Projects';
 import R_TODAY from '@salesforce/label/c.SV_Range_Today';
@@ -144,6 +167,15 @@ const STAGE = {
  * Scanner_Completion) is entered later with the Outcome button. All rules and permissions are checked
  * on the server (SiteVisitCheckInService), which also logs every action to Integration Log.
  * Camera: native scanner in the Salesforce mobile app; browser camera + jsQR elsewhere; image upload.
+ *
+ * Change history
+ * 2026-12-10  Basavaraju H S  Outcome drawer: Block (apartments) and Unit Shown, from
+ *                             SiteVisitCheckInService.visitInventory / visitUnits; checked again in saveOutcome.
+ * 2026-12-10  Basavaraju H S  Outcome drawer: Next Action as the Call / Update popup - Follow-up Call shows the
+ *                             Next Follow-Up Date card (optional), Re-visit the Site Visit Date & Time card
+ *                             (required); saveOutcome creates the Follow-Up / the next site visit.
+ * 2026-12-11  Basavaraju H S  The Next Action card sits directly below the Next Action field; a refused date
+ *                             shows under the Date field; the Next Action change handler reads the field too.
  */
 export default class SiteVisitScanner extends NavigationMixin(LightningElement) {
     labels = {
@@ -217,6 +249,33 @@ export default class SiteVisitScanner extends NavigationMixin(LightningElement) 
     formCleared = false;
     submitting = false;
     formError;
+
+    // Block and Unit Shown (2026-12-10, Basavaraju H S)
+    inventory;               // InventoryForm of the visit in the outcome drawer
+    inventoryUnits = [];     // unit options of the chosen Block (or of the Project)
+    inventoryBlockId;
+    inventoryUnitId;
+    inventoryLoading = false;
+    inventoryLabels = {
+        section: INVENTORY_SECTION, blockPlaceholder: INVENTORY_BLOCK_PLACEHOLDER,
+        unitPlaceholder: INVENTORY_UNIT_PLACEHOLDER, noUnits: INVENTORY_NO_UNITS, unitRequired: INVENTORY_UNIT_REQUIRED
+    };
+
+    // Next Action (2026-12-10, Basavaraju H S)
+    nextActionCard;          // FOLLOW_UP / REVISIT / undefined
+    fuDate;
+    fuTime;
+    fuSubject;
+    visitDate;
+    visitTime;
+    // 2026-12-11 Basavaraju H S: project chosen in the card (any project the user can see; default = the visit's)
+    fuProject;
+    visitProject;
+    nextActionLabels = {
+        nextFollowUp: NA_NEXT_FOLLOW_UP, siteVisitDate: NA_SITE_VISIT_DATE, date: NA_DATE, time: NA_TIME,
+        project: NA_PROJECT, fuSubject: NA_FU_SUBJECT,
+        projectPlaceholder: NA_PROJECT_REQUIRED     // 2026-12-11 Basavaraju H S
+    };
 
     // ------------------------------------------------------------------ org metadata
     @wire(getObjectInfo, { objectApiName: SITE_VISIT })
@@ -894,6 +953,8 @@ export default class SiteVisitScanner extends NavigationMixin(LightningElement) 
         this.formError = undefined;
         this.formCleared = false;
         this.showForm = true;
+        this.loadInventory(v.id);   // Block and Unit Shown (2026-12-10, Basavaraju H S)
+        this.setNextAction(undefined);   // Next Action (2026-12-10, Basavaraju H S): no card until one is chosen
     }
 
     cancelForm() {
@@ -916,6 +977,10 @@ export default class SiteVisitScanner extends NavigationMixin(LightningElement) 
         if (!valid) return;
         const values = {};
         inputs.forEach((f) => { values[f.fieldName] = f.value; });
+        // Block and Unit Shown (2026-12-10, Basavaraju H S): checked here, and again in Apex
+        if (!this.addInventoryValues(values)) return;
+        // Next Action (2026-12-10, Basavaraju H S): follow-up / re-visit date checked here, and again in Apex
+        if (!this.addNextActionValues(values)) return;
         this.doSave(values);
     }
 
@@ -944,6 +1009,202 @@ export default class SiteVisitScanner extends NavigationMixin(LightningElement) 
         } finally {
             this.submitting = false;
         }
+    }
+
+    // ------------------------------------------------------------------ Block and Unit Shown
+    // 2026-12-10  Basavaraju H S
+    // The outcome drawer also records the Block (apartments only) and the Unit shown to the customer.
+    // Lists: SiteVisitCheckInService.visitInventory / visitUnits. saveOutcome checks the choice again.
+
+    /** Loads the dropdowns of the visit opened in the drawer; an answer for another visit is ignored. */
+    async loadInventory(visitId) {
+        this.inventory = undefined;
+        this.inventoryUnits = [];
+        this.inventoryBlockId = undefined;
+        this.inventoryUnitId = undefined;
+        this.inventoryLoading = true;
+        const current = () => this.outcomeVisit && this.outcomeVisit.id === visitId;
+        try {
+            const inventory = await visitInventory({ visitId });
+            if (!current() || !inventory) return;
+            this.inventory = inventory;
+            this.inventoryUnits = inventory.units || [];
+            this.inventoryBlockId = inventory.blockId || undefined;
+            this.inventoryUnitId = inventory.unitId || undefined;
+        } catch (e) {
+            if (current()) this.formError = this.message(e);
+        } finally {
+            if (current()) this.inventoryLoading = false;
+        }
+    }
+
+    /** A new Block clears the Unit and loads that Block's units. */
+    async handleInventoryBlock(event) {
+        const blockId = event.detail.value;
+        const visitId = this.outcomeVisit && this.outcomeVisit.id;
+        this.inventoryBlockId = blockId;
+        this.inventoryUnitId = undefined;
+        this.inventoryUnits = [];
+        this.formError = undefined;
+        if (!blockId || !visitId) return;
+        this.inventoryLoading = true;
+        try {
+            const units = await visitUnits({ visitId, blockId });
+            if (this.inventoryBlockId === blockId) this.inventoryUnits = units || [];
+        } catch (e) {
+            if (this.inventoryBlockId === blockId) this.formError = this.message(e);
+        } finally {
+            if (this.inventoryBlockId === blockId) this.inventoryLoading = false;
+        }
+    }
+
+    handleInventoryUnit(event) {
+        this.inventoryUnitId = event.detail.value;
+        this.formError = undefined;
+    }
+
+    get showInventoryBlock() {
+        return !!(this.inventory && this.inventory.needsBlock && this.inventory.blocks && this.inventory.blocks.length);
+    }
+
+    get inventoryUnitDisabled() {
+        return this.inventoryLoading || !this.inventoryUnits.length;
+    }
+
+    get showInventoryNoUnits() {
+        return !!this.inventoryBlockId && !this.inventoryLoading && !this.inventoryUnits.length;
+    }
+
+    /** Adds Block / Unit Shown to the outcome values; false (with a message) while loading or when one is missing. */
+    addInventoryValues(values) {
+        if (this.inventoryLoading) return false;
+        const inventory = this.inventory;
+        if (inventory && inventory.unitRequired) {
+            const boxes = [...this.template.querySelectorAll('lightning-combobox[data-inventory]')];
+            const valid = boxes.reduce((ok, b) => (typeof b.reportValidity !== 'function' || b.reportValidity() !== false) && ok, true);
+            if (!valid || (inventory.needsBlock && !this.inventoryBlockId) || !this.inventoryUnitId) {
+                this.formError = this.inventoryLabels.unitRequired;
+                return false;
+            }
+        }
+        values.Block__c = this.inventoryBlockId || null;
+        values.Unit_Shown__c = this.inventoryUnitId || null;
+        return true;
+    }
+
+    // ------------------------------------------------------------------ Next Action
+    // 2026-12-10  Basavaraju H S
+    // As the Call / Update popup (leadCallCustomer): Follow-up Call -> Next Follow-Up Date (optional; date and time
+    // together, in the future), Re-visit -> Site Visit Date & Time (required, in the future). Sent to saveOutcome as
+    // nextFollowUp / followUpSubject / siteVisitAt (ISO date-time); Apex creates the Follow-Up / the next visit.
+
+    /** Next Action changed in the outcome inputs (value from the event, else from the field: laptop and phone). */
+    handleCompletionField(event) {
+        const field = event.target;
+        if (!field || field.fieldName !== NEXT_ACTION_FIELD.fieldApiName) return;
+        const value = event.detail && event.detail.value !== undefined ? event.detail.value : field.value;
+        this.setNextAction(value);
+    }
+
+    /** The outcome fields, each marked when it is Next Action (its card is drawn directly below it). */
+    get completionFieldItems() {
+        return (this.completionFields || []).map((f) => ({ ...f, isNextAction: f.name === NEXT_ACTION_FIELD.fieldApiName }));
+    }
+
+    /** Shows the card of the chosen Next Action; a different card starts empty. */
+    setNextAction(value) {
+        let card;
+        if (value && value === NEXT_ACTION_FOLLOW_UP) card = 'FOLLOW_UP';
+        else if (value && value === NEXT_ACTION_REVISIT) card = 'REVISIT';
+        if (card !== this.nextActionCard) {
+            this.fuDate = undefined;
+            this.fuTime = undefined;
+            this.fuSubject = undefined;
+            this.visitDate = undefined;
+            this.visitTime = undefined;
+            // 2026-12-11 Basavaraju H S: the Project picker starts on the visit's project
+            const visitProjectId = (this.outcomeVisit && this.outcomeVisit.projectId) || undefined;
+            this.fuProject = visitProjectId;
+            this.visitProject = visitProjectId;
+        }
+        if (card) this.loadProjects();   // 2026-12-11 Basavaraju H S: the list the Filters panel uses, loaded once
+        this.nextActionCard = card;
+    }
+
+    /** Project picker options of the cards: every project the user can see (2026-12-11, Basavaraju H S). */
+    get nextActionProjectOptions() {
+        return (this.projectOptions || []).map((p) => ({ label: p.name, value: p.id }));
+    }
+
+    /** Date / time / subject inputs of the cards (data-name = the property). */
+    handleNextActionInput(event) {
+        this[event.target.dataset.name] = event.detail.value;
+        this.formError = undefined;
+        this.setDateError('');   // 2026-12-11: a new value clears the error under the Date field
+    }
+
+    /** Message under the Date field of the shown card (empty = no error). */
+    setDateError(message) {
+        const input = this.template.querySelector('lightning-input[data-date]');
+        if (input && typeof input.setCustomValidity === 'function') {
+            input.setCustomValidity(message);
+            if (typeof input.reportValidity === 'function') input.reportValidity();
+        }
+    }
+
+    get showFollowUpCard() {
+        return this.nextActionCard === 'FOLLOW_UP';
+    }
+
+    get showRevisitCard() {
+        return this.nextActionCard === 'REVISIT';
+    }
+
+    get nextActionMinDate() {
+        return new Date().toISOString().slice(0, 10);
+    }
+
+    /** Adds the follow-up / re-visit date to the outcome values; false (with a message) when it cannot be saved. */
+    addNextActionValues(values) {
+        const card = this.nextActionCard;
+        if (!card) return true;
+        const followUp = card === 'FOLLOW_UP';
+        const date = followUp ? this.fuDate : this.visitDate;
+        const time = followUp ? this.fuTime : this.visitTime;
+        if (followUp && !date && !time) return true; // the follow-up is optional
+        const at = date && time ? this.toIsoDateTime(date, time) : null;
+        if (!at) {
+            this.formError = followUp ? NA_FOLLOW_UP_REQUIRED : NA_SITE_VISIT_REQUIRED;
+            this.setDateError(this.formError);
+            return false;
+        }
+        if (new Date(at).getTime() < Date.now()) {
+            this.formError = followUp ? NA_FOLLOW_UP_PAST : NA_SITE_VISIT_PAST;
+            this.setDateError(this.formError);
+            return false;
+        }
+        // 2026-12-11 Basavaraju H S: the re-visit needs a project
+        if (!followUp && !this.visitProject) {
+            this.formError = NA_PROJECT_REQUIRED;
+            const picker = this.template.querySelector('lightning-combobox[data-name="visitProject"]');
+            if (picker && typeof picker.reportValidity === 'function') picker.reportValidity();
+            return false;
+        }
+        if (followUp) {
+            values.nextFollowUp = at;
+            values.followUpSubject = this.fuSubject || null;
+            values.followUpProject = this.fuProject || null;   // 2026-12-11 Basavaraju H S
+        } else {
+            values.siteVisitAt = at;
+            values.visitProject = this.visitProject;           // 2026-12-11 Basavaraju H S
+        }
+        return true;
+    }
+
+    /** Local date + time -> ISO date-time (same as leadCallCustomer.nextFollowUp); invalid = null. */
+    toIsoDateTime(date, time) {
+        const d = new Date(date + 'T' + time);
+        return isNaN(d.getTime()) ? null : d.toISOString();
     }
 
     // ------------------------------------------------------------------ helpers

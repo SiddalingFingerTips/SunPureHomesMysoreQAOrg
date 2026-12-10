@@ -66,7 +66,7 @@ static void testSendReportNoProjects() {
     // opportunities first, then tasks, then leads, then projects
 
     delete [SELECT Id FROM Opportunity];
-    delete [SELECT Id FROM Task];
+    delete [SELECT Id FROM Activity_Log__c WHERE Type__c = :CallLogData.CALL];
     delete [SELECT Id FROM Lead];
     delete [SELECT Id FROM Site_Visit__c];
     delete [SELECT Id FROM Project__c];

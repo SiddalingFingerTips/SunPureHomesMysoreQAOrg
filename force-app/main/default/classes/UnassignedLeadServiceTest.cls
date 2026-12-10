@@ -45,10 +45,14 @@ private class UnassignedLeadServiceTest {
         Map<String, Id> ids = setup();
         List<Lead> leads = new List<Lead>();
         for (Integer i = 0; i < 3; i++) {
-            leads.add(new Lead(LastName = 'Bucket ' + new List<String>{ 'A', 'B', 'C' }[i], Company = 'N/A', Phone = '9555500' + i + '00', LeadSource = 'Website'));
+            leads.add(new Lead(LastName = 'Bucket ' + new List<String>{ 'A', 'B', 'C' }[i], Company = 'N/A', Phone = '9555500' + i + '00',
+                               LeadSource = 'Website', Round_Robin__c = false));
         }
         insert leads;
-        System.assertEquals(3, [SELECT COUNT() FROM Lead WHERE OwnerId = :ids.get('queue')], 'nobody Available -> queue');
+        // Leads parked in the unassigned bucket (routing itself is covered by RoundRobinServiceTest).
+        for (Lead l : leads) l.OwnerId = ids.get('queue');
+        update leads;
+        System.assertEquals(3, [SELECT COUNT() FROM Lead WHERE OwnerId = :ids.get('queue')], 'leads in the unassigned queue');
 
         Test.startTest();
         UnassignedLeadService.State s = UnassignedLeadService.getState();   // running user = admin

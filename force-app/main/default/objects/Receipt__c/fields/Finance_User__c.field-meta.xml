@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Finance_User__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <description>Finance user assigned to verify this receipt. Copied from the Project Finance User when the booking is created. Used as the approver of the Receipt Approval Process.</description>
+    <label>Finance User</label>
+    <referenceTo>User</referenceTo>
+    <relationshipLabel>Receipts (Finance User)</relationshipLabel>
+    <relationshipName>Finance_User_Receipts</relationshipName>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>

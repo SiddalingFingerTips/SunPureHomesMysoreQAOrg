@@ -40,6 +40,7 @@
                                     <th scope="col" class="w-profile">{labels.colProfile}</th>
                                     <th scope="col" class="w-work">{labels.colWorking}</th>
                                     <th scope="col" class="w-avail">{labels.colAvailability}</th>
+                                    <th scope="col" class="w-leave">{labels.colLeave}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -64,6 +65,31 @@
                                                     message-toggle-active={labels.available} message-toggle-inactive={labels.offline}
                                                     disabled={m.availDisabled} onchange={handleToggle}></lightning-input>
                                             </div>
+                                        </td>
+                                        <td>
+                                            <template lwc:if={m.editing}>
+                                                <div class="leave-edit">
+                                                    <lightning-input data-leave="from" type="date" label={labels.leaveFrom} value={leaveFrom} min={today}
+                                                        onchange={handleLeaveFrom}></lightning-input>
+                                                    <lightning-input data-leave="to" type="date" label={labels.leaveTo} value={leaveTo} min={leaveToMin}
+                                                        onchange={handleLeaveTo}></lightning-input>
+                                                    <div class="leave-actions">
+                                                        <lightning-button variant="brand" label={labels.leaveSave} data-id={m.userId}
+                                                            onclick={saveLeave} disabled={saving}></lightning-button>
+                                                        <lightning-button label={labels.leaveClear} data-id={m.userId}
+                                                            onclick={clearLeave} disabled={saving}></lightning-button>
+                                                        <lightning-button variant="base" label={labels.leaveCancel} onclick={cancelLeave}></lightning-button>
+                                                    </div>
+                                                </div>
+                                            </template>
+                                            <template lwc:else>
+                                                <div class="leave-view">
+                                                    <span class={m.leaveClass}>{m.leaveText}</span>
+                                                    <lightning-button-icon icon-name="utility:event" variant="bare" size="small"
+                                                        alternative-text={labels.leaveSet} title={labels.leaveSet}
+                                                        data-id={m.userId} onclick={editLeave} disabled={saving}></lightning-button-icon>
+                                                </div>
+                                            </template>
                                         </td>
                                     </tr>
                                 </template>

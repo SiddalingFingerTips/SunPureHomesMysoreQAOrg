@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <help><!-- What is currently preventing you from proceeding with the booking? (Select all that apply) --></help>
+    <label><!-- Concerns Preventing Booking --></label>
+    <name>Key_factors_preventing_you_from_booking__c</name>
+    <picklistValues>
+        <masterLabel>Awaiting Home Loan Approval</masterLabel>
+        <translation><!-- Awaiting Home Loan Approval --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Budget / Pricing Concerns</masterLabel>
+        <translation><!-- Budget / Pricing Concerns --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Comparing Other Properties</masterLabel>
+        <translation><!-- Comparing Other Properties --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Location / Layout Concerns</masterLabel>
+        <translation><!-- Location / Layout Concerns --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Looking for Better Payment Options</masterLabel>
+        <translation><!-- Looking for Better Payment Options --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Need Clarification on Documentation</masterLabel>
+        <translation><!-- Need Clarification on Documentation --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Need to Discuss with Family</masterLabel>
+        <translation><!-- Need to Discuss with Family --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>No Concerns – Ready to Proceed</masterLabel>
+        <translation><!-- No Concerns – Ready to Proceed --></translation>
+    </picklistValues>
+</CustomFieldTranslation>

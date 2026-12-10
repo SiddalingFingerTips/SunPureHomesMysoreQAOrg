@@ -80,6 +80,51 @@
         <default>false</default>
         <label>Does not align with business</label>
     </customValue>
+    <customValue>
+        <fullName>Not enquired</fullName>
+        <default>false</default>
+        <label>Not enquired</label>
+    </customValue>
+    <customValue>
+        <fullName>No Immediate Requirement</fullName>
+        <default>false</default>
+        <label>No Immediate Requirement</label>
+    </customValue>
+    <customValue>
+        <fullName>Looking for a Bigger Configuration</fullName>
+        <default>false</default>
+        <label>Looking for a Bigger Configuration</label>
+    </customValue>
+    <customValue>
+        <fullName>Customer Requested No Further Communication</fullName>
+        <default>false</default>
+        <label>Customer Requested No Further Communication</label>
+    </customValue>
+    <customValue>
+        <fullName>Vendor Enquiry</fullName>
+        <default>false</default>
+        <label>Vendor Enquiry</label>
+    </customValue>
+    <customValue>
+        <fullName>Customer Did Not Enquire</fullName>
+        <default>false</default>
+        <label>Customer Did Not Enquire</label>
+    </customValue>
+    <customValue>
+        <fullName>Spam / Fake Lead</fullName>
+        <default>false</default>
+        <label>Spam / Fake Lead</label>
+    </customValue>
+    <customValue>
+        <fullName>Test Lead</fullName>
+        <default>false</default>
+        <label>Test Lead</label>
+    </customValue>
+    <customValue>
+        <fullName>Existing Lead in Salesforce</fullName>
+        <default>false</default>
+        <label>Existing Lead in Salesforce</label>
+    </customValue>
     <description>Reasons a Lead is Lost / Unqualified or an Opportunity is Closed Lost (BRD 5.3, Not Interested responses). Used by Lead and Opportunity Lost_Unqualified_Reason__c, so the reason copies from the Opportunity to the Lead.</description>
     <masterLabel>Lost / Unqualified Reasons</masterLabel>
     <sorted>false</sorted>

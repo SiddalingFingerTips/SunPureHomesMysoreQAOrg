@@ -1,0 +1,110 @@
+:host {
+    display: block;
+}
+.baf-page {
+    min-height: 100vh;
+    background: #f3f3f3;
+    padding: 12px;
+    box-sizing: border-box;
+}
+.baf-card {
+    max-width: 960px;
+    margin: 0 auto;
+    background: #ffffff;
+    border-radius: 8px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+    overflow: hidden;
+}
+.baf-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 20px;
+    border-bottom: 3px solid #f5a623;
+}
+.baf-logo {
+    height: 48px;
+    width: auto;
+}
+.baf-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin: 0;
+    color: #16325c;
+}
+.baf-subtitle {
+    margin: 2px 0 0;
+    color: #54698d;
+    font-size: 0.875rem;
+}
+.baf-section {
+    padding: 8px 12px 4px;
+    border-bottom: 1px solid #e5e5e5;
+}
+.baf-section-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #16325c;
+    margin: 12px 8px 4px;
+    padding-left: 8px;
+    border-left: 4px solid #f5a623;
+}
+.baf-toggle {
+    padding: 4px 12px;
+}
+.baf-help {
+    color: #54698d;
+    font-size: 0.8125rem;
+    margin: 4px 12px;
+}
+.baf-file {
+    font-size: 0.8125rem;
+    color: #2e844a;
+    margin-top: 4px;
+    word-break: break-all;
+}
+.baf-message {
+    position: relative;
+    min-height: 140px;
+    padding: 32px 20px;
+    text-align: center;
+    color: #3e3e3c;
+}
+.baf-message h2 {
+    font-size: 1.125rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+.baf-success h2 {
+    color: #2e844a;
+}
+.baf-error {
+    margin: 12px 20px 0;
+    padding: 10px 12px;
+    border-radius: 4px;
+    background: #fdecea;
+    color: #8e030f;
+    font-size: 0.875rem;
+}
+.baf-footer {
+    padding: 12px 20px 20px;
+    text-align: right;
+}
+.baf-footer .baf-help {
+    text-align: left;
+    margin: 0 0 12px;
+}
+@media (max-width: 47.9375em) {
+    .baf-page {
+        padding: 0;
+    }
+    .baf-card {
+        border-radius: 0;
+    }
+    .baf-footer {
+        text-align: center;
+    }
+    .baf-submit {
+        display: block;
+    }
+}

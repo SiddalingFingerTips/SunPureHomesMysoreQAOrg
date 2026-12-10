@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <help><!-- APARTMENT: choose the Block / Building first, then the floor - only floors of that block are listed. PLOT / VILLA: hidden, filled automatically with the project&apos;s only floor. --></help>
+    <label><!-- Floor --></label>
+    <lookupFilter>
+        <errorMessage><!-- This floor belongs to a different project or block. Choose a floor of the selected block. --></errorMessage>
+        <informationalMessage><!-- Showing floors of the selected block only. --></informationalMessage>
+    </lookupFilter>
+    <name>Floor__c</name>
+    <relationshipLabel><!-- Units --></relationshipLabel>
+</CustomFieldTranslation>

@@ -1,0 +1,374 @@
+<template>
+    <div class="dash-wrap">
+
+        <!-- ── Header ─────────────────────────────────────────────── -->
+        <div class="dash-header">
+            <div class="head-left">
+                <div class="head-logo">🏠</div>
+                <div>
+                    <h1 class="dash-title">Bookings &amp; Inventory — Management Dashboard</h1>
+                    <p class="dash-sub">Live data · <span class="live-dot"></span> Cutoff 6:30 PM → 6:30 PM (IST)
+                        <template lwc:if={asOf}>&nbsp;· as of {asOf}</template>
+                    </p>
+                </div>
+            </div>
+
+            <div class="head-right">
+                <div class="seg-group">
+                    <template for:each={periodButtons} for:item="p">
+                        <button key={p.value} class={p.cls} data-period={p.value} onclick={handlePeriod}>
+                            {p.label}
+                        </button>
+                    </template>
+                </div>
+
+                <template lwc:if={showWeekFilter}>
+                    <span class="filter-label">From</span>
+                    <input type="date" class="filter-input" value={weekFrom} onchange={handleWeekFrom} />
+                    <span class="filter-label">To</span>
+                    <input type="date" class="filter-input" value={weekTo} onchange={handleWeekTo} />
+                </template>
+
+                <template lwc:if={showMonthFilter}>
+                    <select class="filter-input" onchange={handleMonth}>
+                        <template for:each={monthOptions} for:item="m">
+                            <option key={m.value} value={m.value} selected={m.selected}>{m.label}</option>
+                        </template>
+                    </select>
+                    <select class="filter-input" onchange={handleYear}>
+                        <template for:each={yearOptions} for:item="y">
+                            <option key={y.value} value={y.value} selected={y.selected}>{y.label}</option>
+                        </template>
+                    </select>
+                </template>
+
+                <button class="refresh-btn" title="Refresh" onclick={handleRefresh}>⟳</button>
+            </div>
+
+            <p class="dash-window">{windowLabel}</p>
+        </div>
+
+        <template lwc:if={loadError}>
+            <div class="err-banner"><strong>Dashboard load failed:</strong>&nbsp;{loadError}</div>
+        </template>
+
+        <template lwc:if={isLoading}>
+            <div class="spinner-holder">
+                <lightning-spinner alternative-text="Loading" size="medium"></lightning-spinner>
+            </div>
+        </template>
+
+        <template lwc:else>
+
+            <!-- ── Bookings Done ──────────────────────────────────── -->
+            <!-- <div class="section-row">
+                <span class="section-bar"></span>
+                <span class="section-icon">🔑</span>
+                <span class="section-head">BOOKINGS DONE</span>
+                <span class="count-pip">{totalBookings}</span>
+                <span class="section-rule"></span>
+                <button class="viewall-btn" onclick={openBookings}>View all ↗</button>
+            </div> -->
+
+            <!-- <div class="booking-card">
+                <div class="booking-stats">
+                    <div class="bstat row-click" onclick={openBookings}>
+                        <div class="bstat-num">{totalBookings}</div>
+                        <div class="bstat-label">Total Bookings</div>
+                    </div>
+                    <div class="bstat">
+                        <div class="bstat-num">{formattedTotalValue}</div>
+                        <div class="bstat-label">Total Value</div>
+                    </div>
+                    <div class="bstat">
+                        <div class="bstat-num bstat-blue">{leadToBookingPct}%</div>
+                        <div class="bstat-label">Lead → Booking</div>
+                    </div>
+                    <div class="bstat">
+                        <div class="bstat-num bstat-blue">{svToBookingPct}%</div>
+                        <div class="bstat-label">SV → Booking</div>
+                    </div>
+                </div>
+                <template lwc:if={hasBookings}>
+                    <p class="booking-note">
+                        Click <strong>View all ↗</strong> (or "Total Bookings") to see every booking
+                        with project, block, lead, stage and value.
+                    </p>
+                </template>
+                <template lwc:else>
+                    <p class="booking-empty">No bookings for this period</p>
+                    <p class="booking-note">
+                        Click <strong>View all ↗</strong> (or "Total Bookings") to see every booking
+                        with project, block, lead, stage and value.
+                    </p>
+                </template>
+            </div> -->
+
+            <!-- ── Project-wise Summary ───────────────────────────── -->
+            <!-- <div class="section-row slds-m-top_large">
+                <span class="section-bar"></span>
+                <span class="section-icon">🏠</span>
+                <span class="section-head">PROJECT-WISE SUMMARY</span>
+                <span class="section-rule"></span>
+                <button class="viewall-btn" data-label="All Leads — by Project" onclick={openProjectLeads}>View all ↗</button>
+            </div>
+            <p class="section-note">
+                Overall conversion % = Bookings ÷ Leads × 100 ·
+                L→SV = SV Done ÷ Leads · SV→Bkg = Bookings ÷ SV Done ·
+                chips = latest call response per lead (one lead → one bucket, so they don't sum to Leads)
+            </p>
+
+            <template lwc:if={hasProjects}>
+                <div class="proj-grid">
+                    <template for:each={projects} for:item="p">
+                        <div key={p.key} class="proj-card row-click"
+                             data-proj={p.projectId} data-label={p.projectName}
+                             onclick={openProjectLeads}>
+                            <div class="proj-head">
+                                <span class="proj-name">{p.projectName}</span>
+                                <span class="proj-conv">{p.convPct}%</span>
+                            </div>
+                            <div class="proj-stats">
+                                <div class="pstat"><div class="pstat-num">{p.leads}</div><div class="pstat-label">Leads</div></div>
+                                <div class="pstat"><div class="pstat-num pstat-blue">{p.svScheduled}</div><div class="pstat-label">SV Sched</div></div>
+                                <div class="pstat"><div class="pstat-num pstat-green">{p.svDone}</div><div class="pstat-label">SV Done</div></div>
+                                <div class="pstat"><div class="pstat-num pstat-green">{p.bookings}</div><div class="pstat-label">Bookings</div></div>
+                            </div>
+                            <div class="proj-funnel">
+                                <span class="fchip">L→SV <b>{p.leadToSvPct}%</b></span>
+                                <span class="farrow">→</span>
+                                <span class="fchip">SV→Bkg <b>{p.svToBookingPct}%</b></span>
+                                <span class="farrow">→</span>
+                                <span class="fchip fchip-hl">L→Bkg <b>{p.convPct}%</b></span>
+                            </div>
+                            <div class="proj-dispo">
+                                <span class="dchip dchip-red">RnR&nbsp;<b>{p.rnr}</b></span>
+                                <span class="dchip dchip-amber">Follow-up&nbsp;<b>{p.followUp}</b></span>
+                                <span class="dchip">Not Int.&nbsp;<b>{p.notInterested}</b></span>
+                                <span class="dchip dchip-purple">Poor&nbsp;<b>{p.poor}</b></span>
+                            </div>
+                            <div class="proj-track"><div class="pct-bar" style={p.barStyle}></div></div>
+                        </div>
+                    </template>
+
+                    <div class="proj-card proj-total row-click"
+                         data-label="All Leads — by Project" onclick={openProjectLeads}>
+                        <div class="proj-head">
+                            <span class="proj-name">All Projects · {projTotal.count}</span>
+                            <span class="proj-conv">{projTotal.convPct}%</span>
+                        </div>
+                        <div class="proj-stats">
+                            <div class="pstat"><div class="pstat-num">{projTotal.leads}</div><div class="pstat-label">Leads</div></div>
+                            <div class="pstat"><div class="pstat-num pstat-blue">{projTotal.svScheduled}</div><div class="pstat-label">SV Sched</div></div>
+                            <div class="pstat"><div class="pstat-num pstat-green">{projTotal.svDone}</div><div class="pstat-label">SV Done</div></div>
+                            <div class="pstat"><div class="pstat-num pstat-green">{projTotal.bookings}</div><div class="pstat-label">Bookings</div></div>
+                        </div>
+                        <div class="proj-funnel">
+                            <span class="fchip">L→SV <b>{projTotal.leadToSvPct}%</b></span>
+                            <span class="farrow">→</span>
+                            <span class="fchip">SV→Bkg <b>{projTotal.svToBookingPct}%</b></span>
+                            <span class="farrow">→</span>
+                            <span class="fchip fchip-hl">L→Bkg <b>{projTotal.convPct}%</b></span>
+                        </div>
+                        <div class="proj-dispo">
+                            <span class="dchip dchip-red">RnR&nbsp;<b>{projTotal.rnr}</b></span>
+                            <span class="dchip dchip-amber">Follow-up&nbsp;<b>{projTotal.followUp}</b></span>
+                            <span class="dchip">Not Int.&nbsp;<b>{projTotal.notInterested}</b></span>
+                            <span class="dchip dchip-purple">Poor&nbsp;<b>{projTotal.poor}</b></span>
+                        </div>
+                        <div class="proj-track"><div class="pct-bar" style={projTotal.barStyle}></div></div>
+                    </div>
+                </div>
+            </template>
+            <template lwc:else>
+                <div class="table-card"><p class="split-empty">No project-linked leads or visits in this period.</p></div>
+            </template> -->
+
+            <!-- ── Project-wise Inventory ─────────────────────────── -->
+            <div class="section-row slds-m-top_large">
+                <span class="section-bar"></span>
+                <span class="section-icon">📋</span>
+                <span class="section-head">PROJECT-WISE INVENTORY</span>
+                <span class="live-pill">LIVE — NOT PERIOD FILTERED</span>
+                <span class="section-rule"></span>
+            </div>
+
+            <template lwc:if={hasInventory}>
+                <div class="table-card">
+                    <table class="inv-table">
+                        <thead>
+                            <tr>
+                                <th class="th-left">PROJECT</th>
+                                <th class="num">TOTAL UNITS</th>
+                                <th class="num">AVAILABLE</th>
+                                <th class="num">BOOKED</th>
+                                <th class="num">BLOCKED/HOLD</th>
+                                <th class="th-left">AVAILABLE %</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <template for:each={inventory} for:item="v">
+                                <tr key={v.key}>
+                                    <td class="strong-cell">{v.projectName}</td>
+                                    <td class="num strong">{v.total}</td>
+                                    <td class="num green">{v.available}</td>
+                                    <td class="num blue">{v.booked}</td>
+                                    <td class="num">{v.blocked}</td>
+                                    <td>
+                                        <div class="pct-wrap-l">
+                                            <div class="pct-track"><div class="pct-bar" style={v.barStyle}></div></div>
+                                            <span class="pct-val">{v.availablePct}%</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                </div>
+            </template>
+            <template lwc:else>
+                <div class="table-card"><p class="split-empty">No inventory data (Unit__c not found or empty).</p></div>
+            </template>
+
+        </template>
+
+        <!-- ── Bookings drill modal ───────────────────────────────── -->
+        <template lwc:if={drillOpen}>
+            <div class="drill-backdrop" onclick={closeDrill}>
+                <div class="drill-panel" onclick={stopProp}>
+                    <div class="drill-head drill-head-dark">
+                        <div>
+                            <span class="drill-title">Bookings Done</span>
+                            <p class="drill-sub">{drillCountLabel} · {drillWindowLabel}</p>
+                        </div>
+                        <button class="drill-close" onclick={closeDrill}>✕</button>
+                    </div>
+
+                    <div class="drill-search-wrap">
+                        <input type="text" class="drill-search"
+                               placeholder="Search booking, lead, project, manager, stage, block..."
+                               value={drillSearch} oninput={handleDrillSearch} />
+                                <button class="drill-download-btn" onclick={handleBookingsDownload}
+                                disabled={drillEmpty} title="Download as CSV">
+                            <lightning-icon icon-name="utility:download" size="xx-small"></lightning-icon>
+                            <span>Download</span>
+                        </button>
+                        <a class="drill-hidden-anchor" style="display:none;"></a>
+                    </div>
+
+                    <template lwc:if={drillEmpty}>
+                        <p class="split-empty">No bookings found for this selection.</p>
+                    </template>
+                    <template lwc:else>
+                        <div class="drill-body">
+                            <table class="drill-table-l">
+                                <thead>
+                                    <tr>
+                                        <th>BOOKING</th><th>LEAD</th><th>PROJECT</th>
+                                        <th>BLOCK/WING</th><th>FLOOR</th><th>STAGE</th>
+                                        <th>SOURCE</th><th>MANAGER</th><th>DATE</th>
+                                        <th class="num">VALUE</th><th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <template for:each={drillRows} for:item="b">
+                                        <tr key={b.key}>
+                                            <td class="strong-cell">{b.bookingName}</td>
+                                            <td>{b.leadName}</td>
+                                            <td>{b.projectName}</td>
+                                            <td>{b.blockWingTower}</td>
+                                            <td>{b.floor}</td>
+                                            <td><span class="src-pill">{b.stage}</span></td>
+                                            <td>{b.source}</td>
+                                            <td>{b.salesManager}</td>
+                                            <td>{b.bookingDate}</td>
+                                            <td class="num strong">{b.formattedValue}</td>
+                                            <td>
+                                                <a href={b.openUrl} target="_blank" rel="noopener"
+                                                   class="rec-open" title="Open booking record">↗</a>
+                                            </td>
+                                        </tr>
+                                    </template>
+                                </tbody>
+                            </table>
+                        </div>
+                    </template>
+                </div>
+            </div>
+        </template>
+
+        <!-- ── Project leads drill modal ──────────────────────────── -->
+        <template lwc:if={leadsDrillOpen}>
+            <div class="drill-backdrop" onclick={closeLeadsDrill}>
+                <div class="drill-panel" onclick={stopProp}>
+                    <div class="drill-head drill-head-dark">
+                        <div>
+                            <span class="drill-title">{leadsDrillTitle}</span>
+                            <p class="drill-sub">{leadsDrillCountLabel} · {drillWindowLabel}</p>
+                        </div>
+                        <button class="drill-close" onclick={closeLeadsDrill}>✕</button>
+                    </div>
+
+                    <div class="drill-search-wrap">
+                        <input type="text" class="drill-search"
+                               placeholder="Search name, phone, email, source, owner, project..."
+                               value={leadsDrillSearch} oninput={handleLeadsSearch} />
+                               <button class="drill-download-btn" onclick={handleLeadsDownload}
+                                disabled={leadsDrillEmpty} title="Download as CSV">
+                            <lightning-icon icon-name="utility:download" size="xx-small"></lightning-icon>
+                            <span>Download</span>
+                        </button>
+                        <a class="leads-drill-hidden-anchor" style="display:none;"></a>
+                    </div>
+
+                    <template lwc:if={leadsDrillLoading}>
+                        <div class="spinner-holder">
+                            <lightning-spinner alternative-text="Loading" size="small"></lightning-spinner>
+                        </div>
+                    </template>
+                    <template lwc:elseif={leadsDrillError}>
+                        <p class="split-empty">⚠ {leadsDrillError}</p>
+                    </template>
+                    <template lwc:elseif={leadsDrillEmpty}>
+                        <p class="split-empty">No leads found for this selection.</p>
+                    </template>
+                    <template lwc:else>
+                        <div class="drill-body">
+                            <table class="drill-table-l">
+                                <thead>
+                                    <tr>
+                                        <th>NAME</th><th>PHONE</th><th>PROJECT</th><th>CITY</th>
+                                        <th>SOURCE</th><th>STATUS</th><th>RESPONSE</th>
+                                        <th>OWNER</th><th>DATE</th><th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <template for:each={leadsDrillRows} for:item="r">
+                                        <tr key={r.key}>
+                                            <td class="strong-cell">{r.name}</td>
+                                            <td>{r.phoneShow}</td>
+                                            <td>{r.projectShow}</td>
+                                            <td>{r.cityShow}</td>
+                                            <td><span class="src-pill">{r.sourceShow}</span></td>
+                                            <td>{r.statusShow}</td>
+                                            <td>{r.responseShow}</td>
+                                            <td>{r.ownerShow}</td>
+                                            <td>{r.dateShow}</td>
+                                            <td>
+                                                <template lwc:if={r.openUrl}>
+                                                    <a href={r.openUrl} target="_blank" rel="noopener"
+                                                       class="rec-open" title="Open lead record">↗</a>
+                                                </template>
+                                            </td>
+                                        </tr>
+                                    </template>
+                                </tbody>
+                            </table>
+                        </div>
+                    </template>
+                </div>
+            </div>
+        </template>
+
+    </div>
+</template>

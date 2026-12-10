@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label><!-- Industry --></label>
+    <name>Industry__c</name>
+    <picklistValues>
+        <masterLabel>FMCG</masterLabel>
+        <translation><!-- FMCG --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Hospitality Service</masterLabel>
+        <translation><!-- Hospitality Service --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>IT</masterLabel>
+        <translation><!-- IT --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>ITES/BPO/KPO</masterLabel>
+        <translation><!-- ITES/BPO/KPO --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Manufacturing</masterLabel>
+        <translation><!-- Manufacturing --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Media/Entertainment</masterLabel>
+        <translation><!-- Media/Entertainment --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Medical/Pharmaceuticals</masterLabel>
+        <translation><!-- Medical/Pharmaceuticals --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Real Estate</masterLabel>
+        <translation><!-- Real Estate --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Retail Service</masterLabel>
+        <translation><!-- Retail Service --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Travel/Transport</masterLabel>
+        <translation><!-- Travel/Transport --></translation>
+    </picklistValues>
+</CustomFieldTranslation>

@@ -3,7 +3,7 @@
     <apiVersion>62.0</apiVersion>
     <isExposed>true</isExposed>
     <masterLabel>Opportunity Activity Timeline</masterLabel>
-    <description>Calls, emails, tasks and events of the Opportunity and its Lead.</description>
+    <description>Calls, emails, tasks and events of the Opportunity / Lead in colour (Activity Colour); on a Quote its changes, approvals, emails and bookings.</description>
     <targets>
         <target>lightning__RecordPage</target>
     </targets>
@@ -11,6 +11,12 @@
         <targetConfig targets="lightning__RecordPage">
             <objects>
                 <object>Opportunity</object>
+                <object>Lead</object>
+                <object>Site_Visit__c</object>
+                <object>Follow_Up__c</object>
+                <object>Re_Enquiry__c</object>
+                <object>Booking__c</object>
+                <object>Quote</object>
             </objects>
         </targetConfig>
     </targetConfigs>

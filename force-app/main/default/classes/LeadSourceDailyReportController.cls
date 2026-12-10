@@ -128,27 +128,23 @@ public with sharing class LeadSourceDailyReportController {
         }
 
         // ==========================================
-        // TASKS — created in window, for leads in window
-        // most recent task per lead only
+        // CALLS (Activity Log) — logged in window, for leads in window
+        // most recent call per lead only
         // ==========================================
 
-        List<Task> tasks = [
-            SELECT Id, WhoId, Sub_Status__c, CreatedDate
-            FROM Task
-            WHERE WhoId IN :leadIdsInWindow
-            AND CreatedDate >= :startDateTime
-            AND CreatedDate < :endDateTime
-            AND WhoId != null
-            ORDER BY CreatedDate DESC
-        ];
-
-        Map<Id, Task> latestTaskPerLead = new Map<Id, Task>();
-        for (Task t : tasks) {
-            if (String.valueOf(t.WhoId).startsWith('00Q')) {
-                if (!latestTaskPerLead.containsKey(t.WhoId)) {
-                    latestTaskPerLead.put(t.WhoId, t);
-                }
-            }
+        Map<Id, Activity_Log__c> latestTaskPerLead = new Map<Id, Activity_Log__c>();
+        for (Activity_Log__c t : [
+            SELECT Id, Lead__c, Call_Result__c, Logged_At__c
+            FROM Activity_Log__c
+            WHERE Type__c = :CallLogData.CALL
+            AND Lead__c IN :leadIdsInWindow
+            AND Opportunity__c = null
+            AND Logged_At__c >= :startDateTime
+            AND Logged_At__c < :endDateTime
+            WITH SYSTEM_MODE
+            ORDER BY Logged_At__c DESC
+        ]) {
+            if (!latestTaskPerLead.containsKey(t.Lead__c)) latestTaskPerLead.put(t.Lead__c, t);
         }
 
         Map<Id, Lead> leadMap = new Map<Id, Lead>([
@@ -158,7 +154,7 @@ public with sharing class LeadSourceDailyReportController {
         ]);
 
         for (Id leadId : latestTaskPerLead.keySet()) {
-            Task t = latestTaskPerLead.get(leadId);
+            String subStatus = CallLogData.response(latestTaskPerLead.get(leadId));
             Lead ld = leadMap.get(leadId);
             if (ld == null) continue;
 
@@ -172,10 +168,10 @@ public with sharing class LeadSourceDailyReportController {
 
             SourceReportWrapper wrap = reportMap.get(source);
 
-            if (t.Sub_Status__c == 'RnR')                wrap.rnr++;
-            else if (t.Sub_Status__c == 'Poor')           wrap.poor++;
-            else if (t.Sub_Status__c == 'Follow-Up')      wrap.followUp++;
-            else if (t.Sub_Status__c == 'Not Interested') wrap.notInterested++;
+            if (subStatus == 'RnR')                wrap.rnr++;
+            else if (subStatus == 'Poor')           wrap.poor++;
+            else if (subStatus == 'Follow-Up')      wrap.followUp++;
+            else if (subStatus == 'Not Interested') wrap.notInterested++;
         }
 
         // ==========================================

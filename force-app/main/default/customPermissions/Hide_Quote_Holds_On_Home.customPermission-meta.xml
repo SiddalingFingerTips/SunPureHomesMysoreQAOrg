@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomPermission xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Hides the Units on hold / Expired holds panel (Home &gt; Quotes) for users who do not work with quotes. Given to the Sales Coordinator profile.</description>
+    <isLicensed>false</isLicensed>
+    <label>Hide Quote Holds On Home</label>
+</CustomPermission>

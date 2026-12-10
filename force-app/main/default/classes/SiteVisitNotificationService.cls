@@ -151,6 +151,8 @@ public without sharing class SiteVisitNotificationService {
         } catch (Exception e) {
             failures.add(e.getMessage());
         }
+        // each sent email about a visit also shows on the visit's Activity timeline
+        SiteVisitActivityService.fromEmails(mails, results);
         // keep a copy of each sent email on the lead's Activity timeline
         EmailLogService.record(mails, mailLeads, results, 'Site Visit', failures.isEmpty() || results != null ? null : failures[0]);
         if (results != null) EmailActivityLogger.log(mails, mailLeads, results, Label.SV_Sender_Name);
@@ -197,6 +199,31 @@ public without sharing class SiteVisitNotificationService {
             addCustomerMail(mails, s.QR_Pass_Template__c, v.Id, customer);
         }
         return send(mails);
+    }
+
+    /**
+     * Visit reminder email to the customer (Site Visit Setting.Reminder_Email_Template__c), sent with the
+     * WhatsApp reminder by GallaboxSiteVisitReminderBatch. Returns the visits whose email was sent.
+     */
+    public static Set<Id> sendReminderEmails(Set<Id> visitIds) {
+        Set<Id> done = new Set<Id>();
+        if (visitIds == null || visitIds.isEmpty()) return done;
+        Site_Visit_Setting__mdt s = setting();
+        if (s.Active__c != true || s.Send_Email__c != true || String.isBlank(s.Reminder_Email_Template__c)) return done;
+        List<Messaging.SingleEmailMessage> mails = new List<Messaging.SingleEmailMessage>();
+        List<Id> order = new List<Id>();
+        mailLeads = new List<Id>();
+        for (Site_Visit__c v : [SELECT Id, Email__c, Lead__c, Lead__r.Email, Lead__r.Primary_Email_Id__c
+                                FROM Site_Visit__c WHERE Id IN :visitIds WITH SYSTEM_MODE]) {
+            String customer = customerEmail(v);
+            if (String.isBlank(customer)) continue;
+            currentLead = v.Lead__c;
+            Integer before = mails.size();
+            addCustomerMail(mails, s.Reminder_Email_Template__c, v.Id, customer);
+            if (mails.size() > before) order.add(v.Id);
+        }
+        if (send(mails)) done.addAll(order);
+        return done;
     }
 
     /** Customer address of a visit: the Lead's Primary Email, else the visit Email, else the Lead Email. */

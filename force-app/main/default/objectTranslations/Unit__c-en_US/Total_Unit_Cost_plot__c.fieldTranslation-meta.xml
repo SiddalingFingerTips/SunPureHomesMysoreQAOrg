@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <help><!-- PLOT - TOTAL PRICE (auto): Basic Value of Plot + Maintenance Charges + Corpus. --></help>
+    <label><!-- Total Unit Cost --></label>
+    <name>Total_Unit_Cost_plot__c</name>
+</CustomFieldTranslation>

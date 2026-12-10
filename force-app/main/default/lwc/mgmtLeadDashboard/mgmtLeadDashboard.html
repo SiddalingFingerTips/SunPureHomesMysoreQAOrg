@@ -1,0 +1,874 @@
+<template>
+    <div class="dash-wrap">
+
+        <!-- ── Header bar ─────────────────────────────────────────── -->
+        <div class="dash-header">
+            <div class="head-left">
+                <div class="head-logo">◎</div>
+                <div>
+                    <h1 class="dash-title">Leads — Management Dashboard</h1>
+                    <p class="dash-sub">Live data · <span class="live-dot"></span> Cutoff 6:30 PM → 6:30 PM (IST)
+                        <template lwc:if={asOf}>&nbsp;· as of {asOf}</template>
+                    </p>
+                </div>
+            </div>
+
+            <div class="head-right">
+                <div class="seg-group">
+                    <template for:each={periodButtons} for:item="p">
+                        <button key={p.value} class={p.cls} data-period={p.value} onclick={handlePeriod}>
+                            {p.label}
+                        </button>
+                    </template>
+                </div>
+
+                <template lwc:if={showWeekFilter}>
+                    <span class="filter-label">From</span>
+                    <input type="date" class="filter-input" value={weekFrom} onchange={handleWeekFrom} />
+                    <span class="filter-label">To</span>
+                    <input type="date" class="filter-input" value={weekTo} onchange={handleWeekTo} />
+                </template>
+
+                <template lwc:if={showMonthFilter}>
+                    <select class="filter-input" onchange={handleMonth}>
+                        <template for:each={monthOptions} for:item="m">
+                            <option key={m.value} value={m.value} selected={m.selected}>{m.label}</option>
+                        </template>
+                    </select>
+                    <select class="filter-input" onchange={handleYear}>
+                        <template for:each={yearOptions} for:item="y">
+                            <option key={y.value} value={y.value} selected={y.selected}>{y.label}</option>
+                        </template>
+                    </select>
+                </template>
+
+                <button class="refresh-btn" title="Refresh" onclick={handleRefresh}>⟳</button>
+            </div>
+
+            <p class="dash-window">{windowLabel}</p>
+        </div>
+
+        <template lwc:if={loadError}>
+            <div class="err-banner"><strong>Dashboard load failed:</strong>&nbsp;{loadError}</div>
+        </template>
+
+        <template lwc:if={isLoading}>
+            <div class="spinner-holder">
+                <lightning-spinner alternative-text="Loading" size="medium"></lightning-spinner>
+            </div>
+        </template>
+
+        <template lwc:else>
+
+            <!-- ── Lead Overview ──────────────────────────────────── -->
+            <div class="section-row">
+                <span class="section-bar"></span>
+                <span class="section-icon">⭐</span>
+                <span class="section-head">LEAD OVERVIEW</span>
+                <span class="section-rule"></span>
+                <button class="viewall-btn" onclick={handleViewAllLeads}>View all ↗</button>
+            </div>
+            <p class="section-note">
+                Lead status — New + Contacted + Interested + Not Interested add up to Total Leads
+                (any difference = leads in other statuses). Tap any tile to see where the number comes from.
+            </p>
+
+            <div class="tile-row">
+                <div class="tile tile-total tile-click" data-drill="all||Total Leads" onclick={handleTileClick}>
+                    <div class="tile-num">{totalLeads}</div>
+                    <div class="tile-label">Total Leads</div>
+                </div>
+                <div class="tile tile-new tile-click" data-drill="status|New|Leads — New (Uncontacted)"
+                    onclick={handleTileClick}>
+                    <div class="tile-num">{newLeads}</div>
+                    <div class="tile-label">New (Uncontacted)</div>
+                    <template lwc:if={newLeads}>
+                        <div class="tile-flag">Action needed</div>
+                    </template>
+                </div>
+                <div class="tile tile-contacted tile-click" data-drill="status|Contacted|Leads — Contacted"
+                    onclick={handleTileClick}>
+                    <div class="tile-num">{contacted}</div>
+                    <div class="tile-label">Contacted</div>
+                </div>
+                <!-- <div class="tile tile-interested tile-click" data-drill="status|Interested|Leads — Interested"
+                    onclick={handleTileClick}>
+                    <div class="tile-num">{interested}</div>
+                    <div class="tile-label">Interested</div>
+                </div> -->
+                <div class="tile tile-notint tile-click" data-drill="status|Not Interested|Leads — Not Interested"
+                    onclick={handleTileClick}>
+                    <div class="tile-num">{notInterested}</div>
+                    <div class="tile-label">Not Interested</div>
+                </div>
+            </div>
+
+            <!-- ── Engagement row (informational tiles) ───────────── -->
+            <p class="section-note slds-m-top_small">
+                Engagement &amp; call response — a lead can appear in more than one of these
+                (and also in Line 1), so they do NOT add up to Total Leads.
+                SV Scheduled includes Rescheduled visits (still open); Cancelled excluded.
+            </p>
+
+            <div class="tile-row">
+                <div class="tile tile-svsch tile-click" data-drill="svdrill|svScheduled|SV Scheduled"
+                    onclick={handleTileClick}>
+                    <div class="tile-num">{svScheduled}</div>
+                    <div class="tile-label">SV Scheduled</div>
+                </div>
+                <div class="tile tile-svdone tile-click" data-drill="svdrill|svDone|SV Done" onclick={handleTileClick}>
+                    <div class="tile-num">{svDone}</div>
+                    <div class="tile-label">SV Done</div>
+                </div>
+                <div class="tile tile-rnr tile-click" data-drill="engagement|rnr|RNR" onclick={handleTileClick}>
+                    <div class="tile-num">{rnr}</div>
+                    <div class="tile-label">RNR</div>
+                </div>
+                <div class="tile tile-followup tile-click" data-drill="engagement|followUp|Follow-Up"
+                    onclick={handleTileClick}>
+                    <div class="tile-num">{followUp}</div>
+                    <div class="tile-label">Follow-Up</div>
+                </div>
+                <div class="tile tile-poor tile-click" data-drill="engagement|poor|Poor" onclick={handleTileClick}>
+                    <div class="tile-num">{poor}</div>
+                    <div class="tile-label">Poor</div>
+                </div>
+            </div>
+
+            <!-- ── Lead Breakdown ─────────────────────────────────── -->
+            <div class="section-row slds-m-top_large">
+                <span class="section-bar"></span>
+                <span class="section-icon">◔</span>
+                <span class="section-head">LEAD BREAKDOWN</span>
+                <span class="section-rule"></span>
+                <button class="viewall-btn" onclick={handleViewAllLeads}>View all ↗</button>
+            </div>
+            <p class="section-note">Click any legend row to view the underlying leads.</p>
+
+            <div class="split-row">
+
+                <!-- Status split -->
+                <div class="split-card">
+                    <div class="split-card-head"><span class="split-title">LEAD STATUS SPLIT</span></div>
+                    <template lwc:if={hasStatusRows}>
+                        <div class="donut-flex">
+                            <div class="donut" style={statusDonut}>
+                                <div class="donut-hole">
+                                    <span class="donut-num">{totalLeads}</span>
+                                    <span class="donut-cap">LEADS</span>
+                                </div>
+                            </div>
+                            <div class="legend">
+                                <template for:each={statusSplit} for:item="row">
+                                    <div key={row.key} class="legend-line row-click" data-value={row.label}
+                                        onclick={handleStatusClick}>
+                                        <span class="legend-dot" style={row.dotStyle}></span>
+                                        <span class="legend-label" title={row.label}>{row.label}</span>
+                                        <span class="legend-count">{row.count}</span>
+                                        <span class="legend-pct">{row.pct}%</span>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                    </template>
+                    <template lwc:else>
+                        <p class="split-empty">No leads in this period.</p>
+                    </template>
+                </div>
+
+                <!-- Source split -->
+                <div class="split-card">
+                    <div class="split-card-head"><span class="split-title">SOURCE SPLIT</span></div>
+                    <template lwc:if={hasSourceRows}>
+                        <div class="donut-flex">
+                            <div class="donut" style={sourceDonut}>
+                                <div class="donut-hole">
+                                    <span class="donut-num">{totalLeads}</span>
+                                    <span class="donut-cap">LEADS</span>
+                                </div>
+                            </div>
+                            <div class="legend">
+                                <template for:each={sourceSplit} for:item="row">
+                                    <div key={row.key} class="legend-line row-click" data-value={row.label}
+                                        onclick={handleSourceClick}>
+                                        <span class="legend-dot" style={row.dotStyle}></span>
+                                        <span class="legend-label" title={row.label}>{row.label}</span>
+                                        <span class="legend-count">{row.count}</span>
+                                        <span class="legend-pct">{row.pct}%</span>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                    </template>
+                    <template lwc:else>
+                        <p class="split-empty">No leads in this period.</p>
+                    </template>
+                </div>
+
+                <!-- City split -->
+                <div class="split-card">
+                    <div class="split-card-head"><span class="split-title">🗺 CITY-WISE LEADS</span></div>
+                    <template lwc:if={hasCityRows}>
+                        <div class="donut-flex">
+                            <div class="donut" style={cityDonut}>
+                                <div class="donut-hole">
+                                    <span class="donut-num">{totalLeads}</span>
+                                    <span class="donut-cap">LEADS</span>
+                                </div>
+                            </div>
+                            <div class="legend">
+                                <template for:each={citySplit} for:item="row">
+                                    <div key={row.key} class="legend-line row-click" data-value={row.label}
+                                        onclick={handleCityClick}>
+                                        <span class="legend-dot" style={row.dotStyle}></span>
+                                        <span class="legend-label" title={row.label}>{row.label}</span>
+                                        <span class="legend-count">{row.count}</span>
+                                        <span class="legend-pct">{row.pct}%</span>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                    </template>
+                    <template lwc:else>
+                        <p class="split-empty">No leads in this period.</p>
+                    </template>
+                </div>
+
+                <!-- Rating split -->
+                <div class="split-card">
+                    <div class="split-card-head"><span class="split-title">RATING SPLIT</span></div>
+                    <template lwc:if={hasRatingRows}>
+                        <div class="donut-flex">
+                            <div class="donut" style={ratingDonut}>
+                                <div class="donut-hole">
+                                    <span class="donut-num">{totalLeads}</span>
+                                    <span class="donut-cap">LEADS</span>
+                                </div>
+                            </div>
+                            <div class="legend">
+                                <template for:each={ratingSplit} for:item="row">
+                                    <div key={row.key} class="legend-line row-click" data-value={row.label}
+                                        onclick={handleRatingClick}>
+                                        <span class="legend-dot" style={row.dotStyle}></span>
+                                        <span class="legend-label" title={row.label}>{row.label}</span>
+                                        <span class="legend-count">{row.count}</span>
+                                        <span class="legend-pct">{row.pct}%</span>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                    </template>
+                    <template lwc:else>
+                        <p class="split-empty">No leads in this period.</p>
+                    </template>
+                </div>
+
+            </div>
+            <!-- ══════ SOURCE-WISE PERFORMANCE — PROJECT WISE ══════ -->
+            <div class="sec">
+                <lightning-icon icon-name="utility:table" size="xx-small"></lightning-icon>
+                Source-Wise Performance
+            </div>
+
+            <template lwc:if={hasPsm}>
+                <!-- Grand total (always open) -->
+                <div class="card psm-card" style="margin-bottom:12px">
+                    <div class="card-h">
+                        <lightning-icon icon-name="utility:summary" size="xx-small"></lightning-icon>
+                        All Projects — Total
+
+                        <button class="psm-download-btn" onclick={onDownloadGrand} title="Download as CSV">
+                            <lightning-icon icon-name="utility:download" size="xx-small"></lightning-icon>
+                            <span>Download</span>
+                        </button>
+                    </div>
+                    <div class="psm-scroll">
+                        <table class="tbl psm-tbl">
+                            <thead>
+                                <tr>
+                                    <th>Source</th>
+                                    <template for:each={psmHeaderCols} for:item="c">
+                                        <th key={c.key} class="num-col">{c.label}</th>
+                                    </template>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <template for:each={psmGrandRows} for:item="s">
+                                    <tr key={s.key}>
+                                        <td class="psm-metric">{s.label}</td>
+                                        <template for:each={s.values} for:item="v">
+                                            <td key={v.key} class={v.cls}>{v.show}</td>
+                                        </template>
+                                    </tr>
+                                </template>
+                                <tr class="psm-total-row">
+                                    <td class="psm-metric">{psmGrandTotalRow.label}</td>
+                                    <template for:each={psmGrandTotalRow.values} for:item="v">
+                                        <td key={v.key} class={v.cls}>{v.show}</td>
+                                    </template>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </template>
+
+            <template lwc:else>
+                <div class="card" style="margin-bottom:12px">
+                    <div class="empty">{psmEmptyMsg}</div>
+                </div>
+            </template>
+            <template lwc:if={hasPsm}>
+                <!-- Expand-all control -->
+                <div
+                    style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;margin-top:16px">
+                    <span class="split-title">PROJECT WISE PERFORMANCE</span>
+                    <button class="view-all" onclick={onPsmExpandAll}>{psmExpandAllLabel}</button>
+                </div>
+
+
+                <!-- Project accordion -->
+                <div class="psm-proj-list">
+                    <template for:each={psmProjects} for:item="p">
+                        <div key={p.uiKey} class="psm-proj">
+                            <div class="psm-proj-head" role="button" tabindex="0" onclick={onPsmToggle}
+                                data-proj={p.projectName}>
+                                <span class="psm-chev">{p.chevron}</span>
+                                <span class="psm-proj-name">{p.projectName}</span>
+                                <!-- <span class="psm-proj-kpis">
+                                    <span class="psm-kpi"><b>{p.leads}</b> Leads</span>
+                                <span class="psm-kpi grn"><b>{p.svDone}</b> SV Done</span>
+                                <span class="psm-kpi blue"><b>{p.sale}</b> Sales</span>
+                                <span class="psm-kpi"><b>{p.leadToSv}%</b> L→SV</span>
+                                </span> -->
+                                <span class="psm-proj-kpis">
+    <template for:each={p.kpiValues} for:item="kv">
+        <span key={kv.key} class="psm-kpi"><b>{kv.show}</b>&nbsp;{kv.label}</span>
+                    </template>
+                    </span>
+                    <button class="psm-download-btn psm-download-btn-sm"
+                                        onclick={onDownloadProject} data-proj={p.projectName}
+                                        title="Download as CSV">
+                                    <lightning-icon icon-name="utility:download" size="xx-small"></lightning-icon>
+                                    <span>Download</span>
+                                </button>
+                </div>
+                <template lwc:if={p.expanded}>
+                    <div class="psm-scroll">
+                        <table class="tbl psm-tbl">
+                            <thead>
+                                <tr>
+                                    <th>Source</th>
+                                    <template for:each={psmHeaderCols} for:item="c">
+                                        <th key={c.key} class="num-col">{c.label}</th>
+                                    </template>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <template for:each={p.sourceRows} for:item="s">
+                                    <tr key={s.key}>
+                                        <td class="psm-metric">{s.label}</td>
+                                        <template for:each={s.values} for:item="v">
+                                            <td key={v.key} class={v.cls}>{v.show}</td>
+                                        </template>
+                                    </tr>
+                                </template>
+                                <tr class="psm-total-row">
+                                    <td class="psm-metric">{p.totalRow.label}</td>
+                                    <template for:each={p.totalRow.values} for:item="v">
+                                        <td key={v.key} class={v.cls}>{v.show}</td>
+                                    </template>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </template>
+    </div>
+</template>
+</div>
+</template>
+
+<a class="psm-hidden-anchor" style="display:none;"></a>
+</template>
+
+
+
+<!-- ══════ TEAM PERFORMANCE ══════ -->
+<div class="section-row slds-m-top_large">
+    <span class="section-bar"></span>
+    <span class="section-icon">👥</span>
+    <span class="section-head">TEAM PERFORMANCE -LEAD LEVEL</span>
+    <span class="section-rule"></span>
+    <button class="viewall-btn" onclick={handleTeamViewAll}>View all ↗</button>
+</div>
+
+<div class="perf-card">
+    <div class="tab-row">
+        <template for:each={perfTabs} for:item="tb">
+            <button key={tb.value} class={tb.cls} data-tab={tb.value} onclick={handlePerfTab}>
+                            {tb.label}
+                        </button>
+        </template>
+    </div>
+    <p class="section-note">
+        Sales Coordinator: Lead → SV = SV Done ÷ Leads × 100 (distinct leads with a visit) ·
+        Sales Manager: SV → Booking = Bookings ÷ SV Done × 100 ·
+        Open = SV Sched − Done − Cancelled − Lost (still-open or blank-status visits) ·
+        <span class="rank-top-note">● top 2</span>
+        <span class="rank-bottom-note">● bottom 2</span> ·
+        click a member for their leads
+    </p>
+
+    <!-- <template lwc:if={showCoord}>
+                    <template lwc:if={hasCoords}>
+                        <template for:each={coordinators} for:item="c">
+                            <div key={c.key} class={c.rowCls}
+                                 data-owner={c.name} onclick={handleMemberClick}>
+                                <span class="avatar">{c.initials}</span>
+                                <span class="member-name">{c.name}</span>
+                                <span class="mchip"><b>{c.assigned}</b>&nbsp;Leads</span>
+                                <span class="mchip"><b>{c.notContacted}</b>&nbsp;Not Contacted</span>
+                                <span class="mchip"><b>{c.rnr}</b>&nbsp;RnR</span>
+                                <span class="mchip"><b>{c.notInterested}</b>&nbsp;Not Interested</span>
+                                <span class="mchip"><b>{c.svScheduled}</b>&nbsp;SV Sched</span>
+                                <span class="mchip mchip-green"><b>{c.svDone}</b>&nbsp;SV Done</span>
+                                <span class="member-bar">
+                                    <span class="pct-track"><span class="pct-bar" style={c.barStyle}></span></span>
+                                    <span class="pct-val">{c.convPct}%</span>
+                                </span>
+                            </div>
+                        </template>
+                        <div class="member-row total-line">
+                            <span class="avatar avatar-sum">Σ</span>
+                            <span class="member-name">Total · {coordTotal.count}</span>
+                            <span class="mchip"><b>{coordTotal.assigned}</b>&nbsp;Leads</span>
+                            <span class="mchip"><b>{coordTotal.notContacted}</b>&nbsp;Not Contacted</span>
+                            <span class="mchip"><b>{coordTotal.rnr}</b>&nbsp;RnR</span>
+                            <span class="mchip"><b>{coordTotal.notInterested}</b>&nbsp;Not Interested</span>
+                            <span class="mchip"><b>{coordTotal.svScheduled}</b>&nbsp;SV Sched</span>
+                            <span class="mchip mchip-green"><b>{coordTotal.svDone}</b>&nbsp;SV Done</span>
+                            <span class="member-bar">
+                                <span class="pct-track"><span class="pct-bar" style={coordTotal.barStyle}></span></span>
+                                <span class="pct-val">{coordTotal.convPct}%</span>
+                            </span>
+                        </div>
+                    </template>
+                    <template lwc:else><p class="split-empty">No coordinator data in this period.</p></template>
+                </template> -->
+
+    <template lwc:if={showCoord}>
+        <template lwc:if={hasCoords}>
+            <template for:each={coordinators} for:item="c">
+                <div key={c.key} class={c.rowCls} data-owner={c.name} onclick={handleMemberClick}>
+                    <span class="avatar">{c.initials}</span>
+                    <span class="member-name">{c.name}</span>
+                    <span class="mchip"><b>{c.assigned}</b>&nbsp;Leads</span>
+                    <span class="mchip" data-owner={c.name} data-cat="notContacted" data-label="Not Contacted" onclick={handleChipClick}>
+            <b>{c.notContacted}</b>&nbsp;Not Contacted
+        </span>
+                    <span class="mchip" data-owner={c.name} data-cat="followUp" data-label="Follow-up" onclick={handleChipClick}>
+            <b>{c.followUp}</b>&nbsp;Follow-up
+        </span>
+                    <span class="mchip" data-owner={c.name} data-cat="rnr" data-label="RnR" onclick={handleChipClick}>
+            <b>{c.rnr}</b>&nbsp;RnR
+        </span>
+                    <span class="mchip" data-owner={c.name} data-cat="interestedSV" data-label="Interested In SV" onclick={handleChipClick}>
+            <b>{c.interestedSV}</b>&nbsp;Interested In SV
+        </span>
+                    <span class="mchip mchip-green" data-owner={c.name} data-ft="svDone" data-scope="lead" data-label="SV Done" onclick={handleSvChipClick}>
+    <b>{c.svDone}</b>&nbsp;SV Done
+</span>
+                    <span class="mchip" data-owner={c.name} data-ft="svScheduled" data-scope="lead" data-label="SV Scheduled" onclick={handleSvChipClick}>
+    <b>{c.svScheduled}</b>&nbsp;SV Sched
+</span>
+                    <span class="mchip mchip-red" data-owner={c.name} data-cat="notInterested" data-label="Not Interested" onclick={handleChipClick}>
+            <b>{c.notInterested}</b>&nbsp;Not Interested
+        </span>
+                    <span class="mchip mchip-amber" data-owner={c.name} data-cat="poor" data-label="Poor" onclick={handleChipClick}>
+            <b>{c.poor}</b>&nbsp;Poor
+        </span>
+                    <span class="member-bar">
+            <span class="pct-track"><span class="pct-bar" style={c.barStyle}></span></span>
+                    <span class="pct-val">{c.convPct}%</span>
+                    </span>
+                </div>
+            </template>
+            <!-- <div class="member-row total-line" onclick={handleTeamViewAll} style="cursor:pointer;">
+                        <span class="avatar avatar-sum">Σ</span>
+                        <span class="member-name">Total · {coordTotal.count}</span>
+                        <span class="mchip"><b>{coordTotal.assigned}</b>&nbsp;Leads</span>
+                        <span class="mchip"><b>{coordTotal.notContacted}</b>&nbsp;Not Contacted</span>
+                        <span class="mchip"><b>{coordTotal.followUp}</b>&nbsp;Follow-up</span>
+                        <span class="mchip"><b>{coordTotal.rnr}</b>&nbsp;RnR</span>
+                        <span class="mchip"><b>{coordTotal.interestedSV}</b>&nbsp;Interested In SV</span>
+                        <span class="mchip mchip-green"><b>{coordTotal.svDone}</b>&nbsp;SV Done</span>
+                        <span class="mchip"><b>{coordTotal.svScheduled}</b>&nbsp;SV Sched</span>
+                        <span class="mchip mchip-red"><b>{coordTotal.notInterested}</b>&nbsp;Not Interested</span>
+                        <span class="mchip mchip-amber"><b>{coordTotal.poor}</b>&nbsp;Poor</span>
+                        <span class="member-bar">
+                <span class="pct-track"><span class="pct-bar" style={coordTotal.barStyle}></span></span>
+                        <span class="pct-val">{coordTotal.convPct}%</span>
+                        </span>
+                    </div> -->
+
+            <div class="member-row total-line" data-owner="__ALL__" onclick={handleMemberClick}>
+                <span class="avatar avatar-sum">Σ</span>
+                <span class="member-name">Total · {coordTotal.count}</span>
+                <span class="mchip"><b>{coordTotal.assigned}</b>&nbsp;Leads</span>
+                <span class="mchip" data-owner="__ALL__" data-cat="notContacted" data-label="Not Contacted" onclick={handleChipClick}>
+        <b>{coordTotal.notContacted}</b>&nbsp;Not Contacted
+    </span>
+                <span class="mchip" data-owner="__ALL__" data-cat="followUp" data-label="Follow-up" onclick={handleChipClick}>
+        <b>{coordTotal.followUp}</b>&nbsp;Follow-up
+    </span>
+                <span class="mchip" data-owner="__ALL__" data-cat="rnr" data-label="RnR" onclick={handleChipClick}>
+        <b>{coordTotal.rnr}</b>&nbsp;RnR
+    </span>
+                <span class="mchip" data-owner="__ALL__" data-cat="interestedSV" data-label="Interested In SV" onclick={handleChipClick}>
+        <b>{coordTotal.interestedSV}</b>&nbsp;Interested In SV
+    </span>
+                <span class="mchip mchip-green" data-owner="__ALL__" data-ft="svDone" data-scope="lead" data-label="SV Done" onclick={handleSvChipClick}>
+        <b>{coordTotal.svDone}</b>&nbsp;SV Done
+    </span>
+                <span class="mchip" data-owner="__ALL__" data-ft="svScheduled" data-scope="lead" data-label="SV Scheduled" onclick={handleSvChipClick}>
+        <b>{coordTotal.svScheduled}</b>&nbsp;SV Sched
+    </span>
+                <span class="mchip mchip-red" data-owner="__ALL__" data-cat="notInterested" data-label="Not Interested" onclick={handleChipClick}>
+        <b>{coordTotal.notInterested}</b>&nbsp;Not Interested
+    </span>
+                <span class="mchip mchip-amber" data-owner="__ALL__" data-cat="poor" data-label="Poor" onclick={handleChipClick}>
+        <b>{coordTotal.poor}</b>&nbsp;Poor
+    </span>
+                <span class="member-bar">
+        <span class="pct-track"><span class="pct-bar" style={coordTotal.barStyle}></span></span>
+                <span class="pct-val">{coordTotal.convPct}%</span>
+                </span>
+            </div>
+        </template>
+        <template lwc:else>
+            <p class="split-empty">No coordinator data in this period.</p>
+        </template>
+    </template>
+
+    <template lwc:if={showMgr}>
+        <template lwc:if={hasMgrs}>
+            <template for:each={managers} for:item="m">
+                <div key={m.key} class={m.rowCls} data-owner={m.name} onclick={handleMemberClick}>
+                    <span class="avatar">{m.initials}</span>
+                    <span class="member-name">{m.name}</span>
+                    <span class="mchip" data-owner={m.name} data-ft="svScheduled" data-label="SV Scheduled" onclick={handleSvChipClick}>
+    <b>{m.scheduled}</b>&nbsp;SV Sched
+</span>
+                    <span class="mchip mchip-green" data-owner={m.name} data-ft="svDone" data-label="SV Done" onclick={handleSvChipClick}>
+    <b>{m.svDone}</b>&nbsp;SV Done
+</span>
+                    <span class="mchip" data-owner={m.name} data-ft="cancelled" data-label="Cancelled" onclick={handleSvChipClick}>
+    <b>{m.cancelled}</b>&nbsp;Cancelled
+</span>
+                    <span class="mchip mchip-red" data-owner={m.name} data-ft="lost" data-label="Lost" onclick={handleSvChipClick}>
+    <b>{m.lost}</b>&nbsp;Lost
+</span>
+                    <span class="mchip mchip-amber" data-owner={m.name} data-ft="open" data-label="Open" onclick={handleSvChipClick}>
+    <b>{m.open}</b>&nbsp;Open
+</span>
+                    <span class="mchip mchip-green" data-owner={m.name} data-label="Bookings" onclick={handleBookingChipClick}>
+    <b>{m.bookings}</b>&nbsp;Bookings
+</span> <span class="member-bar">
+                                    <span class="pct-track"><span class="pct-bar" style={m.barStyle}></span></span>
+                    <span class="pct-val">{m.convPct}%</span>
+                    </span>
+                </div>
+            </template>
+            <!-- <div class="member-row total-line" onclick={handleTeamViewAll} style="cursor:pointer;">
+                        <span class="avatar avatar-sum">Σ</span>
+                        <span class="member-name">Total · {mgrTotal.count}</span>
+                        <span class="mchip"><b>{mgrTotal.scheduled}</b>&nbsp;SV Sched</span>
+                        <span class="mchip mchip-green"><b>{mgrTotal.svDone}</b>&nbsp;SV Done</span>
+                        <span class="mchip"><b>{mgrTotal.cancelled}</b>&nbsp;Cancelled</span>
+                        <span class="mchip mchip-red"><b>{mgrTotal.lost}</b>&nbsp;Lost</span>
+                        <span class="mchip mchip-amber"><b>{mgrTotal.open}</b>&nbsp;Open</span>
+                        <span class="mchip mchip-green"><b>{mgrTotal.bookings}</b>&nbsp;Bookings</span>
+                        <span class="member-bar">
+                                <span class="pct-track"><span class="pct-bar" style={mgrTotal.barStyle}></span></span>
+                        <span class="pct-val">{mgrTotal.convPct}%</span>
+                        </span>
+                    </div> -->
+            <div class="member-row total-line" data-owner="__ALL__" onclick={handleMemberClick}>
+                <span class="avatar avatar-sum">Σ</span>
+                <span class="member-name">Total · {mgrTotal.count}</span>
+                <span class="mchip" data-owner="__ALL__" data-ft="svScheduled" data-label="SV Scheduled" onclick={handleSvChipClick}>
+        <b>{mgrTotal.scheduled}</b>&nbsp;SV Sched
+    </span>
+                <span class="mchip mchip-green" data-owner="__ALL__" data-ft="svDone" data-label="SV Done" onclick={handleSvChipClick}>
+        <b>{mgrTotal.svDone}</b>&nbsp;SV Done
+    </span>
+                <span class="mchip" data-owner="__ALL__" data-ft="cancelled" data-label="Cancelled" onclick={handleSvChipClick}>
+        <b>{mgrTotal.cancelled}</b>&nbsp;Cancelled
+    </span>
+                <span class="mchip mchip-red" data-owner="__ALL__" data-ft="lost" data-label="Lost" onclick={handleSvChipClick}>
+        <b>{mgrTotal.lost}</b>&nbsp;Lost
+    </span>
+                <span class="mchip mchip-amber" data-owner="__ALL__" data-ft="open" data-label="Open" onclick={handleSvChipClick}>
+    <b>{mgrTotal.open}</b>&nbsp;Open
+</span>
+                <span class="mchip mchip-green" data-owner="__ALL__" data-label="Bookings" onclick={handleBookingChipClick}>
+    <b>{mgrTotal.bookings}</b>&nbsp;Bookings
+</span> <span class="member-bar">
+        <span class="pct-track"><span class="pct-bar" style={mgrTotal.barStyle}></span></span>
+                <span class="pct-val">{mgrTotal.convPct}%</span>
+                </span>
+            </div>
+        </template>
+        <template lwc:else>
+            <p class="split-empty">No manager data in this period.</p>
+        </template>
+    </template>
+</div>
+
+
+
+<!-- ── Drill-down modal ───────────────────────────────────── -->
+<template lwc:if={drillOpen}>
+    <div class="drill-backdrop" onclick={closeDrill}>
+        <div class="drill-panel" onclick={stopProp}>
+            <div class="drill-head drill-head-dark">
+                <div>
+                    <span class="drill-title">{drillTitle}</span>
+                    <p class="drill-sub">{drillCountLabel} · {drillWindowLabel}</p>
+                </div>
+                <button class="drill-close" onclick={closeDrill}>✕</button>
+            </div>
+
+            <div class="drill-search-wrap">
+                <input type="text" class="drill-search"
+                               placeholder="Search name, phone, email, source..."
+                               value={drillSearch} oninput={handleDrillSearch} />
+                <button class="drill-download-btn" onclick={handleDownload}
+                                disabled={drillEmpty} title="Download as CSV">
+                            <lightning-icon icon-name="utility:download" size="xx-small"></lightning-icon>
+                            <span>Download</span>
+                        </button>
+                <!-- hidden anchor lives inside this component's own template/shadow DOM
+                             so Lightning Web Security allows the programmatic click -->
+                <a class="drill-hidden-anchor" style="display:none;"></a>
+            </div>
+
+            <template lwc:if={drillLoading}>
+                <div class="spinner-holder">
+                    <lightning-spinner alternative-text="Loading" size="small"></lightning-spinner>
+                </div>
+            </template>
+
+            <template lwc:elseif={drillEmpty}>
+                <p class="split-empty">No leads found for this selection.</p>
+            </template>
+
+            <template lwc:else>
+                <div class="drill-body">
+                    <table class="drill-table-l">
+                        <thead>
+                            <tr>
+                                <th>NAME</th>
+                                <th>PHONE</th>
+                                <th>PROJECT</th>
+                                <th>CITY</th>
+                                <th>SOURCE</th>
+                                <th>STATUS</th>
+                                <template lwc:if={showCustomerResponse}>
+                                    <th>CUSTOMER RESPONSE</th>
+                                </template>
+                                <th>OWNER / REP</th>
+                                <th>{drillDateLabel}</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <template for:each={drillRows} for:item="d">
+                                <tr key={d.key}>
+                                    <td class="strong-cell">{d.name}</td>
+                                    <td>{d.phone}</td>
+                                    <td>{d.project}</td>
+                                    <td>{d.city}</td>
+                                    <td><span class="src-pill">{d.source}</span></td>
+                                    <td>{d.status}</td>
+                                    <template lwc:if={showCustomerResponse}>
+                                        <td>{d.customerResponse}</td>
+                                    </template>
+                                    <td>{d.owner}</td>
+                                    <td>{d.created}</td>
+                                    <td>
+                                        <a href={d.recUrl} target="_blank" rel="noopener" class="rec-open"
+                                            title="Open lead record">↗</a>
+                                    </td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                </div>
+            </template>
+        </div>
+    </div>
+</template>
+
+
+<!-- ── Team drill modal ────────────────────────────────────── -->
+<template lwc:if={teamDrillOpen}>
+    <div class="drill-backdrop" onclick={closeTeamDrill}>
+        <div class="drill-panel" onclick={stopProp}>
+            <div class="drill-head drill-head-dark">
+                <div>
+                    <span class="drill-title">{teamDrillTitle}</span>
+                    <p class="drill-sub">{teamDrillCountLabel} · {drillWindowLabel}</p>
+                </div>
+                <button class="drill-close" onclick={closeTeamDrill}>✕</button>
+            </div>
+
+            <div class="drill-search-wrap">
+                <input type="text" class="drill-search"
+                               placeholder="Search name, phone, email, status, source..."
+                               value={teamDrillSearch} oninput={handleTeamDrillSearch} />
+                <button class="drill-download-btn" onclick={handleTeamDrillDownload}
+                                disabled={teamDrillEmpty} title="Download as CSV">
+                            <lightning-icon icon-name="utility:download" size="xx-small"></lightning-icon>
+                            <span>Download</span>
+                        </button>
+                <a class="team-drill-hidden-anchor" style="display:none;"></a>
+            </div>
+
+            <template lwc:if={teamDrillLoading}>
+                <div class="spinner-holder">
+                    <lightning-spinner alternative-text="Loading" size="small"></lightning-spinner>
+                </div>
+            </template>
+            <template lwc:elseif={teamDrillEmpty}>
+                <p class="split-empty">No leads found for this selection.</p>
+            </template>
+            <template lwc:else>
+                <div class="drill-body">
+                    <table class="drill-table-l">
+                        <thead>
+                            <tr>
+                                <th>NAME</th>
+                                <th>PHONE</th>
+                                <th>PROJECT</th>
+                                <th>CITY</th>
+                                <th>SOURCE</th>
+                                <th>STATUS</th>
+                                <th>CUSTOMER RESPONSE</th>
+                                <th>OWNER</th>
+                                <th>{teamDrillDateLabel}</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <template for:each={teamDrillRows} for:item="d">
+                                <tr key={d.key}>
+                                    <td class="strong-cell">{d.name}</td>
+                                    <td>{d.phone}</td>
+                                    <td>{d.project}</td>
+                                    <td>{d.city}</td>
+                                    <td><span class="src-pill">{d.source}</span></td>
+                                    <td>{d.status}</td>
+                                    <td>{d.customerResponse}</td>
+                                    <td>{d.owner}</td>
+                                    <td>{d.created}</td>
+                                    <td>
+                                        <a href={d.recUrl} target="_blank" rel="noopener" class="rec-open"
+                                            title="Open lead record">↗</a>
+                                    </td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                </div>
+            </template>
+        </div>
+    </div>
+</template>
+
+<!-- ── Escalation drill modal (View all) ──────────────────── -->
+<template lwc:if={escDrillOpen}>
+    <div class="drill-backdrop" onclick={closeEscDrill}>
+        <div class="drill-panel" onclick={stopProp}>
+            <div class="drill-head drill-head-dark">
+                <div>
+                    <span class="drill-title">{escDrillTitle}</span>
+                    <p class="drill-sub">{escDrillCountLabel} · {drillWindowLabel}</p>
+                </div>
+                <button class="drill-close" onclick={closeEscDrill}>✕</button>
+            </div>
+
+            <div class="drill-search-wrap">
+                <input type="text" class="drill-search"
+                               placeholder="Search name, phone, source, owner, project…"
+                               value={escDrillSearch} oninput={onEscDrillSearch} />
+                <button class="drill-download-btn" onclick={handleEscDrillDownload}
+                                disabled={escDrillEmpty} title="Download as CSV">
+                            <lightning-icon icon-name="utility:download" size="xx-small"></lightning-icon>
+                            <span>Download</span>
+                        </button>
+                <a class="esc-drill-hidden-anchor" style="display:none;"></a>
+            </div>
+
+            <template lwc:if={escDrillLoading}>
+                <div class="spinner-holder">
+                    <lightning-spinner alternative-text="Loading" size="small"></lightning-spinner>
+                </div>
+            </template>
+            <template lwc:elseif={escDrillError}>
+                <p class="split-empty">⚠ {escDrillError}</p>
+            </template>
+            <template lwc:elseif={escDrillEmpty}>
+                <p class="split-empty">No records found for this selection.</p>
+            </template>
+            <template lwc:else>
+                <div class="drill-body">
+                    <table class="drill-table-l">
+                        <thead>
+                            <tr>
+                                <th>NAME</th>
+                                <th>PHONE</th>
+                                <th>PROJECT</th>
+                                <th>CITY</th>
+                                <th>SOURCE</th>
+                                <th>STATUS</th>
+                                <th>RESPONSE</th>
+                                <th>OWNER</th>
+                                <th>DATE</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <template for:each={escDrillRows} for:item="r">
+                                <tr key={r.key}>
+                                    <td class="strong-cell">{r.name}</td>
+                                    <td>{r.phoneShow}</td>
+                                    <td>{r.projShow}</td>
+                                    <td>{r.cityShow}</td>
+                                    <td><span class="src-pill">{r.sourceShow}</span></td>
+                                    <td>{r.statusShow}</td>
+                                    <td>{r.respShow}</td>
+                                    <td>{r.ownerShow}</td>
+                                    <td>{r.dateShow}</td>
+                                    <td>
+                                        <template lwc:if={r.recUrl}>
+                                            <a href={r.recUrl} target="_blank" rel="noopener" class="rec-open"
+                                                title="Play recording">▶</a>
+                                        </template>
+                                        <template lwc:if={r.recordUrl}>
+                                            <a href={r.recordUrl} target="_blank" rel="noopener" class="rec-open"
+                                                title="Open record">↗</a>
+                                        </template>
+                                    </td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                </div>
+            </template>
+        </div>
+    </div>
+</template>
+
+</div>
+</template>

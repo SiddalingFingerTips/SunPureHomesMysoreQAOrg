@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Unit__c</fullName>
+    <deleteConstraint>Restrict</deleteConstraint>
+    <label>Unit</label>
+    <referenceTo>Unit__c</referenceTo>
+    <relationshipLabel>Status History</relationshipLabel>
+    <relationshipName>Status_History</relationshipName>
+    <required>true</required>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>

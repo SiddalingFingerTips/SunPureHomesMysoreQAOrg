@@ -380,20 +380,11 @@ String wh = 'CreatedDate >= :f AND CreatedDate <= :t AND Owner.Name NOT IN :EXCL
                 byId.put(l.Id, r);
             }
 
-            // latest call-task disposition per lead (isolated so a row limit here
-            // can't blank the modal; bounded so 500 leads + tasks stay under 50k)
+            // latest call response per lead (Activity Log; isolated so a row limit here
+            // can't blank the modal)
             if (!byId.isEmpty()) {
                 try {
-                    Set<Id> ids = byId.keySet();
-                    Map<Id,String> latest = new Map<Id,String>();
-                    for (Task tk : [
-                        SELECT WhoId, Sub_Status__c FROM Task
-                        WHERE WhoId IN :ids AND WhoId != null
-                        ORDER BY CreatedDate DESC, Id DESC
-                        LIMIT 20000
-                    ]) {
-                        if (!latest.containsKey(tk.WhoId)) latest.put(tk.WhoId, tk.Sub_Status__c);
-                    }
+                    Map<Id,String> latest = CallLogData.latestLeadResponse(byId.keySet());
                     for (Id lid : byId.keySet()) {
                         String resp = latest.get(lid);
                         byId.get(lid).custResponse = (resp == null || resp == '') ? 'No call yet' : resp;

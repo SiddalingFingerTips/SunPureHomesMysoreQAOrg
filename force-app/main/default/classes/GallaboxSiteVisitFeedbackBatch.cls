@@ -197,6 +197,16 @@ public class GallaboxSiteVisitFeedbackBatch implements Database.Batchable<SObjec
         }
         if (!toUpdate.isEmpty()) {
             Database.update(toUpdate, false);
+            // each feedback WhatsApp sent shows on the visit's Activity timeline
+            Map<Id, List<String>> sentByVisit = new Map<Id, List<String>>();
+            for (Site_Visit__c u : toUpdate) {
+                List<String> sent = new List<String>();
+                if (u.isSet('Feedback_30Min_Sent__c') && u.Feedback_30Min_Sent__c == true) sent.add(Site_Visit__c.Feedback_30Min_Sent__c.getDescribe().getLabel());
+                if (u.isSet('Feedback_NextDay_Sent__c') && u.Feedback_NextDay_Sent__c == true) sent.add(Site_Visit__c.Feedback_NextDay_Sent__c.getDescribe().getLabel());
+                if (u.isSet('Feedback_Final_Sent__c') && u.Feedback_Final_Sent__c == true) sent.add(Site_Visit__c.Feedback_Final_Sent__c.getDescribe().getLabel());
+                if (!sent.isEmpty()) sentByVisit.put(u.Id, sent);
+            }
+            SiteVisitActivityService.fromWhatsApp(sentByVisit);
         }
     }
 

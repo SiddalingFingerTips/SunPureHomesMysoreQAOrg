@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <help><!-- PLOT - ENTER: plot area in square metres. Converted to sq ft automatically. --></help>
+    <label><!-- Area (sqm) --></label>
+    <name>Area_sqm__c</name>
+</CustomFieldTranslation>

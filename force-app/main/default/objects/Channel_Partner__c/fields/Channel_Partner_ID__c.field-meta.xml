@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Channel_Partner_ID__c</fullName>
+    <description>Partner number (CP-0000). The record Name now holds the partner name, so lookups show the name.</description>
+    <displayFormat>CP-{0000}</displayFormat>
+    <externalId>false</externalId>
+    <label>Channel Partner ID</label>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>AutoNumber</type>
+</CustomField>

@@ -3,7 +3,47 @@
 }
 .oat-row {
     border-bottom: 1px solid #e5e5e5;
-    padding: 0.5rem 0;
+    padding: 0.5rem 0.5rem;
+    border-radius: 0.25rem;
+    margin-top: 0.25rem;
+}
+.oat-tag {
+    display: inline-block;
+    border-radius: 999px;
+    padding: 0 0.5rem;
+    margin-right: 0.35rem;
+    font-size: 0.7rem;
+    font-weight: 700;
+}
+.oat-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+.oat-legend {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+    gap: 0.25rem 0.75rem;
+    margin: 0.5rem 0;
+    padding: 0.5rem;
+    background: #f8f9fb;
+    border: 1px solid #e5e9f0;
+    border-radius: 0.5rem;
+    font-size: 0.75rem;
+    color: #444;
+}
+.oat-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+}
+.oat-dot {
+    width: 0.65rem;
+    height: 0.65rem;
+    border-radius: 50%;
+    display: inline-block;
 }
 .oat-subject {
     font-weight: 600;
@@ -25,4 +65,49 @@
     padding: 0.25rem 0.5rem;
     font-weight: 700;
     margin-top: 0.5rem;
+}.oat-meaning {
+    margin-left: 0.3rem;
+}
+
+.oat-mail {
+    background: #f3f3f3;
+    border-radius: 0.25rem;
+    padding: 0.5rem;
+    margin-top: 0.25rem;
+    position: relative;
+    min-height: 2rem;
+}
+
+.oat-mail-label {
+    font-weight: 700;
+}
+
+.oat-mail-body {
+    margin-top: 0.5rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid #dddbda;
+    background: #fff;
+}
+
+.oat-badge {
+    display: inline-block;
+    margin-right: 0.25rem;
+    padding: 0 0.375rem;
+    border-radius: 0.25rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+}
+.oat-badge_ok {
+    background: #e3f3e6;
+    color: #2e844a;
+}
+.oat-badge_bad {
+    background: #fde4e1;
+    color: #ba0517;
+}
+.oat-files {
+    margin-top: 0.25rem;
+}
+.oat-file {
+    margin-left: 0.5rem;
 }

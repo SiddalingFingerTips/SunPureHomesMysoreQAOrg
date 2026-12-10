@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObjectTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <caseValues>
+        <plural>false</plural>
+        <value>Receipt</value>
+    </caseValues>
+    <caseValues>
+        <plural>true</plural>
+        <value>Receipts</value>
+    </caseValues>
+    <layouts>
+        <layout>Receipt Layout</layout>
+        <sections>
+            <label><!-- Custom Links --></label>
+            <section>Custom Links</section>
+        </sections>
+    </layouts>
+    <quickActions>
+        <label><!-- Resubmit For Approval --></label>
+        <name>Resubmit_For_Approval</name>
+    </quickActions>
+    <startsWith>Consonant</startsWith>
+    <webLinks>
+        <label><!-- Generate_NOC --></label>
+        <name>Generate_NOC</name>
+    </webLinks>
+    <webLinks>
+        <label><!-- Genrate_Receipt --></label>
+        <name>Genrate_Receipt</name>
+    </webLinks>
+    <webLinks>
+        <label><!-- Send_Receipt_Email --></label>
+        <name>Send_Receipt_Email</name>
+    </webLinks>
+</CustomObjectTranslation>

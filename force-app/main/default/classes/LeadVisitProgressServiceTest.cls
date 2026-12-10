@@ -55,4 +55,30 @@ private class LeadVisitProgressServiceTest {
         LeadVisitProgressService.keepBestProgress(new List<Lead>{ u3 }, new Map<Id, Lead>{ fresh.Id => new Lead(Id = fresh.Id, Status = Label.Lead_Status_Visit_Scheduled) });
         System.assertEquals(Label.Lead_Status_Visit_Scheduled, u3.Status);
     }
+
+    @isTest
+    static void reopenedBookedLeadWaitsForANewVisit() {
+        Test.setMock(HttpCalloutMock.class, new OkMock());
+        Site_Visit_Setting__mdt s = SiteVisitNotificationService.setting();
+        if (s.Active__c != true || String.isBlank(s.Completed_Status__c) || String.isBlank(s.Open_Visit_Statuses__c)) return;
+        Lead l = new Lead(LastName = 'Reopened Lead', Company = 'N/A', Primary_Phone_No__c = '9111100996',
+                          Project__c = [SELECT Id FROM Project__c LIMIT 1].Id, LeadSource = 'Website');
+        insert l;
+        Site_Visit__c older = new Site_Visit__c(Lead__c = l.Id, Scheduled_Date_Time__c = System.now().addDays(1));
+        insert older;
+        SiteVisitTestData.complete(older.Id);
+        // reopened from Booked (LeadEnquiryService): New, waiting for a new site visit
+        update new Lead(Id = l.Id, Status = LeadEnquiryService.STATUS_NEW, Reopened_From_Booking_On__c = System.now());
+
+        Test.startTest();
+        // only the older completed visit, nothing open: Site Visit Completed is blocked
+        Database.SaveResult blocked = Database.update(new Lead(Id = l.Id, Status = Label.Lead_Status_Visit_Completed), false);
+        System.assert(!blocked.isSuccess(), 'a new site visit is needed first');
+        System.assert(blocked.getErrors()[0].getMessage().contains(Label.Lead_New_Visit_Required));
+        // the new visit is scheduled: held at Site Visit Scheduled (the older visit does not lift it)
+        insert new Site_Visit__c(Lead__c = l.Id, Scheduled_Date_Time__c = System.now().addDays(2));
+        update new Lead(Id = l.Id, Status = Label.Lead_Status_Visit_Completed);
+        Test.stopTest();
+        System.assertEquals(Label.Lead_Status_Visit_Scheduled, [SELECT Status FROM Lead WHERE Id = :l.Id].Status);
+    }
 }

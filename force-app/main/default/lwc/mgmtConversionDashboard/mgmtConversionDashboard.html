@@ -1,0 +1,1045 @@
+<template>
+    <div class="dash-wrap">
+
+        <!-- ── Header ── -->
+        <div class="dash-header">
+            <div class="head-left">
+                <div class="head-logo">📈</div>
+                <div>
+                    <h1 class="dash-title">Conversion &amp; Impact — Management Dashboard</h1>
+                    <p class="dash-sub">Live data · <span class="live-dot"></span> Cutoff 6:30 PM → 6:30 PM (IST)
+                        <template lwc:if={asOf}>&nbsp;· as of {asOf}</template>
+                    </p>
+                </div>
+            </div>
+            <div class="head-right">
+                <div class="seg-group">
+                    <template for:each={periodButtons} for:item="p">
+                        <button key={p.value} class={p.cls} data-period={p.value} onclick={handlePeriod}>{p.label}</button>
+                    </template>
+                </div>
+                <template lwc:if={showWeekFilter}>
+                    <span class="filter-label">From</span>
+                    <input type="date" class="filter-input" value={weekFrom} onchange={handleWeekFrom} />
+                    <span class="filter-label">To</span>
+                    <input type="date" class="filter-input" value={weekTo} onchange={handleWeekTo} />
+                </template>
+                <template lwc:if={showMonthFilter}>
+                    <select class="filter-input" onchange={handleMonth}>
+                        <template for:each={monthOptions} for:item="m">
+                            <option key={m.value} value={m.value} selected={m.selected}>{m.label}</option>
+                        </template>
+                    </select>
+                    <select class="filter-input" onchange={handleYear}>
+                        <template for:each={yearOptions} for:item="y">
+                            <option key={y.value} value={y.value} selected={y.selected}>{y.label}</option>
+                        </template>
+                    </select>
+                </template>
+                <button class="refresh-btn" title="Refresh" onclick={handleRefresh}>⟳</button>
+            </div>
+            <p class="dash-window">{windowLabel}</p>
+        </div>
+
+        <template lwc:if={loadError}>
+            <div class="err-banner"><strong>Dashboard load failed:</strong>&nbsp;{loadError}</div>
+        </template>
+
+        <template lwc:if={isLoading}>
+            <div class="spinner-holder">
+                <lightning-spinner alternative-text="Loading" size="medium"></lightning-spinner>
+            </div>
+        </template>
+
+        <template lwc:else>
+            <div class="body">
+
+                <!-- ══════ CONVERSION RATIOS ══════ -->
+                <div class="sec">
+                    <lightning-icon icon-name="utility:opportunity" size="xx-small"></lightning-icon>Conversion Ratios
+                </div>
+                <div class="conv-rings">
+                    <div class="conv-ring-card">
+                        <div class="ring-wrap">
+                            <svg class="ring-svg" viewBox="0 0 120 120">
+                                <circle cx="60" cy="60" r="50" class="ring-bg"></circle>
+                                <circle cx="60" cy="60" r="50" class="ring-fg ring-overall" style={overallRingStyle}>
+                                </circle>
+                            </svg>
+                            <div class="ring-center">
+                                <div class="ring-pct">{cOverall}%</div>
+                                <div class="ring-lbl">overall</div>
+                            </div>
+                        </div>
+                        <div class="conv-meta">
+                            <div class="conv-meta-title">Lead → Booking</div>
+                            <div class="conv-meta-sub">{cTotalBookings} bookings / {kTotal} leads</div>
+                            <div class="conv-formula">Formula: Bookings ÷ Total Leads × 100</div>
+                            <div class="conv-meta-value">{cBookingValue}</div>
+                        </div>
+                    </div>
+
+                    <div class="conv-ring-card conv-ring-sm">
+                        <div class="ring-wrap ring-sm">
+                            <svg class="ring-svg" viewBox="0 0 120 120">
+                                <circle cx="60" cy="60" r="50" class="ring-bg"></circle>
+                                <circle cx="60" cy="60" r="50" class="ring-fg ring-sv" style={leadToSVRingStyle}>
+                                </circle>
+                            </svg>
+                            <div class="ring-center">
+                                <div class="ring-pct">{cLeadToSV}%</div>
+                                <div class="ring-lbl">lead→SV</div>
+                            </div>
+                        </div>
+                        <div class="conv-meta">
+                            <div class="conv-meta-title">Lead → Site Visit</div>
+                            <div class="conv-meta-sub">{cTotalSVScheduled} SV / {kTotal} leads</div>
+                            <div class="conv-formula">Formula: SV Scheduled ÷ Total Leads × 100</div>
+                        </div>
+                    </div>
+
+                    <div class="conv-ring-card conv-ring-sm">
+                        <div class="ring-wrap ring-sm">
+                            <svg class="ring-svg" viewBox="0 0 120 120">
+                                <circle cx="60" cy="60" r="50" class="ring-bg"></circle>
+                                <circle cx="60" cy="60" r="50" class="ring-fg ring-bk" style={svToBookingRingStyle}>
+                                </circle>
+                            </svg>
+                            <div class="ring-center">
+                                <div class="ring-pct">{cSvToBooking}%</div>
+                                <div class="ring-lbl">SV→bkg</div>
+                            </div>
+                        </div>
+                        <div class="conv-meta">
+                            <div class="conv-meta-title">SV Done → Booking</div>
+                            <div class="conv-meta-sub">{cTotalBookings} booked / {cTotalSVDone} SV done</div>
+                            <div class="conv-formula">Formula: Bookings ÷ SV Done × 100</div>
+                        </div>
+                    </div>
+
+                    <div class="mini-kpi-grid">
+                        <div class="mini-kpi">
+                            <div class="mini-val">{cLeadToContact}%</div>
+                            <div class="mini-lbl">Lead → Contacted</div>
+                            <div class="mini-formula">Contacted ÷ Leads</div>
+                            <div class="mini-bar">
+                                <div class="mini-fill" style={cLeadToContactStyle}></div>
+                            </div>
+                        </div>
+                        <!-- <div class="mini-kpi">
+                            <div class="mini-val">{cContactToInterest}%</div>
+                            <div class="mini-lbl">Contacted → Interested</div>
+                            <div class="mini-formula">Interested ÷ Contacted</div>
+                            <div class="mini-bar">
+                                <div class="mini-fill" style={cContactToInterestStyle}></div>
+                            </div>
+                        </div> -->
+                        <div class="mini-kpi">
+                            <div class="mini-val">{cSvToDone}%</div>
+                            <div class="mini-lbl">SV Scheduled → Done</div>
+                            <div class="mini-formula">SV Done ÷ SV Scheduled</div>
+                            <div class="mini-bar">
+                                <div class="mini-fill" style={cSvToDoneStyle}></div>
+                            </div>
+                        </div>
+                        <div class="mini-kpi">
+                            <div class="mini-val">{cDoneToBooking}%</div>
+                            <div class="mini-lbl">SV Done → Booking</div>
+                            <div class="mini-formula">Bookings ÷ SV Done</div>
+                            <div class="mini-bar">
+                                <div class="mini-fill" style={cDoneToBookingStyle}></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ══════ BOOKINGS DONE ══════ -->
+                <div class="section-row">
+                    <span class="section-bar"></span>
+                    <span class="section-icon">🔑</span>
+                    <span class="section-head">BOOKINGS</span>
+                    <span class="count-pip">{cTotalBookings}</span>
+                    <span class="section-rule"></span>
+                    <button class="viewall-btn" onclick={openBookings}>View all ↗</button>
+                </div>
+                <div class="booking-card">
+                    <div class="booking-stats">
+                        <div class="bstat row-click" onclick={openBookings}>
+                            <div class="bstat-icon">📄</div>
+
+                            <div class="bstat-num">{biPendingDocs}</div> <!-- 👈 CHANGED from {cTotalBookings} -->
+                            <div class="bstat-label">Booking Documentation Pending</div>
+                            <div class="bstat-note">Click to view all bookings with pending documentation.</div>
+
+                        </div>
+                        <div class="bstat row-click" onclick={openBookedBookings}>
+                            <div class="bstat-icon">🔑</div>
+
+                            <div class="bstat-num">{bookedCount}</div>
+                            <div class="bstat-label">Booked</div>
+                            <div class="bstat-note">Click to see only bookings with Booked stage.</div>
+
+                        </div>
+                        <div class="bstat">
+                            <div class="bstat-icon">💰</div>
+
+                            <div class="bstat-num">{cBookingValue}</div>
+                            <div class="bstat-label">Total Value</div>
+                        </div>
+                        <div class="bstat">
+                            <div class="bstat-icon">🏦</div>
+
+                            <div class="bstat-num">{biCollection}</div>
+                            <div class="bstat-label">Collection Value</div>
+                            <div class="bstat-note"></div>
+                        </div>
+
+                        <div class="bstat row-click" onclick={openCancelledBookings}>
+                            <div class="bstat-icon">🚫</div>
+                            <div class="bstat-num">{cancelledCount}</div>
+                            <div class="bstat-label">Booking Cancellation</div>
+                            <div class="bstat-note">Click to view all cancelled bookings.</div>
+                        </div>
+                        <!-- <div class="bstat">
+                            <div class="bstat-num bstat-blue">{cOverall}%</div>
+                            <div class="bstat-label">Lead → Booking</div>
+                        </div>
+                        <div class="bstat">
+                            <div class="bstat-num bstat-blue">{cSvToBooking}%</div>
+                            <div class="bstat-label">SV → Booking</div>
+                        </div>-->
+                    </div>
+                    <!-- <p class="booking-note">
+                        Click <strong>Booking Documents</strong> to see every booking with project, block, lead, stage
+                        and value.
+                    </p> -->
+
+                </div>
+
+                <!-- ══════ BUSINESS IMPACT ══════ -->
+                <div class="sec">
+                    <lightning-icon icon-name="utility:moneybag" size="xx-small"></lightning-icon>Opportunity
+                </div>
+                <div class="impact-strip">
+                    <!-- <div class="impact-card ic-gold dd-clickable" role="button" tabindex="0" onclick={onDrill}
+                        data-type="biBookings" data-label="Bookings Done">
+                        <div class="ic-icon">🔑</div>
+                        <div class="ic-val">{biBookings}</div>
+                        <div class="ic-lbl">Bookings Done</div>
+                    </div>
+                    <div class="impact-card ic-green">
+                        <div class="ic-icon">💰</div>
+                        <div class="ic-val">{biBookingValue}</div>
+                        <div class="ic-lbl">Booking Value</div>
+                    </div>
+                    <div class="impact-card ic-teal">
+                        <div class="ic-icon">🏦</div>
+                        <div class="ic-val">{biCollection}</div>
+                        <div class="ic-lbl">Collection Value</div>
+                    </div> -->
+                    <!-- <div class="impact-card ic-amber dd-clickable" role="button" tabindex="0" onclick={onDrill}
+                        data-type="biSvScheduled" data-label="Site Visits Scheduled">
+                        <div class="ic-icon">📅</div>
+                        <div class="ic-val">{biSvScheduled}</div>
+                        <div class="ic-lbl">SV Scheduled</div>
+                    </div>
+                    <div class="impact-card ic-teal dd-clickable" role="button" tabindex="0" onclick={onDrill}
+                        data-type="svOpenNow" data-label="Currently Scheduled (open backlog)">
+                        <div class="ic-icon">🕒</div>
+                        <div class="ic-val">{biCurrentlyScheduled}</div>
+                        <div class="ic-lbl">Currently Scheduled</div>
+                    </div>
+                    <div class="impact-card ic-green dd-clickable" role="button" tabindex="0" onclick={onDrill}
+                        data-type="biSvCompleted" data-label="Site Visits Completed">
+                        <div class="ic-icon">✅</div>
+                        <div class="ic-val">{biSvCompleted}</div>
+                        <div class="ic-lbl">SV Completed</div>
+                    </div> -->
+                    <div class="impact-card ic-teal dd-clickable" role="button" tabindex="0" onclick={onDrill}
+                        data-type="biOppOpen" data-label="Open Opportunities">
+                        <div class="ic-icon">📂</div>
+                        <div class="ic-val">{biOppOpen}</div>
+                        <div class="ic-lbl">Open Opportunity</div>
+                    </div>
+
+                    <div class="impact-card ic-red dd-clickable" role="button" tabindex="0" onclick={onDrill}
+                        data-type="biOppHot" data-label="Hot Opportunities">
+                        <div class="ic-icon">🔥</div>
+                        <div class="ic-val">{biOppHot}</div>
+                        <div class="ic-lbl">Hot Opportunities</div>
+                    </div>
+                    <div class="impact-card ic-amber dd-clickable" role="button" tabindex="0" onclick={onDrill}
+                        data-type="biOppWarm" data-label="Warm Opportunities">
+                        <div class="ic-icon">☀</div>
+                        <div class="ic-val">{biOppWarm}</div>
+                        <div class="ic-lbl">Warm Opportunities</div>
+                    </div>
+                    <div class="impact-card ic-grey dd-clickable" role="button" tabindex="0" onclick={onDrill}
+                        data-type="biOppCold" data-label="Cold Opportunities">
+                        <div class="ic-icon">❄</div>
+                        <div class="ic-val">{biOppCold}</div>
+                        <div class="ic-lbl">Cold Opportunities</div>
+                    </div>
+
+                    <div class="impact-card ic-teal dd-clickable" role="button" tabindex="0" onclick={onDrill}
+                        data-type="biOppQualify" data-label="Qualify Stage Opportunities">
+                        <div class="ic-icon">🧭</div>
+                        <div class="ic-val">{biOppQualify}</div>
+                        <div class="ic-lbl">Qualify Stage</div>
+                    </div>
+                    <div class="impact-card ic-amber dd-clickable" role="button" tabindex="0" onclick={onDrill}
+                        data-type="biOppPropose" data-label="Propose Stage Opportunities">
+                        <div class="ic-icon">📝</div>
+                        <div class="ic-val">{biOppPropose}</div>
+                        <div class="ic-lbl">Propose Stage</div>
+                    </div>
+                    <div class="impact-card ic-green dd-clickable" role="button" tabindex="0" onclick={onDrill}
+                        data-type="biOppClosedWon" data-label="Closed Won Opportunities">
+                        <div class="ic-icon">🏆</div>
+                        <div class="ic-val">{biOppClosedWon}</div>
+                        <div class="ic-lbl">Closed Won</div>
+                    </div>
+
+                    <div class="impact-card ic-grey dd-clickable" role="button" tabindex="0" onclick={onDrill}
+                        data-type="biOppLost" data-label="Lost Opportunities">
+                        <div class="ic-icon">🚫</div>
+                        <div class="ic-val">{biOppLost}</div>
+                        <div class="ic-lbl">Lost Opportunities</div>
+                    </div>
+                </div>
+
+
+
+                <!-- ══════ PERFORMANCE ══════ -->
+                <div class="section-row">
+                    <span class="section-bar"></span>
+                    <span class="section-icon">🏅</span>
+                    <span class="section-head">PERFORMANCE</span>
+                    <span class="section-rule"></span>
+                </div>
+                <div class="perf-grid">
+
+                    <div class="perf-card">
+                        <div class="perf-title-row">
+                            <div>
+                                <div class="perf-title">Sales Coordinator ( SV Done )</div>
+                                <div class="perf-sub">( ( best to least performance )</div>
+                            </div>
+                            <div class="perf-color-legend-corner">
+                                <span class="pcl-item"><span class="pcl-dot pcl-high"></span>High</span>
+                                <span class="pcl-item"><span class="pcl-dot pcl-mid"></span>Mid</span>
+                                <span class="pcl-item"><span class="pcl-dot pcl-low"></span>Low</span>
+                            </div>
+                        </div>
+                        <template lwc:if={perf.coordinatorSvDone.hasData}>
+                            <div class="perf-body-bars">
+                                <template for:each={perf.coordinatorSvDone.bars} for:item="b">
+                                    <div class="perf-bar-row" key={b.key} data-dim="coordinatorSvDone"
+                                        data-value={b.name} data-label={b.name} onclick={onPerfDrill}>
+                                        <div class="perf-bar-top">
+                                            <span class="perf-bar-rankdot" style={b.dotStyle}></span>
+                                            <span class="perf-bar-name">{b.name}</span>
+                                            <span class="perf-bar-count perf-bar-count-big">{b.count} <small>done</small></span>
+                                        </div>
+                                        <div class="perf-bar-track">
+                                            <div class="perf-bar-fill" style={b.barStyle}></div>
+                                        </div>
+                                    </div>
+                                </template>
+                                <div class="perf-bar-total">Total: {perf.coordinatorSvDone.total}</div>
+                            </div>
+                        </template>
+                        <template lwc:else>
+                            <p class="split-empty">No data.</p>
+                        </template>
+                    </div>
+
+                    <div class="perf-card">
+                        <div class="perf-title-row">
+                            <div>
+                                <div class="perf-title">Sales Manager ( SV Done )
+                                </div>
+                                <div class="perf-sub">( best to least performance )</div>
+                            </div>
+                            <div class="perf-color-legend-corner">
+                                <span class="pcl-item"><span class="pcl-dot pcl-high"></span>High</span>
+                                <span class="pcl-item"><span class="pcl-dot pcl-mid"></span>Mid</span>
+                                <span class="pcl-item"><span class="pcl-dot pcl-low"></span>Low</span>
+                            </div>
+                        </div>
+                        <template lwc:if={perf.managerSvDone.hasData}>
+                            <div class="perf-body-bars">
+                                <template for:each={perf.managerSvDone.bars} for:item="b">
+                                    <div class="perf-bar-row" key={b.key} data-dim="managerSvDone" data-value={b.name}
+                                        data-label={b.name} onclick={onPerfDrill}>
+                                        <div class="perf-bar-top">
+                                            <span class="perf-bar-rankdot" style={b.dotStyle}></span>
+                                            <span class="perf-bar-name">{b.name}</span>
+                                            <span class="perf-bar-count perf-bar-count-big">{b.count} <small>done</small></span>
+                                        </div>
+                                        <div class="perf-bar-track">
+                                            <div class="perf-bar-fill" style={b.barStyle}></div>
+                                        </div>
+                                    </div>
+                                </template>
+                                <div class="perf-bar-total">Total: {perf.managerSvDone.total}</div>
+                            </div>
+                        </template>
+                        <template lwc:else>
+                            <p class="split-empty">No data.</p>
+                        </template>
+                    </div>
+
+
+                    <div class="perf-card">
+                        <div class="perf-title-row">
+                            <div>
+                                <div class="perf-title">Sales Manager ( First Visit vs Revisit )</div>
+                                <div class="perf-sub">( completed site visits — split by visit type )</div>
+                            </div>
+                        </div>
+                        <template lwc:if={perf.managerVisitType.hasData}>
+                            <div class="vt-body">
+                                <template for:each={perf.managerVisitType.rows} for:item="r">
+                                    <div class="vt-row" key={r.key}>
+                                        <div class="vt-name">{r.name}</div>
+                                        <div class="vt-counts">
+                                            <span class="vt-chip vt-chip-first" data-value={r.name} data-visit-type="First Visit" onclick={onVisitTypeClick}>
+                            <b>{r.firstVisit}</b> First Visit
+                        </span>
+                                            <span class="vt-chip vt-chip-revisit" data-value={r.name} data-visit-type="Revisit" onclick={onVisitTypeClick}>
+                            <b>{r.revisit}</b> Revisit
+                        </span>
+                                        </div>
+                                    </div>
+                                </template>
+                                <div class="perf-bar-total">Total: {perf.managerVisitType.total}</div>
+                            </div>
+                        </template>
+                        <template lwc:else>
+                            <p class="split-empty">No data.</p>
+                        </template>
+                    </div>
+
+
+
+                    <div class="perf-card">
+                        <div class="perf-title-row">
+                            <div>
+                                <div class="perf-title">Sales Manager ( Booking Done )</div>
+                                <div class="perf-sub">( best to least performance ) — Booking done - count</div>
+                            </div>
+                            <div class="perf-color-legend-corner">
+                                <span class="pcl-item"><span class="pcl-dot pcl-high"></span>High</span>
+                                <span class="pcl-item"><span class="pcl-dot pcl-mid"></span>Mid</span>
+                                <span class="pcl-item"><span class="pcl-dot pcl-low"></span>Low</span>
+                            </div>
+                        </div>
+                        <template lwc:if={perf.managerBookingDone.hasData}>
+                            <div class="perf-body-bars">
+                                <template for:each={perf.managerBookingDone.bars} for:item="b">
+                                    <div class="perf-bar-row" key={b.key} data-dim="managerBookingDone"
+                                        data-value={b.name} data-label={b.name} onclick={onPerfDrill}>
+                                        <div class="perf-bar-top">
+                                            <span class="perf-bar-rankdot" style={b.dotStyle}></span>
+                                            <span class="perf-bar-name">{b.name}</span>
+                                            <span class="perf-bar-count">{b.count} · {b.pct}%</span>
+                                        </div>
+                                        <div class="perf-bar-track">
+                                            <div class="perf-bar-fill" style={b.barStyle}></div>
+                                        </div>
+                                    </div>
+                                </template>
+                                <div class="perf-bar-total">Total: {perf.managerBookingDone.total}</div>
+                            </div>
+                        </template>
+                        <template lwc:else>
+                            <p class="split-empty">No data.</p>
+                        </template>
+                    </div>
+
+                    <div class="perf-card">
+                        <div class="perf-title-row">
+                            <div>
+                                <div class="perf-title">Project Wise ( Booking Done )</div>
+                                <div class="perf-sub">( best to least performance ) — Project wise count</div>
+                            </div>
+                            <div class="perf-color-legend-corner">
+                                <span class="pcl-item"><span class="pcl-dot pcl-high"></span>High</span>
+                                <span class="pcl-item"><span class="pcl-dot pcl-mid"></span>Mid</span>
+                                <span class="pcl-item"><span class="pcl-dot pcl-low"></span>Low</span>
+                            </div>
+                        </div>
+                        <template lwc:if={perf.projectWiseBooking.hasData}>
+                            <div class="perf-body-bars">
+                                <template for:each={perf.projectWiseBooking.bars} for:item="b">
+                                    <div class="perf-bar-row" key={b.key} data-dim="projectWiseBooking"
+                                        data-value={b.name} data-label={b.name} onclick={onPerfDrill}>
+                                        <div class="perf-bar-top">
+                                            <span class="perf-bar-rankdot" style={b.dotStyle}></span>
+                                            <span class="perf-bar-name">{b.name}</span>
+                                            <span class="perf-bar-count">{b.count} · {b.pct}%</span>
+                                        </div>
+                                        <div class="perf-bar-track">
+                                            <div class="perf-bar-fill" style={b.barStyle}></div>
+                                        </div>
+                                    </div>
+                                </template>
+                                <div class="perf-bar-total">Total: {perf.projectWiseBooking.total}</div>
+                            </div>
+                        </template>
+                        <template lwc:else>
+                            <p class="split-empty">No data.</p>
+                        </template>
+                    </div>
+
+                    <div class="perf-card">
+                        <div class="perf-title-row">
+                            <div>
+                                <div class="perf-title">Source Wise ( Booking Done )</div>
+                                <div class="perf-sub">( which source is generating more bookings )</div>
+                            </div>
+                            <div class="perf-color-legend-corner">
+                                <span class="pcl-item"><span class="pcl-dot pcl-high"></span>High</span>
+                                <span class="pcl-item"><span class="pcl-dot pcl-mid"></span>Mid</span>
+                                <span class="pcl-item"><span class="pcl-dot pcl-low"></span>Low</span>
+                            </div>
+                        </div>
+                        <template lwc:if={perf.sourceWise.hasData}>
+                            <div class="perf-body-bars">
+                                <template for:each={perf.sourceWise.bars} for:item="b">
+                                    <div class="perf-bar-row" key={b.key} data-dim="sourceWise" data-value={b.name}
+                                        data-label={b.name} onclick={onPerfDrill}>
+                                        <div class="perf-bar-top">
+                                            <span class="perf-bar-rankdot" style={b.dotStyle}></span>
+                                            <span class="perf-bar-name">{b.name}</span>
+                                            <span class="perf-bar-count">{b.count} · {b.pct}%</span>
+                                        </div>
+                                        <div class="perf-bar-track">
+                                            <div class="perf-bar-fill" style={b.barStyle}></div>
+                                        </div>
+                                    </div>
+                                </template>
+                                <div class="perf-bar-total">Total: {perf.sourceWise.total}</div>
+                            </div>
+                        </template>
+                        <template lwc:else>
+                            <p class="split-empty">No data.</p>
+                        </template>
+                    </div>
+
+                </div>
+                <!-- ↑ perf-grid closes here — DO NOT put an extra </div> right after this.
+     The .body wrapper should stay open until Lead TAT + Inventory +
+     Lead Journey sections are done. -->
+
+                <!-- ══════ LEAD TAT (SLA) — 3 Rings, User-Wise ══════ -->
+                <div class="section-row">
+                    <span class="section-bar"></span>
+                    <span class="section-icon">⏱</span>
+                    <span class="section-head">LEAD TAT (SLA)</span>
+                    <span class="section-rule"></span>
+                </div>
+                <div class="perf-grid">
+
+                    <div class="perf-card">
+                        <div class="perf-title">SLA — On Time (≤15 mins)</div>
+                        <div class="perf-sub">( assigned → first call, within 15 mins )</div>
+                        <template lwc:if={perf.leadTat15.hasData}>
+                            <div class="perf-body">
+                                <div class="ring-wrap perf-ring-wrap">
+                                    <svg class="ring-svg" viewBox="0 0 120 120">
+                                        <circle cx="60" cy="60" r="50" class="ring-bg"></circle>
+                                        <template for:each={perf.leadTat15.segments} for:item="s">
+                                            <circle key={s.key} cx="60" cy="60" r="50" class="perf-seg" style={s.style}>
+                                            </circle>
+                                        </template>
+                                    </svg>
+                                    <div class="ring-center">
+                                        <div class="ring-pct">{perf.leadTat15.total}</div>
+                                        <div class="ring-lbl">total</div>
+                                    </div>
+                                </div>
+                                <div class="perf-legend">
+                                    <template for:each={perf.leadTat15.legend} for:item="l">
+                                        <div class="perf-legend-row" key={l.key} data-dim="leadTat15"
+                                            data-value={l.name} data-label={l.name} onclick={onPerfDrill}>
+                                            <span class="perf-swatch" style={l.swatchStyle}></span>
+                                            <span class="perf-legend-name">{l.name}</span>
+                                            <span class="perf-legend-val">{l.count}</span>
+                                            <span class="perf-legend-pct">{l.pct}%</span>
+                                        </div>
+                                    </template>
+                                </div>
+                            </div>
+                        </template>
+                        <template lwc:else>
+                            <p class="split-empty">No data.</p>
+                        </template>
+                    </div>
+
+                    <div class="perf-card">
+                        <div class="perf-title">SLA — Delayed (&gt;15 mins)</div>
+                        <div class="perf-sub">( called, but after 15 mins )</div>
+                        <template lwc:if={perf.leadTat30.hasData}>
+                            <div class="perf-body">
+                                <div class="ring-wrap perf-ring-wrap">
+                                    <svg class="ring-svg" viewBox="0 0 120 120">
+                                        <circle cx="60" cy="60" r="50" class="ring-bg"></circle>
+                                        <template for:each={perf.leadTat30.segments} for:item="s">
+                                            <circle key={s.key} cx="60" cy="60" r="50" class="perf-seg" style={s.style}>
+                                            </circle>
+                                        </template>
+                                    </svg>
+                                    <div class="ring-center">
+                                        <div class="ring-pct">{perf.leadTat30.total}</div>
+                                        <div class="ring-lbl">total</div>
+                                    </div>
+                                </div>
+                                <div class="perf-legend">
+                                    <template for:each={perf.leadTat30.legend} for:item="l">
+                                        <div class="perf-legend-row" key={l.key} data-dim="leadTat30"
+                                            data-value={l.name} data-label={l.name} onclick={onPerfDrill}>
+                                            <span class="perf-swatch" style={l.swatchStyle}></span>
+                                            <span class="perf-legend-name">{l.name}</span>
+                                            <span class="perf-legend-val">{l.count}</span>
+                                            <span class="perf-legend-pct">{l.pct}%</span>
+                                        </div>
+                                    </template>
+                                </div>
+                            </div>
+                        </template>
+                        <template lwc:else>
+                            <p class="split-empty">No data.</p>
+                        </template>
+                    </div>
+
+                    <div class="perf-card">
+                        <div class="perf-title">SLA — Not Called Yet</div>
+                        <div class="perf-sub">( assigned, no call logged yet )</div>
+                        <template lwc:if={perf.leadTat60.hasData}>
+                            <div class="perf-body">
+                                <div class="ring-wrap perf-ring-wrap">
+                                    <svg class="ring-svg" viewBox="0 0 120 120">
+                                        <circle cx="60" cy="60" r="50" class="ring-bg"></circle>
+                                        <template for:each={perf.leadTat60.segments} for:item="s">
+                                            <circle key={s.key} cx="60" cy="60" r="50" class="perf-seg" style={s.style}>
+                                            </circle>
+                                        </template>
+                                    </svg>
+                                    <div class="ring-center">
+                                        <div class="ring-pct">{perf.leadTat60.total}</div>
+                                        <div class="ring-lbl">total</div>
+                                    </div>
+                                </div>
+                                <div class="perf-legend">
+                                    <template for:each={perf.leadTat60.legend} for:item="l">
+                                        <div class="perf-legend-row" key={l.key} data-dim="leadTat60"
+                                            data-value={l.name} data-label={l.name} onclick={onPerfDrill}>
+                                            <span class="perf-swatch" style={l.swatchStyle}></span>
+                                            <span class="perf-legend-name">{l.name}</span>
+                                            <span class="perf-legend-val">{l.count}</span>
+                                            <span class="perf-legend-pct">{l.pct}%</span>
+                                        </div>
+                                    </template>
+                                </div>
+                            </div>
+                        </template>
+                        <template lwc:else>
+                            <p class="split-empty">No data.</p>
+                        </template>
+                    </div>
+
+                </div>
+
+                <!-- ══════ PROJECT-WISE INVENTORY ══════ -->
+                <div class="section-row inv-section-gap">
+                    <span class="section-bar"></span>
+                    <span class="section-icon">📋</span>
+                    <span class="section-head">PROJECT-WISE INVENTORY</span>
+                    <span class="live-pill">LIVE — NOT PERIOD FILTERED</span>
+                    <span class="section-rule"></span>
+                </div>
+
+                <template lwc:if={hasInventory}>
+                    <div class="table-card">
+                        <table class="inv-table">
+                            <colgroup>
+                                <col style="width:26%">
+                                <col style="width:14%">
+                                <col style="width:14%">
+                                <col style="width:14%">
+                                <col style="width:14%">
+                                <col style="width:18%">
+                            </colgroup>
+                            <thead>
+                                <tr>
+                                    <th class="th-left">PROJECT</th>
+                                    <th class="num">TOTAL UNITS</th>
+                                    <th class="num">AVAILABLE</th>
+                                    <th class="num">BOOKED</th>
+                                    <th class="num">BLOCKED/HOLD</th>
+                                    <th class="num">AVAILABLE %</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <template for:each={inventory} for:item="v">
+                                    <tr key={v.key}>
+                                        <td class="strong-cell">{v.projectName}</td>
+                                        <td class="num strong">{v.total}</td>
+                                        <td class="num green">{v.available}</td>
+                                        <!-- <td class="num blue">{v.booked}</td> -->
+                                        <td class="num blue row-click" data-project={v.projectName}
+                                            onclick={openInventoryBookedDrill}>{v.booked}</td>
+                                        <td class="num">{v.blocked}</td>
+                                        <td>
+                                            <div class="pct-wrap-l">
+                                                <div class="pct-track">
+                                                    <div class="pct-bar" style={v.barStyle}></div>
+                                                </div>
+                                                <span class="pct-val">{v.availablePct}%</span>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </div>
+                </template>
+                <template lwc:else>
+                    <div class="table-card">
+                        <p class="split-empty">No inventory data (Unit__c not found or empty).</p>
+                    </div>
+                </template>
+
+                <!-- ══════ LEAD JOURNEY FUNNEL (hidden for Today, as in the original source) ══════ -->
+                <template lwc:if={isNotToday}>
+                    <!-- <div class="sec">
+                        <lightning-icon icon-name="utility:filter" size="xx-small"></lightning-icon>Lead Journey Funnel
+                    </div>
+                    <div class="card funnel-card" style="margin-bottom:12px">
+                        <div class="funnel-wrap">
+                            <div class="funnel">
+                                <div class="fs t1 dd-clickable" role="button" tabindex="0" onclick={onDrill}
+                                    data-type="new" data-label="New">
+                                    <div class="fn">{jNew}</div>
+                                    <div class="fl">New</div>
+                                </div>
+                                <span class="fa">›</span>
+                                <div class="fs t2 dd-clickable" role="button" tabindex="0" onclick={onDrill}
+                                    data-type="contacted" data-label="Contacted">
+                                    <div class="fn">{jContacted}</div>
+                                    <div class="fl">Contacted</div>
+                                </div>
+                                <span class="fa-sub">↓ call outcome</span>
+                                <div class="fs-group">
+                                    <div class="fs fs-sub t3 dd-clickable" role="button" tabindex="0" onclick={onDrill}
+                                        data-type="respNotCalled" data-label="Not Called — no call logged yet">
+                                        <div class="fn">{jNotCalled}</div>
+                                        <div class="fl">Not Called</div>
+                                    </div>
+                                    <div class="fs fs-sub t8">
+                                        <div class="fn">{jMissed}</div>
+                                        <div class="fl">Missed Call</div>
+                                    </div>
+                                    <div class="fs fs-sub t3 dd-clickable" role="button" tabindex="0" onclick={onDrill}
+                                        data-type="respRnr" data-label="RnR — latest call outcome">
+                                        <div class="fn">{jRnr}</div>
+                                        <div class="fl">RnR</div>
+                                    </div>
+                                    <div class="fs fs-sub t4 dd-clickable" role="button" tabindex="0" onclick={onDrill}
+                                        data-type="respFollowUp" data-label="Follow-Up — latest call outcome">
+                                        <div class="fn">{jFollowUp}</div>
+                                        <div class="fl">Follow-Up</div>
+                                    </div>
+                                    <div class="fs fs-sub t5 dd-clickable" role="button" tabindex="0" onclick={onDrill}
+                                        data-type="respPoor" data-label="Poor — latest call outcome">
+                                        <div class="fn">{jPoor}</div>
+                                        <div class="fl">Poor</div>
+                                    </div>
+                                    <div class="fs fs-sub t6 dd-clickable" role="button" tabindex="0" onclick={onDrill}
+                                        data-type="respIntSV"
+                                        data-label="Interested in Site Visit — latest call outcome">
+                                        <div class="fn">{jIntSV}</div>
+                                        <div class="fl">Int.in SV</div>
+                                    </div>
+                                </div>
+                                <span class="fa">›</span>
+                                <div class="fs t6 dd-clickable" role="button" tabindex="0" onclick={onDrill}
+                                    data-type="interested" data-label="Interested">
+                                    <div class="fn">{jInt}</div>
+                                    <div class="fl">Interested</div>
+                                </div>
+                                <div class="fs t5 dd-clickable" role="button" tabindex="0" onclick={onDrill}
+                                    data-type="notInterested" data-label="Not Interested">
+                                    <div class="fn">{jNi}</div>
+                                    <div class="fl">Not Interested</div>
+                                </div>
+                                <span class="fa">›</span>
+                                <div class="fs t7 dd-clickable" role="button" tabindex="0" onclick={onDrill}
+                                    data-type="svScheduled" data-label="SV Scheduled">
+                                    <div class="fn">{jSvSched}</div>
+                                    <div class="fl">SV Scheduled</div>
+                                </div>
+                                <span class="fa">›</span>
+                                <div class="fs t6 dd-clickable" role="button" tabindex="0" onclick={onDrill}
+                                    data-type="svDone" data-label="SV Done">
+                                    <div class="fn">{jSvDone}</div>
+                                    <div class="fl">SV Done</div>
+                                </div>
+                                <span class="fa">›</span>
+                                <div class="fs t8 dd-clickable" role="button" tabindex="0" onclick={onDrill}
+                                    data-type="svCancelled" data-label="SV Cancelled">
+                                    <div class="fn">{jSvCancel}</div>
+                                    <div class="fl">SV Cancelled</div>
+                                </div>
+                                <div class="fs t9 dd-clickable" role="button" tabindex="0" onclick={onDrill}
+                                    data-type="svLost" data-label="SV Lost (NI)">
+                                    <div class="fn">{jSvLost}</div>
+                                    <div class="fl">SV Lost (NI)</div>
+                                </div>
+                                <div class="fs ta">
+                                    <div class="fn">{jSvResch}</div>
+                                    <div class="fl">Rescheduled</div>
+                                </div>
+                                <div class="fs t7">
+                                    <div class="fn">{jRevisit}</div>
+                                    <div class="fl">Revisit</div>
+                                </div>
+                                <div class="fs t3 dd-clickable" role="button" tabindex="0" onclick={onDrill}
+                                    data-type="svMissed" data-label="SV Missed">
+                                    <div class="fn">{jSvMissed}</div>
+                                    <div class="fl">SV Missed</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div> -->
+                </template>
+
+            </div>
+        </template>
+
+        <!-- ══════ BOOKINGS DRILL MODAL ══════ -->
+        <template lwc:if={drillOpen}>
+            <div class="drill-backdrop" onclick={closeDrill}>
+                <div class="drill-panel" onclick={stopProp}>
+                    <div class="drill-head drill-head-dark">
+                        <div>
+                            <span class="drill-title">{drillTitle}</span>
+                            <p class="drill-sub">{drillCountLabel} · {windowLabel}</p>
+                        </div>
+                        <button class="drill-close" onclick={closeDrill}>✕</button>
+                    </div>
+                    <div class="drill-search-wrap">
+                        <input type="text" class="drill-search"
+                               placeholder="Search booking, lead, project, manager, stage, block..."
+                               oninput={handleDrillSearch} />
+                        <button class="drill-download-btn" onclick={handleBookingsDownload}
+                                disabled={drillEmpty} title="Download as CSV">
+                            <lightning-icon icon-name="utility:download" size="xx-small"></lightning-icon>
+                            <span>Download</span>
+                        </button>
+                        <a class="booking-drill-hidden-anchor" style="display:none;"></a>
+                    </div>
+                    <template lwc:if={drillEmpty}>
+                        <p class="split-empty">No bookings found for this selection.</p>
+                    </template>
+                    <template lwc:else>
+                        <div class="drill-body">
+                            <!-- <table class="drill-table-l">
+                                <thead>
+                                    <tr>
+                                        <th>BOOKING</th>
+                                        <th>LEAD</th>
+                                        <th>PROJECT</th>
+                                        <th>BLOCK/WING</th>
+                                        <th>FLOOR</th>
+                                        <th>STAGE</th>
+                                        <th>SOURCE</th>
+                                        <th>MANAGER</th>
+                                        <th>DATE</th>
+                                        <template lwc:if={showValueColumn}>
+                                            <th class="num">VALUE</th>
+                                        </template>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <template for:each={drillRows} for:item="b">
+                                        <tr key={b.key}>
+                                            <td class="strong-cell">{b.bookingName}</td>
+                                            <td>{b.leadName}</td>
+                                            <td>{b.projectName}</td>
+                                            <td>{b.blockWingTower}</td>
+                                            <td>{b.floor}</td>
+                                            <td><span class="src-pill">{b.stage}</span></td>
+                                            <td>{b.source}</td>
+                                            <td>{b.salesManager}</td>
+                                            <td>{b.bookingDate}</td>
+                                            <template lwc:if={showValueColumn}>
+                                                <td class="num strong">{b.formattedValue}</td>
+                                            </template>
+                                            <td><a href={b.openUrl} target="_blank" rel="noopener" class="rec-open"
+                                                    title="Open booking record">↗</a></td>
+                                        </tr>
+                                    </template>
+                                </tbody>
+                            </table> -->
+
+                            <table class="drill-table-l">
+                                <thead>
+                                    <tr>
+                                        <template lwc:if={showUnitColumns}>
+                                            <th>CUSTOMER NAME</th>
+                                            <th>UNIT</th>
+                                            <th>PROJECT</th>
+                                            <th>SOURCE</th>
+                                        </template>
+                                        <template lwc:else>
+                                            <th>BOOKING</th>
+                                            <th>LEAD</th>
+                                            <th>PROJECT</th>
+                                            <th>BLOCK/WING</th>
+                                            <th>FLOOR</th>
+                                            <th>STAGE</th>
+                                            <th>SOURCE</th>
+                                            <th>MANAGER</th>
+                                            <th>DATE</th>
+                                            <template lwc:if={showValueColumn}>
+                                                <th class="num">VALUE</th>
+                                            </template>
+                                            <th></th>
+                                        </template>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <template lwc:if={showUnitColumns}>
+                                        <template for:each={drillRows} for:item="b">
+                                            <tr key={b.key}>
+                                                <td class="strong-cell">{b.customerName}</td>
+                                                <td>{b.unitName}</td>
+                                                <td>{b.projectName}</td>
+                                                <td>{b.source}</td>
+                                            </tr>
+                                        </template>
+                                    </template>
+                                    <template lwc:else>
+                                        <template for:each={drillRows} for:item="b">
+                                            <tr key={b.key}>
+                                                <td class="strong-cell">{b.bookingName}</td>
+                                                <td>{b.leadName}</td>
+                                                <td>{b.projectName}</td>
+                                                <td>{b.blockWingTower}</td>
+                                                <td>{b.floor}</td>
+                                                <td><span class="src-pill">{b.stage}</span></td>
+                                                <td>{b.source}</td>
+                                                <td>{b.salesManager}</td>
+                                                <td>{b.bookingDate}</td>
+                                                <template lwc:if={showValueColumn}>
+                                                    <td class="num strong">{b.formattedValue}</td>
+                                                </template>
+                                                <td><a href={b.openUrl} target="_blank" rel="noopener" class="rec-open"
+                                                        title="Open booking record">↗</a></td>
+                                            </tr>
+                                        </template>
+                                    </template>
+                                </tbody>
+                            </table>
+                        </div>
+                    </template>
+                </div>
+            </div>
+        </template>
+
+        <!-- ══════ DRILL-DOWN DETAIL MODAL ══════ -->
+        <template lwc:if={showDetail}>
+            <section class="dd-backdrop" onclick={closeDetail}>
+                <div class="dd-modal" onclick={stopProp} role="dialog" aria-modal="true">
+                    <div class="dd-head">
+                        <div class="dd-head-l">
+                            <lightning-icon icon-name="utility:table" size="x-small"></lightning-icon>
+                            <div>
+                                <div class="dd-title">{detailTitle}</div>
+                                <div class="dd-sub">{filteredCount} of {detailCount} records · {windowLabel}</div>
+                            </div>
+                        </div>
+                        <button class="dd-close" onclick={closeDetail} title="Close">✕</button>
+                    </div>
+
+                    <div class="dd-toolbar">
+                        <div class="dd-search">
+                            <lightning-icon icon-name="utility:search" size="xx-small"></lightning-icon>
+                            <input type="text" placeholder="Search name, phone, email, source…" oninput={onDetailSearch} />
+                        </div>
+                        <button class="dd-download-btn" onclick={handleDownload} disabled={noDetailRows} title="Download as CSV">
+        <lightning-icon icon-name="utility:download" size="xx-small"></lightning-icon>
+        <span>Download</span>
+    </button>
+                        <a class="dd-hidden-anchor" style="display:none;"></a>
+
+                    </div>
+
+                    <div class="dd-body">
+                        <template lwc:if={detailLoading}>
+                            <div class="dd-loader">
+                                <lightning-spinner alternative-text="Loading" size="small"></lightning-spinner>
+                            </div>
+                        </template>
+
+                        <template lwc:if={hasDetailError}>
+                            <div class="dd-error">⚠ {detailError}</div>
+                        </template>
+
+                        <template lwc:if={hasDetailRows}>
+                            <table class="dd-tbl">
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Phone</th>
+                                        <th>Project</th>
+                                        <th>City</th>
+                                        <th>Source</th>
+                                        <th>Status</th>
+                                        <th>Response</th>
+                                        <th>Owner / Rep</th>
+                                        <th>Date</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <template for:each={filteredDetailRows} for:item="r">
+                                        <tr key={r.id}>
+                                            <td>
+                                                <div class="dd-name-cell">
+                                                    <span class="av av-sm" style={r.avStyle}>{r.initials}</span><span class="dd-name">{r.name}</span>
+                                                </div>
+                                            </td>
+                                            <td class="dd-mono">{r.phoneShow}</td>
+                                            <td>{r.projectShow}</td>
+                                            <td>{r.cityShow}</td>
+                                            <td><span class="dd-chip">{r.sourceShow}</span></td>
+                                            <td>{r.statusShow}</td>
+                                            <td>{r.responseShow}</td>
+                                            <td>{r.ownerShow}</td>
+                                            <td class="dd-date">{r.dateShow}</td>
+                                            <td>
+                                                <template lwc:if={r.recUrl}><a href={r.recUrl} target="_blank"
+                                                        class="dd-rec" title="Play recording">▶ Rec</a></template>
+                                                <template lwc:if={r.recordUrl}><a href={r.recordUrl} target="_blank"
+                                                        class="dd-open" title="Open record">↗</a></template>
+                                            </td>
+                                        </tr>
+                                    </template>
+                                </tbody>
+                            </table>
+                        </template>
+                        <template lwc:if={noDetailRows}>
+                            <div class="dd-empty">{detailEmptyMsg}</div>
+                        </template>
+                    </div>
+                </div>
+            </section>
+        </template>
+
+    </div>
+</template>

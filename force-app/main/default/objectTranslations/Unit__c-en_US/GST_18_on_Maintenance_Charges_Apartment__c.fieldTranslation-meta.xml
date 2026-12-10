@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <help><!-- APARTMENT (auto): 18% GST on maintenance. --></help>
+    <label><!-- GST@ 18% on Maintenance Charges --></label>
+    <name>GST_18_on_Maintenance_Charges_Apartment__c</name>
+</CustomFieldTranslation>

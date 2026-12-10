@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<StaticResource xmlns="http://soap.sforce.com/2006/04/metadata">
+    <cacheControl>Private</cacheControl>
+    <contentType>image/png</contentType>
+    <description>Sunpure Homes logo badge (90 px, uncompressed palette PNG) drawn in the centre of the Site Visit QR code by QrCodeService. Rebuild with scripts/qr/make_qr_logo.py.</description>
+</StaticResource>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <help><!-- VILLA (auto): 18% of Maintenance Charges (For 2yrs). --></help>
+    <label><!-- GST on Maintenance Charge (18%) --></label>
+    <name>GST_on_Maintenance_Charge_18__c</name>
+</CustomFieldTranslation>

@@ -80,7 +80,7 @@ public without sharing class LeadSlaMonitor implements Schedulable, Database.Bat
         return Database.getQueryLocator(
             'SELECT Id, Name, OwnerId, Status, LeadSource, Assigned_Date_Time__c, SLA_Due__c,'
             + ' SLA_Breached__c, SLA_Next_Reminder__c, SLA_Reminder_Count__c, SLA_Escalation_Due__c,'
-            + ' SLA_Escalated__c, First_Call_Date_Time__c, Last_Activity_Date_Time__c,'
+            + ' SLA_Escalated__c, SLA_Escalation_Notified__c, First_Call_Date_Time__c, Last_Activity_Date_Time__c,'
             + ' Last_Follow_Up_Date__c, Next_Follow_Up_Date__c, Inactive__c, Inactivity_Notified__c'
             + ' FROM Lead'
             + ' WHERE IsConverted = false AND Status NOT IN :closed'
@@ -89,7 +89,7 @@ public without sharing class LeadSlaMonitor implements Schedulable, Database.Bat
             + '   (First_Call_Date_Time__c = null' + statusCond + ' AND ('
             + '       (SLA_Breached__c = false AND SLA_Due__c <= :now)'
             + '    OR SLA_Next_Reminder__c <= :now'
-            + '    OR (SLA_Escalated__c = false AND SLA_Escalation_Due__c <= :now)))'
+            + '    OR (SLA_Escalation_Notified__c = false AND SLA_Escalation_Due__c <= :now)))'
             + ' OR (First_Call_Date_Time__c != null AND Inactivity_Notified__c = false' + idleCond
             + '     AND Last_Activity_Date_Time__c <= :idleCut)'
             + ' )');
@@ -154,7 +154,8 @@ public without sharing class LeadSlaMonitor implements Schedulable, Database.Bat
                     changed = true;
                 }
                 // 3. Escalation: notify only, owner unchanged
-                if (!l.SLA_Escalated__c && l.SLA_Escalation_Due__c != null && now >= l.SLA_Escalation_Due__c) {
+                // Notified = sent for this owner; SLA Escalated stays ticked across owners (reports)
+                if (l.SLA_Escalation_Notified__c != true && l.SLA_Escalation_Due__c != null && now >= l.SLA_Escalation_Due__c) {
                     List<Id> to = new List<Id>(crmAdmins);
                     if (owner.ManagerId != null) to.add(owner.ManagerId);
                     if (!to.isEmpty()) {
@@ -163,7 +164,7 @@ public without sharing class LeadSlaMonitor implements Schedulable, Database.Bat
                             String.format(Label.Lead_SLA_Escalation_Body, new List<Object>{
                                 l.Name, nvl(l.LeadSource), owner.Name, fmt(l.Assigned_Date_Time__c, owner), fmt(l.SLA_Due__c, owner) })));
                     }
-                    u.SLA_Escalated__c = true; changed = true;
+                    u.SLA_Escalated__c = true; u.SLA_Escalation_Notified__c = true; changed = true;
                 }
             } else if (!LeadSlaService.inactivityApplies(l.Status)) {
                 // status not watched for inactivity (e.g. Site Visit Completed): never inactive
@@ -282,7 +283,7 @@ public without sharing class LeadSlaMonitor implements Schedulable, Database.Bat
 
     /** Template tokens -> current Lead SLA Setting values (templates never carry fixed timings). */
     @TestVisible
-    private static String fillTokens(String text) {
+    public static String fillTokens(String text) {
         if (text == null) return null;
         Lead_SLA_Setting__mdt s = LeadSlaService.setting();
         return text

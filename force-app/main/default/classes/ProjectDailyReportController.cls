@@ -139,32 +139,16 @@ public class ProjectReportWrapper {
         }
 
         // ==========================================
-        // TASK SUB STATUS FOR TODAY LEADS
+        // LATEST CALL RESPONSE FOR TODAY LEADS (Activity Log)
         // ==========================================
 
-        List<Task> taskList = [
-            SELECT Id,
-                   Sub_Status__c,
-                   WhoId,
-                   CreatedDate
-            FROM Task
-            WHERE WhoId IN :todayLeadIds
-            ORDER BY CreatedDate DESC, Id DESC
-        ];
-
-        Map<Id, Task> latestTaskPerLead = new Map<Id, Task>();
-
-        for(Task t : taskList) {
-            if(!latestTaskPerLead.containsKey(t.WhoId)) {
-                latestTaskPerLead.put(t.WhoId, t);
-            }
-        }
+        Map<Id, String> latestTaskPerLead = CallLogData.latestLeadResponse(new Set<Id>(todayLeadIds));
 
         Map<Id, Lead> leadMap = new Map<Id, Lead>(todayLeads);
 
         for(Id leadId : latestTaskPerLead.keySet()) {
 
-            Task t = latestTaskPerLead.get(leadId);
+            String subStatus = latestTaskPerLead.get(leadId);
 
             if(leadMap.containsKey(leadId)) {
 
@@ -174,15 +158,15 @@ public class ProjectReportWrapper {
 
                     ProjectReportWrapper wrap = reportMap.get(ld.Project__c);
 
-                    if(t.Sub_Status__c == 'RnR') {
+                    if(subStatus == 'RnR') {
                         wrap.rnr++;
-                    } else if(t.Sub_Status__c == 'Poor') {
+                    } else if(subStatus == 'Poor') {
                         wrap.poor++;
-                    } else if(t.Sub_Status__c == 'Follow-Up') {
+                    } else if(subStatus == 'Follow-Up') {
                         wrap.followUp++;
-                    } else if(t.Sub_Status__c == 'Not Interested') {
+                    } else if(subStatus == 'Not Interested') {
                         wrap.notInterested++;
-                    } else if(t.Sub_Status__c == 'Interested In Site Visit') {
+                    } else if(subStatus == 'Interested In Site Visit') {
                         wrap.interestedInSiteVisit++;
                     }
                 }

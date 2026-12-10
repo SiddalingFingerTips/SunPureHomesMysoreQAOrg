@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Project_Wise_Site_Visits</fullName>
+    <columns>NAME</columns>
+    <columns>Lead__c</columns>
+    <columns>Phone__c</columns>
+    <columns>Project__c</columns>
+    <columns>Lead_Source__c</columns>
+    <columns>Visit_Type__c</columns>
+    <columns>Status__c</columns>
+    <columns>Scheduled_Date_Time__c</columns>
+    <columns>CREATEDBY_USER</columns>
+    <columns>CREATED_DATE</columns>
+    <filterScope>Everything</filterScope>
+    <filters>
+        <field>Project__c</field>
+        <operation>equals</operation>
+        <value>HAPPINESS IV</value>
+    </filters>
+    <label>Project Wise Site Visits</label>
+</ListView>

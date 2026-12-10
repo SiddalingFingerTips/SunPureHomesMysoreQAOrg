@@ -211,65 +211,53 @@ private class AdminDashboardControllerTest {
         try { insert b; return b; } catch (Exception e) { return null; }
     }
 
-    private static Task createTask(Id whoId, String subStatus, Date activityDate) {
-        Task t = new Task(
-            WhoId         = whoId,
-            Sub_Status__c = subStatus,
-            Status        = 'Open',
-            Subject       = 'Call',
-            ActivityDate  = activityDate
-        );
-        if (subStatus == 'Not Interested') {
-            t.Reason_for_Not_Intrested__c = 'Budget Issue';
-            t.Remarks__c                  = 'Test remark';
-        }
-        insert t;
+    /* A call on the lead (Activity Log) with its response; a Follow-Up response also
+       leaves an open follow-up due on activityDate (replaces the open call Task). */
+    private static Activity_Log__c createTask(Id whoId, String subStatus, Date activityDate) {
+        Boolean lost = subStatus == 'Not Interested';
+        Activity_Log__c t = CallLogData.call(whoId, null, subStatus, lost ? 'Budget Issue' : null, lost ? 'Test remark' : null);
+        insertCalls(new List<Activity_Log__c>{ t });
+        if (subStatus == 'Follow-Up' && activityDate != null) insert followUp(whoId, null, activityDate);
         return t;
     }
 
-    /* Task carrying the sales-manager response (SV Lost source). Fields set
-       defensively so the test still runs in orgs missing them. */
-    private static Task createSMLostTask(Id whoId) {
-        Task t = new Task(
-            WhoId        = whoId,
-            Status       = 'Completed',
-            Subject      = 'Call',
-            ActivityDate = Date.today()
-        );
-        try { t.put('Customer_Response_SM__c',      'Not Interested');   } catch(Exception e) {}
-        try { t.put('Reason_for_Not_Intrested__c',  'Location Mismatch'); } catch(Exception e) {}
-        insert t;
+    /* Test calls are saved as history only (no first-call / lead automation), which keeps
+       the dashboard tests inside the query limit. */
+    private static void insertCalls(List<Activity_Log__c> rows) {
+        ActivityLogService.moving = true;
+        insert rows;
+        ActivityLogService.moving = false;
+    }
+
+    /* Open follow-up due on a day (Lead or Opportunity). */
+    private static Follow_Up__c followUp(Id leadId, Id oppId, Date due) {
+        return new Follow_Up__c(Lead__c = leadId, Opportunity__c = oppId, Status__c = 'Planned', Follow_Up_Type__c = 'Call',
+                                Subject__c = 'Follow-Up', Scheduled_Date__c = Datetime.newInstance(due, Time.newInstance(10, 0, 0, 0)));
+    }
+
+    /* Call carrying the sales-manager response (SV Lost source). */
+    private static Activity_Log__c createSMLostTask(Id whoId) {
+        Activity_Log__c t = CallLogData.call(whoId, null, 'Not Interested', 'Location Mismatch', null);
+        insertCalls(new List<Activity_Log__c>{ t });
         return t;
     }
 
-    /* Opportunity task driving the new SV Lost model: WhatId = Opportunity,
-       Customer_Response_SM__c = 'Not Interested', modified today. Strays on the
-       opportunity are removed so it has exactly ONE task (the rule SV Lost needs). */
-    private static Task createOppLostTask(Id oppId) {
-        Task t = new Task(
-            WhatId       = oppId,
-            Status       = 'Completed',
-            Subject      = 'Call',
-            ActivityDate = Date.today()
-        );
-        try { t.put('Customer_Response_SM__c',      'Not Interested');   } catch(Exception e) {}
-        try { t.put('Reason_for_Not_Intrested__c',  'Location Mismatch'); } catch(Exception e) {}
-        insert t;
-        List<Task> strays = [SELECT Id FROM Task WHERE WhatId = :oppId AND Id != :t.Id];
+    /* Opportunity call driving the SV Lost model: on the Opportunity, response 'Not Interested',
+       logged today. Other calls on the opportunity are removed so it has exactly ONE (the rule SV Lost needs). */
+    private static Activity_Log__c createOppLostTask(Id oppId) {
+        Activity_Log__c t = CallLogData.call(null, oppId, 'Not Interested', 'Location Mismatch', null);
+        insertCalls(new List<Activity_Log__c>{ t });
+        List<Activity_Log__c> strays = [SELECT Id FROM Activity_Log__c WHERE Opportunity__c = :oppId AND Type__c = :CallLogData.CALL AND Id != :t.Id];
         if (!strays.isEmpty()) delete strays;
         return t;
     }
 
-    /* Remove any Task records that org automation (e.g. an "Initial Follow-Up"
-       flow/trigger) auto-created for these leads, keeping ONLY the tasks this test
-       deliberately inserted. The journey buckets each lead by its latest task, so
-       a newer auto-created task can otherwise mask the disposition under test.
-       This is the difference that makes the test pass in a clean sandbox but fail
-       in a production org that has the automation active. */
+    /* Remove any calls that org automation created for these leads, keeping ONLY the calls this
+       test inserted (the journey buckets each lead by its latest call). */
     private static void keepOnlyTasks(Set<Id> leadIds, Set<Id> keepTaskIds) {
-        List<Task> strays = [
-            SELECT Id FROM Task
-            WHERE WhoId IN :leadIds AND Id NOT IN :keepTaskIds
+        List<Activity_Log__c> strays = [
+            SELECT Id FROM Activity_Log__c
+            WHERE Lead__c IN :leadIds AND Type__c = :CallLogData.CALL AND Id NOT IN :keepTaskIds
         ];
         if (!strays.isEmpty()) delete strays;
     }
@@ -703,7 +691,7 @@ private class AdminDashboardControllerTest {
         Project__c proj = createProject('Lost Proj');
         Lead l = createLead('Not Interested', 'Email', 'Mumbai', proj.Id, null, null);
         // Lead Lost is now Task-based: Sub_Status__c='Not Interested', modified today.
-        Task tk = createTask(l.Id, 'Not Interested', Date.today());
+        Activity_Log__c tk = createTask(l.Id, 'Not Interested', Date.today());
         keepOnlyTasks(new Set<Id>{ l.Id }, new Set<Id>{ tk.Id });
 
         Test.startTest();
@@ -1291,13 +1279,13 @@ static void testProjectWiseSummary() {
         Lead odLead  = createLead('Contacted',      'Web', 'Pune', proj.Id, null, null);
 
         // RnR as the latest task for rnrLead (covers dispoRnr/srcRnr + getRnrByOwner)
-        Task tr = createTask(rnrLead.Id, 'RnR', Date.today());
+        Activity_Log__c tr = createTask(rnrLead.Id, 'RnR', Date.today());
         keepOnlyTasks(new Set<Id>{ rnrLead.Id }, new Set<Id>{ tr.Id });
         // follow-up due today + overdue (covers followUpTaskDetails both branches)
         createTask(fuLead.Id, 'Follow-Up', Date.today());
         createTask(odLead.Id, 'Follow-Up', Date.today().addDays(-10));
         // Not Interested call (covers srcLeadLost + leadLostTask/leadLostReason + getLeadLostByReason)
-        Task tn = createTask(niLead.Id, 'Not Interested', Date.today());
+        Activity_Log__c tn = createTask(niLead.Id, 'Not Interested', Date.today());
         keepOnlyTasks(new Set<Id>{ niLead.Id }, new Set<Id>{ tn.Id });
         // SV Lost: Opportunity Closed Lost with a single SM Not-Interested task today
         // (covers oppSvLost* engine + srcSvLost + svLost/svLostReason drills)
@@ -1306,8 +1294,7 @@ static void testProjectWiseSummary() {
         // Manager follow-ups: open opportunity tasks due today + overdue
         // (covers buildFollowUpSummary manager branch + alertFollowupMgr/alertOverdueMgr)
         Opportunity oppFu = createOpp(fuLead.Id, proj.Id, 'Prospecting', 800000);
-        insert new Task(WhatId=oppFu.Id, Status='Open', Subject='Follow-Up', ActivityDate=Date.today());
-        insert new Task(WhatId=oppFu.Id, Status='Open', Subject='Follow-Up', ActivityDate=Date.today().addDays(-12));
+        insert new List<Follow_Up__c>{ followUp(null, oppFu.Id, Date.today()), followUp(null, oppFu.Id, Date.today().addDays(-12)) };
 
         // NOTE: the dashboard warm-up call that used to sit here (before
         // Test.startTest) was removed. The full dashboard runs ~97 SOQL, and added

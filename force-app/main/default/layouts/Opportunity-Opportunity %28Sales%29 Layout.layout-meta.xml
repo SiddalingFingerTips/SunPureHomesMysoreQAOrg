@@ -160,11 +160,7 @@
     <miniLayout>
         <fields>Project__c</fields>
     </miniLayout>
-    <quickActionList>
-        <quickActionListItems>
-            <quickActionName>SendEmail</quickActionName>
-        </quickActionListItems>
-    </quickActionList>
+    <quickActionList/>
     <relatedContent>
         <relatedContentItems>
             <layoutItem>

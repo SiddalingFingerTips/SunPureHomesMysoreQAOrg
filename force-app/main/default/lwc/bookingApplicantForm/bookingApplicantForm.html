@@ -1,0 +1,88 @@
+<template>
+    <div class="baf-page">
+        <div class="baf-card">
+            <header class="baf-header">
+                <img src={logoUrl} alt="Sunpure Homes" class="baf-logo" />
+                <div>
+                    <h1 class="baf-title">Booking Form</h1>
+                    <p if:true={subtitle} class="baf-subtitle">{subtitle}</p>
+                </div>
+            </header>
+
+            <div if:true={isLoading} class="baf-message">
+                <lightning-spinner alternative-text="Loading" size="medium"></lightning-spinner>
+            </div>
+
+            <div if:true={isInvalid} class="baf-message">
+                <h2>This link is not valid</h2>
+                <p>Please use the link from the latest email we sent you, or contact your Sunpure Homes representative.</p>
+            </div>
+
+            <div if:true={isUsed} class="baf-message">
+                <h2>This link has already been used</h2>
+                <p>The Booking Form was already submitted, or a newer link was sent. Please contact your Sunpure Homes representative if you need to make a change.</p>
+            </div>
+
+            <div if:true={isDone} class="baf-message baf-success">
+                <h2>Thank you</h2>
+                <p>Your details have been submitted. Our team will contact you for the next steps.</p>
+            </div>
+
+            <template if:true={isOpen}>
+                <template for:each={viewSections} for:item="sec">
+                    <section key={sec.key} class="baf-section">
+                        <h2 class="baf-section-title">{sec.label}</h2>
+
+                        <div if:true={sec.optional} class="baf-toggle">
+                            <lightning-input type="checkbox" label={sec.toggleLabel} data-section={sec.key}
+                                             checked={sec.enabled} onchange={handleToggle}></lightning-input>
+                        </div>
+
+                        <lightning-layout if:true={sec.enabled} multiple-rows>
+                            <template for:each={sec.fields} for:item="f">
+                                <lightning-layout-item key={f.name} size="12" medium-device-size={f.size}
+                                                       padding="around-small">
+                                    <lightning-combobox if:true={f.isPicklist} class="baf-input" label={f.label}
+                                                        data-field={f.name} value={f.value} options={f.options}
+                                                        required={f.required} placeholder="Select"
+                                                        onchange={handleChange}></lightning-combobox>
+                                    <lightning-textarea if:true={f.isTextarea} class="baf-input" label={f.label}
+                                                        data-field={f.name} value={f.value} required={f.required}
+                                                        max-length={f.maxLength} onchange={handleChange}></lightning-textarea>
+                                    <lightning-input if:true={f.isInput} class="baf-input" type={f.inputType}
+                                                     label={f.label} data-field={f.name} value={f.value}
+                                                     required={f.required} max-length={f.maxLength} max={f.max}
+                                                     pattern={f.pattern}
+                                                     message-when-pattern-mismatch={f.patternMessage}
+                                                     onchange={handleChange}></lightning-input>
+                                </lightning-layout-item>
+                            </template>
+                        </lightning-layout>
+                    </section>
+                </template>
+
+                <section class="baf-section">
+                    <h2 class="baf-section-title">KYC Documents</h2>
+                    <p class="baf-help">Upload PDF, JPG or PNG files. Each file can be up to 3 MB.</p>
+                    <lightning-layout multiple-rows>
+                        <template for:each={documents} for:item="doc">
+                            <lightning-layout-item key={doc.type} size="12" medium-device-size="4" padding="around-small">
+                                <lightning-input type="file" label={doc.type} data-doc={doc.type}
+                                                 accept=".pdf,.jpg,.jpeg,.png" onchange={handleFile}></lightning-input>
+                                <p if:true={doc.fileName} class="baf-file">{doc.statusText}</p>
+                            </lightning-layout-item>
+                        </template>
+                    </lightning-layout>
+                </section>
+
+                <div if:true={errorMessage} class="baf-error" role="alert">{errorMessage}</div>
+
+                <footer class="baf-footer">
+                    <p class="baf-help">This link can be used only once. Please check your details before you submit.</p>
+                    <lightning-button variant="brand" label={submitLabel} disabled={isSaving}
+                                      onclick={handleSubmit} class="baf-submit"></lightning-button>
+                </footer>
+            </template>
+        </div>
+    </div>
+</template>

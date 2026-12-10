@@ -7,32 +7,18 @@
     <trackHistory>false</trackHistory>
     <type>Picklist</type>
     <valueSet>
+        <controllingField>LeadSource</controllingField>
         <valueSetDefinition>
             <sorted>false</sorted>
-            <value>
-                <fullName>Housing</fullName>
-                <default>false</default>
-                <label>Housing</label>
-            </value>
-            <value>
-                <fullName>Facebook</fullName>
-                <default>false</default>
-                <label>Facebook</label>
-            </value>
             <value>
                 <fullName>Google</fullName>
                 <default>false</default>
                 <label>Google</label>
             </value>
             <value>
-                <fullName>Referral</fullName>
+                <fullName>Facebook</fullName>
                 <default>false</default>
-                <label>Referral</label>
-            </value>
-            <value>
-                <fullName>Channel Partner</fullName>
-                <default>false</default>
-                <label>Channel Partner</label>
+                <label>Facebook / Instagram</label>
             </value>
             <value>
                 <fullName>Website</fullName>
@@ -40,14 +26,9 @@
                 <label>Website</label>
             </value>
             <value>
-                <fullName>99 acres</fullName>
+                <fullName>Property Portal</fullName>
                 <default>false</default>
-                <label>99 acres</label>
-            </value>
-            <value>
-                <fullName>Calls</fullName>
-                <default>false</default>
-                <label>Calls</label>
+                <label>Property Portal</label>
             </value>
             <value>
                 <fullName>Hoarding</fullName>
@@ -55,29 +36,49 @@
                 <label>Hoarding</label>
             </value>
             <value>
-                <fullName>Events</fullName>
-                <default>false</default>
-                <label>Events</label>
-            </value>
-            <value>
-                <fullName>Exhibition</fullName>
-                <default>false</default>
-                <label>Exhibition</label>
-            </value>
-            <value>
-                <fullName>Property Portal</fullName>
-                <default>false</default>
-                <label>Property Portal</label>
-            </value>
-            <value>
                 <fullName>Direction Boards</fullName>
                 <default>false</default>
                 <label>Direction Boards</label>
             </value>
             <value>
-                <fullName>Others</fullName>
+                <fullName>Events</fullName>
                 <default>false</default>
-                <label>Others</label>
+                <label>Events / Exhibition</label>
+            </value>
+            <value>
+                <fullName>Referral</fullName>
+                <default>false</default>
+                <label>Referral</label>
+            </value>
+            <value>
+                <fullName>Google Ads</fullName>
+                <default>false</default>
+                <label>Google Ads</label>
+            </value>
+            <value>
+                <fullName>Facebook / Instagram Ads</fullName>
+                <default>false</default>
+                <label>Facebook / Instagram Ads</label>
+            </value>
+            <value>
+                <fullName>Organic</fullName>
+                <default>false</default>
+                <label>Organic</label>
+            </value>
+            <value>
+                <fullName>Housing</fullName>
+                <default>false</default>
+                <label>Housing.com</label>
+            </value>
+            <value>
+                <fullName>99 acres</fullName>
+                <default>false</default>
+                <label>99 acres</label>
+            </value>
+            <value>
+                <fullName>CloveBuild</fullName>
+                <default>false</default>
+                <label>CloveBuild</label>
             </value>
             <value>
                 <fullName>Aajneeti</fullName>
@@ -89,6 +90,130 @@
                 <default>false</default>
                 <label>Eyebird</label>
             </value>
+            <value>
+                <fullName>Saboor</fullName>
+                <default>false</default>
+                <label>Saboor</label>
+            </value>
+            <value>
+                <fullName>Buds</fullName>
+                <default>false</default>
+                <label>Buds</label>
+            </value>
+            <value>
+                <fullName>Insider CRM</fullName>
+                <default>false</default>
+                <label>Insider CRM</label>
+            </value>
+            <value>
+                <fullName>Facebook - In House EA</fullName>
+                <default>false</default>
+                <label>Facebook - In House EA</label>
+            </value>
+            <value>
+                <fullName>Others</fullName>
+                <default>false</default>
+                <label>Others</label>
+            </value>
         </valueSetDefinition>
+        <valueSettings>
+            <controllingFieldValue>Property Portal</controllingFieldValue>
+            <valueName>Housing</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Property Portal</controllingFieldValue>
+            <valueName>99 acres</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Property Portal</controllingFieldValue>
+            <valueName>CloveBuild</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Walkin</controllingFieldValue>
+            <controllingFieldValue>Calls</controllingFieldValue>
+            <valueName>Google</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Walkin</controllingFieldValue>
+            <controllingFieldValue>Calls</controllingFieldValue>
+            <valueName>Facebook</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Walkin</controllingFieldValue>
+            <controllingFieldValue>WhatsApp</controllingFieldValue>
+            <controllingFieldValue>Calls</controllingFieldValue>
+            <valueName>Website</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Walkin</controllingFieldValue>
+            <controllingFieldValue>Calls</controllingFieldValue>
+            <valueName>Property Portal</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Walkin</controllingFieldValue>
+            <controllingFieldValue>WhatsApp</controllingFieldValue>
+            <controllingFieldValue>Calls</controllingFieldValue>
+            <valueName>Hoarding</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Walkin</controllingFieldValue>
+            <controllingFieldValue>Calls</controllingFieldValue>
+            <valueName>Direction Boards</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Walkin</controllingFieldValue>
+            <controllingFieldValue>Calls</controllingFieldValue>
+            <valueName>Events</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Walkin</controllingFieldValue>
+            <controllingFieldValue>Calls</controllingFieldValue>
+            <valueName>Referral</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Walkin</controllingFieldValue>
+            <controllingFieldValue>WhatsApp</controllingFieldValue>
+            <controllingFieldValue>Website</controllingFieldValue>
+            <controllingFieldValue>Calls</controllingFieldValue>
+            <valueName>Others</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Third Party Agency</controllingFieldValue>
+            <valueName>Aajneeti</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Third Party Agency</controllingFieldValue>
+            <valueName>Eyebird</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Third Party Agency</controllingFieldValue>
+            <valueName>Saboor</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Third Party Agency</controllingFieldValue>
+            <valueName>Buds</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Third Party Agency</controllingFieldValue>
+            <valueName>Insider CRM</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Third Party Agency</controllingFieldValue>
+            <valueName>Facebook - In House EA</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>WhatsApp</controllingFieldValue>
+            <controllingFieldValue>Website</controllingFieldValue>
+            <valueName>Google Ads</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>WhatsApp</controllingFieldValue>
+            <controllingFieldValue>Website</controllingFieldValue>
+            <valueName>Facebook / Instagram Ads</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Website</controllingFieldValue>
+            <valueName>Organic</valueName>
+        </valueSettings>
     </valueSet>
 </CustomField>

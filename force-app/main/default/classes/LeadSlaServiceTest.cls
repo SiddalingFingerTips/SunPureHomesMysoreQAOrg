@@ -60,7 +60,7 @@ private class LeadSlaServiceTest {
     private static Lead reload(Id leadId) {
         return [SELECT Id, Name, OwnerId, Status, LeadSource, Assigned_Date_Time__c, SLA_Due__c, SLA_Breached__c,
                        SLA_Next_Reminder__c, SLA_Reminder_Count__c, SLA_Escalation_Due__c, SLA_Escalated__c,
-                       First_Call_Date_Time__c, First_Response_Time_Mins__c, Last_Activity_Date_Time__c,
+                       SLA_Escalation_Notified__c, First_Call_Date_Time__c, First_Response_Time_Mins__c, Last_Activity_Date_Time__c,
                        Last_Follow_Up_Date__c, Next_Follow_Up_Date__c, Inactive__c, Inactivity_Notified__c, SLA_Status__c
                 FROM Lead WHERE Id = :leadId];
     }
@@ -103,7 +103,7 @@ private class LeadSlaServiceTest {
     // ------------------------------------------------------------ assignment + first call
 
     @isTest
-    static void stampsOnInsertAndFirstCallFromTask() {
+    static void stampsOnInsertAndFirstCallFromCallLog() {
         Test.setMock(HttpCalloutMock.class, new OkMock());
         useSettings(null);
         Lead l = newLead('Sla Task');
@@ -114,7 +114,9 @@ private class LeadSlaServiceTest {
         System.assertEquals('Pending', s.SLA_Status__c);
 
         Test.startTest();
-        insert new Task(WhoId = l.Id, Subject = 'Call', TaskSubtype = 'Call', Status = 'Completed', OwnerId = UserInfo.getUserId());
+        // the call is an Activity Log (type Call) - an email log on the same lead is not a call
+        insert new List<Activity_Log__c>{ ActivityLogService.row(l.Id, ActivityLogService.EMAIL, 'Alert', null, null),
+                                          ActivityLogService.row(l.Id, ActivityLogService.CALL, 'Call', null, null) };
         Test.stopTest();
 
         s = reload(l.Id);
@@ -167,7 +169,8 @@ private class LeadSlaServiceTest {
                              AND UserType = 'Standard' AND Profile.UserLicense.Name = 'Salesforce' LIMIT 1];
         Lead l = newLead('Sla Owner');
         Datetime old = Datetime.now().addDays(-3);
-        update new Lead(Id = l.Id, Assigned_Date_Time__c = old, SLA_Breached__c = true);
+        update new Lead(Id = l.Id, Assigned_Date_Time__c = old, SLA_Breached__c = true, SLA_Escalated__c = true,
+                        SLA_Escalation_Notified__c = true);
         System.assertEquals(old, reload(l.Id).Assigned_Date_Time__c, 'plain update keeps the clock');
 
         Test.startTest();
@@ -178,7 +181,10 @@ private class LeadSlaServiceTest {
         Lead s = reload(l.Id);
         if (!others.isEmpty()) {
             System.assert(s.Assigned_Date_Time__c > old);
-            System.assertEquals(false, s.SLA_Breached__c);
+            // BRD 4.2: a breach / escalation stays on the lead after a reassignment (reports)
+            System.assertEquals(true, s.SLA_Breached__c);
+            System.assertEquals(true, s.SLA_Escalated__c);
+            System.assertEquals(false, s.SLA_Escalation_Notified__c, 'the new owner can be escalated again');
         } else {
             System.assertNotEquals(null, s.Last_Activity_Date_Time__c);
         }
@@ -211,6 +217,7 @@ private class LeadSlaServiceTest {
         Lead s = reload(l.Id);
         System.assertEquals(true, s.SLA_Breached__c);
         System.assertEquals(true, s.SLA_Escalated__c);
+        System.assertEquals(true, s.SLA_Escalation_Notified__c);
         System.assertEquals(2, s.SLA_Reminder_Count__c);
         System.assertEquals(ist(2026, 11, 30, 11, 30), s.SLA_Next_Reminder__c);
         System.assertEquals(l.OwnerId, s.OwnerId, 'escalation never changes the owner');
@@ -221,6 +228,30 @@ private class LeadSlaServiceTest {
         LeadSlaMonitor.nowOverride = now.addMinutes(10);
         LeadSlaMonitor.process(new List<Lead>{ reload(l.Id) });
         System.assertEquals(0, LeadSlaMonitor.sentAlerts.size());
+    }
+
+    @isTest
+    static void monitor_escalatesAgainForTheNewOwner() {
+        Test.setMock(HttpCalloutMock.class, new OkMock());
+        useSettings(adminGroup());
+        Lead l = newLead('Sla Reassigned');
+        Datetime now = ist(2026, 11, 30, 11, 0);   // Monday, working time
+        // escalated under the previous owner, then reassigned: flags kept, Notified cleared
+        update new Lead(Id = l.Id, Assigned_Date_Time__c = now.addMinutes(-90), SLA_Due__c = now.addMinutes(-60),
+                        SLA_Next_Reminder__c = now.addMinutes(30), SLA_Escalation_Due__c = now.addMinutes(-1),
+                        SLA_Breached__c = true, SLA_Escalated__c = true, SLA_Escalation_Notified__c = false);
+
+        LeadSlaMonitor.nowOverride = now;
+        LeadSlaMonitor.process(new List<Lead>{ reload(l.Id) });
+        System.assertEquals(1, LeadSlaMonitor.sentAlerts.size(), 'escalation for the new owner');
+        Lead s = reload(l.Id);
+        System.assertEquals(true, s.SLA_Escalated__c);
+        System.assertEquals(true, s.SLA_Escalation_Notified__c);
+
+        LeadSlaMonitor.sentAlerts.clear();
+        LeadSlaMonitor.nowOverride = now.addMinutes(5);
+        LeadSlaMonitor.process(new List<Lead>{ reload(l.Id) });
+        System.assertEquals(0, LeadSlaMonitor.sentAlerts.size(), 'only once per owner');
     }
 
     @isTest

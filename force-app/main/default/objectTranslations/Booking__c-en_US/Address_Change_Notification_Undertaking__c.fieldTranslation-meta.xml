@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <help><!-- I / We also hereby undertake to promptly notify you of any change in my / our residential address and / or details for communication --></help>
+    <label><!-- Address Change Notification Undertaking --></label>
+    <name>Address_Change_Notification_Undertaking__c</name>
+</CustomFieldTranslation>

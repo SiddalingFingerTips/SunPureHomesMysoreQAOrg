@@ -23,6 +23,8 @@ trigger LeadTrigger on Lead (before insert, before update, after insert, after u
     if (Trigger.isBefore && Trigger.isUpdate) {
         // several projects: the status shows the best visit progress and never goes back
         LeadVisitProgressService.keepBestProgress(Trigger.new, Trigger.oldMap);
+        // A booked customer reopened by a new enquiry needs a NEW site visit (older visits do not count).
+        LeadVisitProgressService.holdForNewVisit(Trigger.new, Trigger.oldMap);
         // Keep Phone / Email and the new contact fields in sync, refresh keys.
         LeadEnquiryService.handleBeforeUpdate(Trigger.new);
         // Lead Owner and Sales Coordinator always the same user (reassign from either).
@@ -46,8 +48,6 @@ trigger LeadTrigger on Lead (before insert, before update, after insert, after u
         System.enqueueJob(new GallaboxLeadCreationQueueable(Trigger.new));
         // BRD 4.2 #1: welcome email to the customer (template in Lead SLA Setting).
         LeadCaptureService.onAfterInsert(Trigger.new);
-        // First-call SLA reminder in the lead's Upcoming & Overdue.
-        ActivityReminderService.syncLeads(Trigger.new, null);
 
         // Contact upsert ONLY. A brand-new lead has no open WhatsApp
         // conversation, so the Gallabox assign endpoint would error - it is
@@ -67,8 +67,8 @@ trigger LeadTrigger on Lead (before insert, before update, after insert, after u
     }
 
     if (Trigger.isAfter && Trigger.isUpdate) {
-        // main project changed -> Projects Interested
-        ProjectsInterestedService.fromRecords(Trigger.new, Trigger.oldMap, 'Id', new List<String>{ 'Project__c' });
+        // main project or the projects named by the latest enquiry changed -> Projects Interested
+        ProjectsInterestedService.fromRecords(Trigger.new, Trigger.oldMap, 'Id', new List<String>{ 'Project__c', 'Projects_Requested__c' });
         // Owner change on an existing lead: contact upsert, then GET users,
         // then conversation assign - in sequence, each gated on the previous
         // step succeeding.
@@ -80,9 +80,6 @@ trigger LeadTrigger on Lead (before insert, before update, after insert, after u
         // Reassignment kept in step: new Owner -> Re-Enquiries and open Site Visits'
         // Sales Coordinator; new Sales Manager -> open Site Visits and open Opportunity.
         RoundRobinService.syncFromLead(Trigger.new, Trigger.oldMap);
-
-        // SLA / inactivity reminders in Upcoming & Overdue (escalated -> ESCALATED, done -> removed).
-        ActivityReminderService.syncLeads(Trigger.new, Trigger.oldMap);
 
         // GRE Reception Console (D-24): owner / project changed -> the project's GRE keeps access.
         // Keep this line when this trigger is changed.

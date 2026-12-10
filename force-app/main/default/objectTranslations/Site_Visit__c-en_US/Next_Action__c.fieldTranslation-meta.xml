@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label><!-- Next Action --></label>
+    <name>Next_Action__c</name>
+    <picklistValues>
+        <masterLabel>Follow-up Call</masterLabel>
+        <translation><!-- Follow-up Call --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Not Interested</masterLabel>
+        <translation><!-- Not Interested --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Re-visit</masterLabel>
+        <translation><!-- Re-visit --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Share Quote</masterLabel>
+        <translation><!-- Share Quote --></translation>
+    </picklistValues>
+</CustomFieldTranslation>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Incoming lead payload keys (Website, AajNeeti, Partner, Gallabox) mapped to a Lead field. Keys are matched case-insensitively without spaces or symbols. Only blank Lead fields are filled; picklists take the closest active value. Admins add / change rows here; no code change needed.</description>
+    <label>Lead Intake Field Map</label>
+    <pluralLabel>Lead Intake Field Maps</pluralLabel>
+    <visibility>Public</visibility>
+</CustomObject>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SLA_Escalation_Notified__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>SLA (system): the escalation notification was sent for the current owner. Cleared when the lead is reassigned, so the new owner can be escalated again while SLA Escalated stays ticked for reports.</description>
+    <label>SLA Escalation Notified</label>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Checkbox</type>
+</CustomField>

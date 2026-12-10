@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObjectTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <caseValues>
+        <plural>false</plural>
+        <value>Unit</value>
+    </caseValues>
+    <caseValues>
+        <plural>true</plural>
+        <value>Units</value>
+    </caseValues>
+    <fieldSets>
+        <label><!-- Inventory Card --></label>
+        <name>Inventory_Card</name>
+    </fieldSets>
+    <layouts>
+        <layout>Unit Layout</layout>
+        <sections>
+            <label><!-- Custom Links --></label>
+            <section>Custom Links</section>
+        </sections>
+        <sections>
+            <label><!-- Unit Details --></label>
+            <section>Unit Details</section>
+        </sections>
+    </layouts>
+    <quickActions>
+        <label><!-- Create Milestones --></label>
+        <name>Create_Milestones</name>
+    </quickActions>
+    <startsWith>Consonant</startsWith>
+    <validationRules>
+        <errorMessage><!-- Only authorised users can change a unit&apos;s base prices. Ask your admin. --></errorMessage>
+        <name>Base_Price_Change_Authorised</name>
+    </validationRules>
+</CustomObjectTranslation>

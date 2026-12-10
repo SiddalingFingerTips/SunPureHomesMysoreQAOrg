@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <help><!-- What would help you take the next step towards purchasing with Sunpure Homes? --></help>
+    <label><!-- Next Step Assistance --></label>
+    <name>Next_Step_Assistance__c</name>
+    <picklistValues>
+        <masterLabel>Detailed Pricing &amp; Payment Plan</masterLabel>
+        <translation><!-- Detailed Pricing &amp; Payment Plan --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Family Site Visit</masterLabel>
+        <translation><!-- Family Site Visit --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Floor Plans / Project Brochure</masterLabel>
+        <translation><!-- Floor Plans / Project Brochure --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Follow-Up Call from Sales Manager</masterLabel>
+        <translation><!-- Follow-Up Call from Sales Manager --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Home Loan Assistance</masterLabel>
+        <translation><!-- Home Loan Assistance --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>No Further Assistance Required</masterLabel>
+        <translation><!-- No Further Assistance Required --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Second Site Visit</masterLabel>
+        <translation><!-- Second Site Visit --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Special Offers / Price Discussion</masterLabel>
+        <translation><!-- Special Offers / Price Discussion --></translation>
+    </picklistValues>
+</CustomFieldTranslation>

@@ -153,7 +153,7 @@ private class RoundRobinServiceTest {
         Lead before = reload(leadId);
         System.assertNotEquals(null, before.Sales_Manager__c, 'First visit stored the Sales Manager.');
 
-        update new Lead(Id = leadId, Status = 'Lost', Lost_Unqualified_Reason__c = reason());
+        update new Lead(Id = leadId, Status = 'Unqualified', Lost_Unqualified_Reason__c = reason());
         Test.startTest();
         LeadEnquiryService.EnquiryResult r = LeadEnquiryService.processEnquiries(
             new List<Lead>{ lead('Reopen', '9840000001') }, 'Website')[0];
@@ -346,5 +346,22 @@ private class RoundRobinServiceTest {
             Integer n = (Integer) ar.get('n');
             System.assert(n == 66 || n == 67, 'Even spread over 3 coordinators: ' + n);
         }
+    }
+
+    @isTest
+    static void reopenedLeadOfACoordinatorEntryKeepsThatCoordinator() {
+        Id me = UserInfo.getUserId();
+        Lead l = new Lead(LastName = 'Reopen Self', Company = 'N/A',
+                          Sales_Manager__c = me, Sales_Coordinator__c = null);
+        Test.startTest();
+        RoundRobinService.assignReopenedTo(new List<Lead>{ l }, me);
+        Test.stopTest();
+        System.assertEquals(me, l.OwnerId, 'owned by the entering Co-ordinator');
+        System.assertEquals(me, l.Sales_Coordinator__c);
+        System.assertEquals(null, l.Sales_Manager__c, 'Sales Manager cleared, as for a Round Robin re-open');
+        // no user: nothing changes
+        Lead other = new Lead(LastName = 'Untouched', Company = 'N/A', Sales_Manager__c = me);
+        RoundRobinService.assignReopenedTo(new List<Lead>{ other }, null);
+        System.assertEquals(me, other.Sales_Manager__c);
     }
 }

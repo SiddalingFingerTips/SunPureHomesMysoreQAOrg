@@ -5,4 +5,9 @@
     <confirmationTokenRequired>false</confirmationTokenRequired>
     <description>Default Lightning Platform template for site pages</description>
     <label>SiteTemplate</label>
+    <packageVersions>
+        <majorNumber>1</majorNumber>
+        <minorNumber>37</minorNumber>
+        <namespace>tdc_360CTI</namespace>
+    </packageVersions>
 </ApexPage>

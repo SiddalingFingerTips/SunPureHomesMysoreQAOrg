@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label><!-- Customer Visit Status --></label>
+    <name>Customer_Visit_Status__c</name>
+    <picklistValues>
+        <masterLabel>Checked In</masterLabel>
+        <translation><!-- Checked In --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Checked Out</masterLabel>
+        <translation><!-- Checked Out --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>In Progress</masterLabel>
+        <translation><!-- In Progress --></translation>
+    </picklistValues>
+</CustomFieldTranslation>

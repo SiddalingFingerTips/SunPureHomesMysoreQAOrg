@@ -1,0 +1,201 @@
+<template>
+    <lightning-card icon-name="utility:call">
+        <div slot="title" class="card-title-row">
+            <span>Calls by Agent</span>
+        </div>
+
+        <div class="legend">
+            How the split is derived — <strong>Call_Type__c</strong> decides direction (contains "Inbound/Incoming" → Inbound, otherwise → Outbound), and <strong>Status__c</strong> decides outcome.
+            <span class="chip chip-connected-inline">Connected</span> = ANSWER · ANSWERED · CONNECTED · CALL COMPLETE · COMPLETED.
+            <span class="chip chip-missed-inline">Missed</span> = everything else.
+            Total Calls = Inbound + Outbound. Connect % = Connected ÷ Total × 100.
+            <span class="legend-flag">● highest attention (lowest connect %) &nbsp;·&nbsp; click a name to see that agent's calls</span>
+        </div>
+
+        <div class="table-wrap">
+            <div class="table-header">
+                <div class="col col-agent">Agent</div>
+                <div class="col col-num">Total</div>
+                <div class="col col-num">In Recvd</div>
+                <div class="col col-num">In Missed</div>
+                <div class="col col-num">Out Made</div>
+                <div class="col col-num">Out Conn</div>
+                <div class="col col-num">Out Missed</div>
+                <div class="col col-num">Mins</div>
+                <div class="col col-status">By Status</div>
+                <div class="col col-pct">Connect %</div>
+            </div>
+
+            <template if:true={teamLead}>
+                <div class="group-header">Team Lead</div>
+                <div class="table-row">
+                    <div class="col col-agent">
+                        <span class="avatar">{teamLead.initials}</span>
+                        <span class="agent-name agent-name-clickable" data-user-id={teamLead.userId} data-name={teamLead.name}
+                              onclick={onRowClick} role="button" tabindex="0">{teamLead.name}</span>
+                    </div>
+                    <div class="col col-num bold">{teamLead.summary.totalCalls}</div>
+                    <div class="col col-num link">{teamLead.summary.inboundReceived}</div>
+                    <div class="col col-num">{teamLead.summary.inboundMissed}</div>
+                    <div class="col col-num">{teamLead.summary.outboundMade}</div>
+                    <div class="col col-num link">{teamLead.summary.outboundConnected}</div>
+                    <div class="col col-num">{teamLead.summary.outboundMissed}</div>
+                    <div class="col col-num">{teamLead.summary.minutes}</div>
+                    <div class="col col-status">
+                        <template for:each={teamLead.chips} for:item="chip">
+                            <span key={chip.key} class={chip.cssClass}>{chip.label}</span>
+                        </template>
+                    </div>
+                    <div class="col col-pct">
+                        <div class="pct-track"><div class="pct-fill" style={teamLead.barStyle}></div></div>
+                        <span class="pct-num">{teamLead.summary.connectPercent}%</span>
+                    </div>
+                </div>
+            </template>
+
+            <div class="group-header">Sales Coordinators</div>
+            <template for:each={coordinators} for:item="row">
+                <div key={row.userId} class={row.rowClass}>
+                    <div class="col col-agent">
+                        <span class="avatar">{row.initials}</span>
+                        <span class="agent-name agent-name-clickable" data-user-id={row.userId} data-name={row.name}
+                              onclick={onRowClick} role="button" tabindex="0">{row.name}</span>
+                        <template if:true={row.isLowestConnect}>
+                            <span class="attention-badge">⚑ needs attention</span>
+                        </template>
+                    </div>
+                    <div class="col col-num bold">{row.summary.totalCalls}</div>
+                    <div class="col col-num link">{row.summary.inboundReceived}</div>
+                    <div class="col col-num">{row.summary.inboundMissed}</div>
+                    <div class="col col-num">{row.summary.outboundMade}</div>
+                    <div class="col col-num link">{row.summary.outboundConnected}</div>
+                    <div class="col col-num">{row.summary.outboundMissed}</div>
+                    <div class="col col-num">{row.summary.minutes}</div>
+                    <div class="col col-status">
+                        <template for:each={row.chips} for:item="chip">
+                            <span key={chip.key} class={chip.cssClass}>{chip.label}</span>
+                        </template>
+                    </div>
+                    <div class="col col-pct">
+                        <div class="pct-track"><div class="pct-fill" style={row.barStyle}></div></div>
+                        <span class="pct-num">{row.summary.connectPercent}%</span>
+                    </div>
+                </div>
+            </template>
+
+            <template if:true={coordinatorSubtotal}>
+                <div class="table-row subtotal-row">
+                    <div class="col col-agent">Sales Coordinators — subtotal</div>
+                    <div class="col col-num bold">{coordinatorSubtotal.totalCalls}</div>
+                    <div class="col col-num link">{coordinatorSubtotal.inboundReceived}</div>
+                    <div class="col col-num">{coordinatorSubtotal.inboundMissed}</div>
+                    <div class="col col-num">{coordinatorSubtotal.outboundMade}</div>
+                    <div class="col col-num link">{coordinatorSubtotal.outboundConnected}</div>
+                    <div class="col col-num">{coordinatorSubtotal.outboundMissed}</div>
+                    <div class="col col-num">{coordinatorSubtotal.minutes}</div>
+                    <div class="col col-status"></div>
+                    <div class="col col-pct">
+                        <span class="pct-num">{coordinatorSubtotal.connectPercent}%</span>
+                    </div>
+                </div>
+            </template>
+
+            <template if:true={grandTotal}>
+                <div class="table-row total-row">
+                    <div class="col col-agent">Total</div>
+                    <div class="col col-num bold">{grandTotal.totalCalls}</div>
+                    <div class="col col-num link">{grandTotal.inboundReceived}</div>
+                    <div class="col col-num">{grandTotal.inboundMissed}</div>
+                    <div class="col col-num">{grandTotal.outboundMade}</div>
+                    <div class="col col-num link">{grandTotal.outboundConnected}</div>
+                    <div class="col col-num">{grandTotal.outboundMissed}</div>
+                    <div class="col col-num">{grandTotal.minutes}</div>
+                    <div class="col col-status"></div>
+                    <div class="col col-pct">
+                        <div class="pct-track"><div class="pct-fill" style={grandTotal.barStyle}></div></div>
+                        <span class="pct-num">{grandTotal.connectPercent}%</span>
+                    </div>
+                </div>
+            </template>
+        </div>
+
+        <template if:true={error}>
+            <div class="slds-p-around_medium slds-text-color_error">
+                {error}
+            </div>
+        </template>
+
+        <!-- ══════ DRILL-DOWN DETAIL MODAL ══════ -->
+        <template if:true={showDetail}>
+            <section class="dd-backdrop" onclick={closeDetail}>
+                <div class="dd-modal" onclick={stopProp} role="dialog" aria-modal="true">
+                    <div class="dd-head">
+                        <div>
+                            <div class="dd-title">{detailTitle}</div>
+                            <div class="dd-sub">{detailCount} records · today's 5:30 PM window</div>
+                        </div>
+                        <button class="dd-close" onclick={closeDetail} title="Close">✕</button>
+                    </div>
+
+                    <div class="dd-toolbar">
+                        <input type="text" class="dd-search-input"
+                               placeholder="Search name, phone, email, source…" oninput={onDetailSearch} />
+                    </div>
+
+                    <div class="dd-body">
+                        <template if:true={detailLoading}>
+                            <div class="dd-loader"><lightning-spinner alternative-text="Loading" size="small"></lightning-spinner></div>
+                        </template>
+
+                        <template if:true={hasDetailError}>
+                            <div class="dd-error">⚠ {detailError}</div>
+                        </template>
+
+                        <template if:false={detailLoading}>
+                            <table class="dd-tbl">
+                                <thead>
+                                    <tr>
+                                        <th>Name</th><th>Phone</th><th>Project</th><th>City</th>
+                                        <th>Source</th><th>Status</th><th>Response</th>
+                                        <th>Owner / Rep</th><th>Date</th><th>Duration</th><th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <template if:true={hasDetailRows}>
+                                        <template for:each={filteredDetailRows} for:item="r">
+                                            <tr key={r.id}>
+                                                <td>{r.name}</td>
+                                                <td class="dd-mono">{r.phoneShow}</td>
+                                                <td>{r.projectShow}</td>
+                                                <td>{r.cityShow}</td>
+                                                <td><span class="dd-chip">{r.sourceShow}</span></td>
+                                                <td><span class={r.statusCss}>{r.status}</span></td>
+                                                <td>{r.responseShow}</td>
+                                                <td>{r.ownerShow}</td>
+                                                <td class="dd-date">{r.dateShow}</td>
+                                                <td class="dd-mono">{r.durationShow}</td>
+                                                <td>
+                                                    <template if:true={r.recUrl}>
+                                                        <a href={r.recUrl} target="_blank" class="dd-rec" title="Play recording">▶ Rec</a>
+                                                    </template>
+                                                    <a href={r.recordUrl} target="_blank" class="dd-open" title="Open record">↗</a>
+                                                </td>
+                                            </tr>
+                                        </template>
+                                    </template>
+                                    <template if:true={noDetailRows}>
+                                        <tr>
+                                            <td colspan="11" class="dd-empty">No call records found.</td>
+                                        </tr>
+                                    </template>
+                                </tbody>
+                            </table>
+                        </template>
+
+                    </div>
+                </div>
+            </section>
+        </template>
+
+    </lightning-card>
+</template>

@@ -1,0 +1,6 @@
+.ale-frame {
+    border: 1px solid #dddbda;
+    border-radius: 0.25rem;
+    background: #ffffff;
+    overflow-x: auto;
+}

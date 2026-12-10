@@ -2,11 +2,9 @@
  * EmailActivityLogger
  * -------------------
  * Alert emails go to users (Sales Coordinator / Manager / admins), so Salesforce does not
- * keep them on the lead. After sending, this saves each one as a sent Email activity on
- * the lead's Activity timeline: one entry per lead + subject, listing every recipient.
- * Linked as 'OtherAddress' so the To line stays exactly as sent (the customer is not shown as a recipient of team alerts).
- * The logged email is a completed Email activity; it does NOT count as lead activity for
- * the SLA (Lead SLA Setting.Ignored_Task_Subtypes__c).
+ * keep them on the lead. After sending, this saves each one as an Activity Log (type Email)
+ * on the lead's Activity tab: one row per lead + subject, listing every recipient.
+ * It does NOT count as lead activity for the SLA (Lead SLA Setting.Ignored_Task_Subtypes__c).
  * On / off: Org Email Setting.Log_Alert_Emails_On_Lead__c. Never blocks the email.
  */
 public without sharing class EmailActivityLogger {
@@ -28,6 +26,12 @@ public without sharing class EmailActivityLogger {
      */
     public static void log(List<Messaging.SingleEmailMessage> mails, List<Id> leadIds,
                            Messaging.SendEmailResult[] results, String fromName) {
+        log(mails, leadIds, null, results, fromName);
+    }
+
+    /** Same; oppIds[i] (optional) also tags the row to that Opportunity, so it shows on the Opportunity's Activity tab. */
+    public static void log(List<Messaging.SingleEmailMessage> mails, List<Id> leadIds, List<Id> oppIds,
+                           Messaging.SendEmailResult[] results, String fromName) {
         try {
             if (mails == null || leadIds == null || !enabled()) return;
             // recipient names for user targets
@@ -36,6 +40,7 @@ public without sharing class EmailActivityLogger {
             // one entry per lead + subject
             Map<String, EmailMessage> byKey = new Map<String, EmailMessage>();
             Map<String, Id> leadOf = new Map<String, Id>();
+            Map<String, Id> oppOf = new Map<String, Id>();
             Map<String, List<String>> toOf = new Map<String, List<String>>();
             for (Integer i = 0; i < mails.size() && i < leadIds.size(); i++) {
                 Id leadId = leadIds[i];
@@ -52,6 +57,7 @@ public without sharing class EmailActivityLogger {
                         FromName = String.isNotBlank(m.getSenderDisplayName()) ? m.getSenderDisplayName() : fromName,
                         Status = '3', Incoming = false, MessageDate = System.now()));
                     leadOf.put(key, leadId);
+                    if (oppIds != null && i < oppIds.size()) oppOf.put(key, oppIds[i]);
                     toOf.put(key, new List<String>());
                 }
                 // recipients with their role: user / customer (lead) / plain address
@@ -63,40 +69,18 @@ public without sharing class EmailActivityLogger {
             for (String k : byKey.keySet()) toOf.put(k, who.lines(k));
             for (String k : byKey.keySet()) byKey.get(k).ToAddress = String.join(toOf.get(k), '; ').abbreviate(4000);
 
-            // Salesforce links an email to a lead only when the lead has an email address:
-            // those get the email itself, the others a completed Email activity with the same text.
-            Set<Id> withEmail = new Set<Id>();
-            for (Lead l : [SELECT Id FROM Lead WHERE Id IN :new Set<Id>(leadOf.values()) AND Email != null WITH SYSTEM_MODE]) withEmail.add(l.Id);
-            List<String> keys = new List<String>();
-            List<EmailMessage> msgs = new List<EmailMessage>();
-            List<Task> tasks = new List<Task>();
+            // one Activity Log (type Email) per lead + subject on the lead's Activity tab
+            List<Activity_Log__c> rows = new List<Activity_Log__c>();
             for (String k : byKey.keySet()) {
                 EmailMessage em = byKey.get(k);
-                if (withEmail.contains(leadOf.get(k))) { keys.add(k); msgs.add(em); continue; }
                 String text = String.isNotBlank(em.TextBody) ? em.TextBody
                             : (em.HtmlBody == null ? '' : em.HtmlBody.replaceAll('<br\\s*/?>', '\n').replaceAll('</(p|div|tr|li)>', '\n').stripHtmlTags());
-                tasks.add(emailTask(leadOf.get(k), em.Subject, em.ToAddress, em.FromName, text));
+                Activity_Log__c row = emailLog(leadOf.get(k), em.Subject, em.ToAddress, null, em.FromName, text, em.HtmlBody);
+                row.Opportunity__c = oppOf.get(k);
+                rows.add(row);
             }
-            if (!tasks.isEmpty()) {
-                for (Database.SaveResult r : Database.insert(tasks, false, AccessLevel.SYSTEM_MODE)) {
-                    if (!r.isSuccess()) lastError = 'Task: ' + r.getErrors()[0].getMessage();
-                }
-            }
-            if (msgs.isEmpty()) return;
-            creatingCopies = true;
-            Database.SaveResult[] saved = Database.insert(msgs, false, AccessLevel.SYSTEM_MODE);
-            creatingCopies = false;
-            for (Database.SaveResult r : saved) if (!r.isSuccess()) lastError = 'EmailMessage: ' + r.getErrors()[0].getMessage();
-            List<EmailMessageRelation> rel = new List<EmailMessageRelation>();
-            for (Integer i = 0; i < keys.size(); i++) {
-                if (!saved[i].isSuccess()) continue;
-                rel.add(new EmailMessageRelation(EmailMessageId = msgs[i].Id, RelationId = leadOf.get(keys[i]), RelationType = 'OtherAddress'));
-            }
-            if (!rel.isEmpty()) {
-                for (Database.SaveResult r : Database.insert(rel, false, AccessLevel.SYSTEM_MODE)) {
-                    if (!r.isSuccess()) lastError = 'EmailMessageRelation: ' + r.getErrors()[0].getMessage();
-                }
-            }
+            ActivityLogService.save(rows);
+            if (ActivityLogService.lastError != null) lastError = 'Activity log: ' + ActivityLogService.lastError;
         } catch (Exception e) {
             lastError = e.getMessage();
             System.debug(LoggingLevel.ERROR, 'Email activity log failed: ' + e.getMessage());
@@ -230,17 +214,23 @@ public without sharing class EmailActivityLogger {
     }
 
     /**
-     * Completed Email activity on the lead. The timeline shows only a task's date, so the
-     * sent date and time go in the subject and the first line (format from Custom Labels).
+     * Email row (Activity Log, type Email) on the lead. The sent date and time go in the
+     * subject and the first line (format from Custom Labels).
      */
-    @TestVisible
-    private static Task emailTask(Id leadId, String subject, String toAddress, String fromName, String text) {
+    public static Activity_Log__c emailLog(Id leadId, String subject, String toAddress, String fromName, String text) {
+        return emailLog(leadId, subject, toAddress, null, fromName, text, null);
+    }
+
+    /** Same, with Cc and the HTML body, so the row opens as the email was sent. */
+    public static Activity_Log__c emailLog(Id leadId, String subject, String toAddress, String ccAddress, String fromName,
+                                           String text, String html) {
         String sentAt = System.now().format(Label.Email_Activity_Time_Format, LeadSlaService.timeZoneFor(new User()));
         String title = String.format(Label.Email_Activity_Subject, new List<Object>{ subject == null ? '' : subject, sentAt });
-        return new Task(WhoId = leadId, Subject = title.abbreviate(255), TaskSubtype = 'Email',
-            Status = 'Completed', Priority = 'Normal', ActivityDate = Date.today(),
-            Description = (String.format(Label.Email_Activity_Sent_On, new List<Object>{ sentAt })
-                + '\nTo: ' + toAddress + '\nFrom: ' + fromName + '\n\n' + (text == null ? '' : text)).abbreviate(32000));
+        Activity_Log__c a = ActivityLogService.row(leadId, ActivityLogService.EMAIL, title,
+            String.format(Label.Email_Activity_Sent_On, new List<Object>{ sentAt })
+                + '\nTo: ' + toAddress + (String.isBlank(ccAddress) ? '' : '\nCc: ' + ccAddress)
+                + '\nFrom: ' + fromName + '\n\n' + (text == null ? '' : text), null);
+        return ActivityLogService.mail(a, fromName, toAddress, ccAddress, html, text);
     }
 
     public static void linkToLead(List<EmailMessage> emails) {
@@ -264,15 +254,12 @@ public without sharing class EmailActivityLogger {
             }
             if (leadOfRecord.isEmpty()) return;
             Set<Id> leadIds = new Set<Id>(leadOfRecord.values());
-            Set<Id> withEmail = new Set<Id>();
-            for (Lead l : [SELECT Id FROM Lead WHERE Id IN :leadIds AND Email != null WITH SYSTEM_MODE]) withEmail.add(l.Id);
             Set<String> already = new Set<String>();
             for (EmailMessageRelation r : [SELECT EmailMessageId, RelationId FROM EmailMessageRelation
                                            WHERE EmailMessageId IN :new Map<Id, EmailMessage>(emails).keySet() AND RelationId IN :leadIds WITH SYSTEM_MODE]) {
                 already.add(r.EmailMessageId + '|' + r.RelationId);
             }
-            List<EmailMessageRelation> rel = new List<EmailMessageRelation>();
-            List<Task> tasks = new List<Task>();
+            List<Activity_Log__c> rows = new List<Activity_Log__c>();
             Recipients who = new Recipients();
             for (EmailMessage e : emails) {
                 Id leadId = e.RelatedToId == null ? null : leadOfRecord.get(e.RelatedToId);
@@ -285,15 +272,12 @@ public without sharing class EmailActivityLogger {
                 if (leadId == null || already.contains(e.Id + '|' + leadId)) continue;
                 List<String> to = who.lines(e.Id);
                 String toAddress = to.isEmpty() ? e.ToAddress : String.join(to, '; ');
-                // The email's own activity belongs to the record (e.g. Site Visit); without Shared
-                // Activities it can not also show on the lead, so the lead gets a copy.
-                {
-                    String text = String.isNotBlank(e.TextBody) ? e.TextBody : (e.HtmlBody == null ? '' : e.HtmlBody.stripHtmlTags());
-                    tasks.add(emailTask(leadId, e.Subject, toAddress, e.FromName, text));
-                }
+                // the email belongs to the record (e.g. Site Visit); the lead gets its own row
+                String text = String.isNotBlank(e.TextBody) ? e.TextBody : (e.HtmlBody == null ? '' : e.HtmlBody.stripHtmlTags());
+                rows.add(emailLog(leadId, e.Subject, toAddress, e.CcAddress, e.FromName, text, e.HtmlBody));
             }
-            if (!rel.isEmpty()) for (Database.SaveResult r : Database.insert(rel, false, AccessLevel.SYSTEM_MODE)) if (!r.isSuccess()) lastError = 'Link: ' + r.getErrors()[0].getMessage();
-            if (!tasks.isEmpty()) for (Database.SaveResult r : Database.insert(tasks, false, AccessLevel.SYSTEM_MODE)) if (!r.isSuccess()) lastError = 'Link task: ' + r.getErrors()[0].getMessage();
+            ActivityLogService.save(rows);
+            if (ActivityLogService.lastError != null) lastError = 'Activity log: ' + ActivityLogService.lastError;
         } catch (Exception ex) {
             lastError = ex.getMessage();
             System.debug(LoggingLevel.ERROR, 'Email lead link failed: ' + ex.getMessage());

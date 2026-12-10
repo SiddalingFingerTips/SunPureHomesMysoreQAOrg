@@ -76,21 +76,11 @@ private class UserWiseDailyReportPdfControllerTest {
 
         // CREATE TASKS
 
-        List<Task> tasks = new List<Task>();
+        List<Activity_Log__c> tasks = new List<Activity_Log__c>();
 
-        tasks.add(new Task(
-            WhoId = leads[0].Id,
-            Subject = 'Call',
-            Sub_Status__c = 'RnR',
-            Status = 'Completed'
-        ));
+        tasks.add(CallLogData.call(leads[0].Id, null, 'RnR', null, null));
 
-        tasks.add(new Task(
-            WhoId = leads[1].Id,
-            Subject = 'Call',
-            Sub_Status__c = 'Follow-Up',
-            Status = 'Completed'
-        ));
+        tasks.add(CallLogData.call(leads[1].Id, null, 'Follow-Up', null, null));
 
         insert tasks;
     }
@@ -195,7 +185,7 @@ private class UserWiseDailyReportPdfControllerTest {
     @isTest
     static void testNoLeads() {
 
-        delete [SELECT Id FROM Task];
+        delete [SELECT Id FROM Activity_Log__c WHERE Type__c = :CallLogData.CALL];
         delete [SELECT Id FROM Lead];
 
         Test.startTest();

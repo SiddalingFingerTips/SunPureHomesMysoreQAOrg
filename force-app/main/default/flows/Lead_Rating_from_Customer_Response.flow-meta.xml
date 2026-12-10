@@ -155,7 +155,7 @@
             <assignToReference>$Record.Status</assignToReference>
             <operator>Assign</operator>
             <value>
-                <stringValue>Lost</stringValue>
+                <stringValue>Unqualified</stringValue>
             </value>
         </assignmentItems>
         <connector>
@@ -611,28 +611,6 @@
         </defaultConnector>
         <defaultConnectorLabel>No Status change</defaultConnectorLabel>
         <rules>
-            <name>Status_RnR</name>
-            <conditionLogic>1 AND 2</conditionLogic>
-            <conditions>
-                <leftValueReference>$Record.Customer_Response__c</leftValueReference>
-                <operator>EqualTo</operator>
-                <rightValue>
-                    <stringValue>RnR</stringValue>
-                </rightValue>
-            </conditions>
-            <conditions>
-                <leftValueReference>$Record__Prior.Status</leftValueReference>
-                <operator>EqualTo</operator>
-                <rightValue>
-                    <stringValue>New</stringValue>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>Set_Status_Contacted</targetReference>
-            </connector>
-            <label>Contacted (RnR)</label>
-        </rules>
-        <rules>
             <name>Status_Follow_Up</name>
             <conditionLogic>1 AND 2</conditionLogic>
             <conditions>
@@ -808,7 +786,7 @@
             <label>Site Visit Completed</label>
         </rules>
     </decisions>
-    <description>Lead Rating and Status follow the Customer Response (BRD 5.4). Rating: Interested In Site Visit / Interested in Revisit / Direct Purchase = Hot, Follow-Up = Warm (never downgrades an Interested lead), RnR = Cold (New leads only), Not Interested = Lost, Invalid Lead = Disqualified, no response = Open (set on create, when the response changes or when Rating is blank). Status, when the response is new or changed and the Lead is not qualified: never moves backward in the path (New, Contacted, Follow-Up, Interested; a Lost / Unqualified lead may reopen): RnR = Contacted for a New lead (with or without a follow-up; it stays Contacted), Follow-Up = Contacted, Interested In Site Visit = Interested, Not Interested = Lost, Invalid Lead = Unqualified (the Lost/Unqualified Reason rule still applies); Direct Purchase leaves the status to the call popup (LeadCallOutcomeService qualifies the Lead and creates its Opportunity). A Contacted Lead moves to Follow-Up once a Planned Follow-Up record exists (a Next Follow-Up Date typed on the Lead is not enough). Status moves from the Lead path, Edit or API are checked: Follow-Up needs a Planned Follow-Up record, Site Visit Scheduled a scheduled visit, Site Visit Completed a completed visit. Change the mapping here in Flow Builder.</description>
+    <description>Lead Rating and Status follow the Customer Response (BRD 5.4). Rating: Interested In Site Visit / Interested in Revisit / Direct Purchase = Hot, Follow-Up = Warm (never downgrades an Interested lead), RnR = Cold (New leads only), Not Interested = Lost, Invalid Lead = Disqualified, no response = Open (set on create, when the response changes or when Rating is blank). Status, when the response is new or changed and the Lead is not qualified: never moves backward in the path (New, Contacted, Follow-Up, Interested; a Lost / Unqualified lead may reopen): RnR = Contacted for a New lead (with or without a follow-up; it stays Contacted), Follow-Up = Contacted, Interested In Site Visit = Interested, Not Interested = Unqualified (no Lost status), Invalid Lead = Unqualified (the Lost/Unqualified Reason rule still applies); Direct Purchase leaves the status to the call popup (LeadCallOutcomeService qualifies the Lead and creates its Opportunity). A Contacted Lead moves to Follow-Up once a Planned Follow-Up record exists (a Next Follow-Up Date typed on the Lead is not enough). Status moves from the Lead path, Edit or API are checked: Follow-Up needs a Planned Follow-Up record, Site Visit Scheduled a scheduled visit, Site Visit Completed a completed visit. Change the mapping here in Flow Builder.</description>
     <environments>Default</environments>
     <formulas>
         <description>Before save on create the record has no Id yet.</description>

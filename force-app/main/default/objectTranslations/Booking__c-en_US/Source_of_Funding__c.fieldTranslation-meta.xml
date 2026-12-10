@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label><!-- Source of Funding --></label>
+    <name>Source_of_Funding__c</name>
+    <picklistValues>
+        <masterLabel>Bank Loan</masterLabel>
+        <translation><!-- Bank Loan --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Self Funding</masterLabel>
+        <translation><!-- Self Funding --></translation>
+    </picklistValues>
+</CustomFieldTranslation>

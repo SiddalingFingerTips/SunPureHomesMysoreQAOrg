@@ -1,0 +1,326 @@
+<apex:page controller="ReceiptController"
+           showHeader="false"
+           sidebar="false"
+           standardStylesheets="false"
+           applyBodyTag="false"
+           renderAs="pdf">
+<html lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Receipt &amp; Acknowledgement</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            font-size: 13px;
+            color: #000;
+            background: #fff;
+        }
+
+        .page-wrapper {
+             width: 100%;
+             max-width: 700px;
+            margin: 0 auto;
+            padding: 30px 40px 40px 40px;
+            border: 1px solid #ccc;
+            background: #fff;
+        }
+
+        /* ── HEADER ───────────────────────────────────────────────── */
+        .header-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+.header-left {
+    text-align: center;
+    vertical-align: middle;
+    width: 80%;
+}
+        .header-left .company-name {
+            font-size: 15px;
+            font-weight: bold;
+        }
+        .header-left .company-address {
+            font-size: 12px;
+            color: #333;
+            margin-top: 4px;
+            line-height: 1.5;
+        }
+        .header-right {
+    text-align: right;
+    vertical-align: top;
+    width: 20%;
+}
+
+.header-right img {
+    width: 90px;
+    display: block;
+    margin-left: auto; /* pushes to right corner */
+}
+
+        .divider {
+            border: none;
+            border-top: 2px solid #000;
+            margin: 12px 0 18px 0;
+        }
+
+        /* ── RECEIPT TITLE ────────────────────────────────────────── */
+        .receipt-title {
+    font-size: 14px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    text-decoration: underline;
+}
+
+        /* ── DETAILS TABLE ────────────────────────────────────────── */
+        .details-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 6px;
+        }
+        .details-table td {
+            padding: 4px 0;
+            vertical-align: top;
+            line-height: 1.6;
+        }
+        .label-col {
+            font-weight: bold;
+            white-space: nowrap;
+            width: 200px;
+        }
+        .colon-col {
+            width: 12px;
+            font-weight: bold;
+        }
+        .value-col {
+            padding-left: 4px;
+        }
+
+        /* ── AMOUNT LINE ──────────────────────────────────────────── */
+        .amount-line {
+            margin: 10px 0 6px 0;
+            line-height: 1.7;
+        }
+        .amount-line b {
+            font-weight: bold;
+        }
+
+        /* ── APPLICANT LIST ───────────────────────────────────────── */
+        .applicant-list {
+            list-style: decimal;
+            padding-left: 28px;
+            margin: 6px 0 10px 0;
+        }
+        .applicant-list li {
+            margin-bottom: 6px;
+            line-height: 1.6;
+        }
+        .applicant-list li b {
+            font-weight: bold;
+        }
+        .aadhaar-line {
+            padding-left: 2px;
+            font-size: 12.5px;
+            color: #111;
+        }
+
+        /* ── TRANSACTION SECTION ──────────────────────────────────── */
+        .txn-section {
+            margin-top: 4px;
+        }
+
+        /* ── PARAGRAPH SECTION ────────────────────────────────────── */
+        .para-section {
+            margin-top: 20px;
+            line-height: 1.8;
+            text-align: justify;
+        }
+        .para-section p {
+            margin-bottom: 14px;
+        }
+        .para-section p:last-child {
+            font-style: italic;
+        }
+
+        /* ── SIGNATURE ────────────────────────────────────────────── */
+        .signature-section {
+            margin-top: 60px;
+        }
+        .signature-section .sd {
+            font-weight: normal;
+            margin-bottom: 4px;
+        }
+        .signature-section .sig-name {
+            font-weight: bold;
+            margin-bottom: 2px;
+        }
+        .signature-section .sig-address {
+            line-height: 1.7;
+            text-decoration: underline;
+        }
+        .page-wrapper {
+    page-break-inside: avoid;
+}
+        @page {
+    size: A4;
+    margin: 20mm;
+}
+
+        @media print {
+            body { margin: 0; }
+            .page-wrapper {
+                border: none;
+                margin: 0;
+                width: 100%;
+                padding: 20px 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="page-wrapper">
+
+    <!-- ── HEADER ── -->
+    <table class="header-table">
+        <tr>
+            <td class="header-left">
+                <div class="company-name">MK Infra Holdings Private Limited</div>
+                <div class="company-address">
+                    No.389, Mysore Bangalore Road., Kaveri Layout, Srirangatna,<br/>
+                    Mandya, KARNATAKA - 571438.
+                </div>
+            </td>
+            <td class="header-right">
+                <apex:image value="{!URLFOR($Resource.SunpureLogo)}" width="200"/>
+            </td>
+        </tr>
+    </table>
+
+    <hr class="divider"/>
+
+    <!-- ── TITLE ── -->
+    <table style="width:100%; margin-bottom:18px;">
+    <tr>
+        <td style="text-align:center;">
+            <div class="receipt-title">
+                RECEIPT &amp; ACKNOWLEDGEMENT
+            </div>
+        </td>
+    </tr>
+</table>
+
+    <!-- ── RECEIPT NO & DATE ── -->
+    <table class="details-table">
+        <tr>
+            <td class="label-col"><b>Receipt No.</b></td>
+            <td class="colon-col"><b>:</b></td>
+            <td class="value-col">
+                <apex:outputText value="{!receipt.DD_Cheque_Transfer_No__c}" rendered="{!receipt.DD_Cheque_Transfer_No__c != null}"/>
+                <apex:outputText value="—" rendered="{!receipt.DD_Cheque_Transfer_No__c == null}"/>
+            </td>
+        </tr>
+        <tr>
+            <td class="label-col"><b>Date</b></td>
+            <td class="colon-col"><b>:</b></td>
+            <td class="value-col">
+                <apex:outputText value="{0, date, dd-MM-yyyy}">
+                    <apex:param value="{!todayDate}"/>
+                </apex:outputText>
+            </td>
+        </tr>
+    </table>
+
+    <!-- ── AMOUNT LINE ── -->
+    <div class="amount-line">
+        Received with thanks a sum of <b>{!formattedAmount} {!amountInWords}</b> from the following purchasers:
+    </div>
+
+    <!-- ── APPLICANT LIST ── -->
+    <ol class="applicant-list">
+        <!-- First Applicant -->
+        <apex:outputPanel rendered="{!firstApplicantName != ''}">
+        <li>
+            <b>{!firstApplicantName},</b><br/>
+            <span class="aadhaar-line">Aadhaar No.: **** **** <apex:outputText value="{!RIGHT(firstApplicantAadhaar, 4)}"/></span>
+        </li>
+        </apex:outputPanel>
+        <!-- Second Applicant -->
+        <apex:outputPanel rendered="{!secondApplicantName != ''}">
+        <li>
+            <b>{!secondApplicantName},</b><br/>
+            <span class="aadhaar-line">Aadhaar No.: **** **** <apex:outputText value="{!RIGHT(secondApplicantAadhaar, 4)}"/></span>
+        </li>
+        </apex:outputPanel>
+    </ol>
+
+    <!-- ── MODE & TRANSACTION ── -->
+    <table class="details-table txn-section">
+        <tr>
+            <td class="label-col"><b>Mode of Receipt</b></td>
+            <td class="colon-col"><b>:</b></td>
+            <td class="value-col">
+                <apex:outputText value="{!receipt.Mode_of_Payment__c}" rendered="{!receipt.Mode_of_Payment__c != null}"/>
+                <apex:outputText value="—" rendered="{!receipt.Mode_of_Payment__c == null}"/>
+            </td>
+        </tr>
+        <tr>
+            <td class="label-col"><b>Transaction Reference</b></td>
+            <td class="colon-col"><b>:</b></td>
+            <td class="value-col">
+                <apex:outputText value="{!receipt.Transaction_No__c}" rendered="{!receipt.Transaction_No__c != null}"/>
+                <apex:outputText value="—" rendered="{!receipt.Transaction_No__c == null}"/>
+            </td>
+        </tr>
+        <tr>
+            <td class="label-col"><b>Date of Transaction</b></td>
+            <td class="colon-col"><b>:</b></td>
+            <td class="value-col">
+                <apex:outputText rendered="{!receipt.Deposit_Date__c != null}">
+                    <apex:outputText value="{0, date, dd-MM-yyyy}">
+                        <apex:param value="{!receipt.Deposit_Date__c}"/>
+                    </apex:outputText>
+                </apex:outputText>
+                <apex:outputText value="—" rendered="{!receipt.Deposit_Date__c == null}"/>
+            </td>
+        </tr>
+    </table>
+
+    <!-- ── PARAGRAPHS ── -->
+    <div class="para-section">
+        <p>
+            The above amount has been received as <b>advance / booking amount</b> in connection with
+            the proposed purchase of a residential plot no <b>{!plotFloor}</b> in the project
+            <b>"{!projectName}"</b>, subject to execution of a detailed Sale Agreement and
+            fulfilment of agreed terms and conditions.
+        </p>
+        <p>
+            <i>This receipt is issued purely as an <b>acknowledgement of receipt of money</b> and shall
+            not, by itself, be construed as creating any right, title, interest, or claim in respect of the
+            said property.</i>
+        </p>
+    </div>
+
+    <!-- ── SIGNATURE ── -->
+    <div class="signature-section">
+        <div class="sd">Sd/-</div>
+        <div class="sig-name">M K Infra Holdings Pvt Ltd.,</div>
+        <div class="sig-address">
+            #389, M. B. Road, Kaveri Layout, Srirangatna – 571 438<br/>
+            Mandya District, Karnataka – INDIA.
+        </div>
+    </div>
+
+</div>
+
+</body>
+</html>
+</apex:page>

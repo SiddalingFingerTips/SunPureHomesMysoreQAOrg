@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label><!-- This booking is for --></label>
+    <name>This_booking_is_for__c</name>
+    <picklistValues>
+        <masterLabel>Investment</masterLabel>
+        <translation><!-- Investment --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Own Use</masterLabel>
+        <translation><!-- Own Use --></translation>
+    </picklistValues>
+</CustomFieldTranslation>

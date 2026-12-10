@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomNotificationType xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customNotifTypeName>Quote Hold Expired</customNotifTypeName>
+    <description>Admin alert: a quote passed its unit hold period without a booking; the unit is Available again.</description>
+    <desktop>true</desktop>
+    <masterLabel>Quote Hold Expired</masterLabel>
+    <mobile>true</mobile>
+    <slack>false</slack>
+</CustomNotificationType>

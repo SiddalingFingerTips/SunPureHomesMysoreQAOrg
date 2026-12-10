@@ -1,0 +1,336 @@
+<apex:page controller="NOCFormController" renderAs="pdf" applyBodyTag="false" applyHtmlTag="false" showHeader="false" sidebar="false">
+<html>
+<head>
+    <style>
+        @page {
+            size: A4;
+            margin: 70px 65px 70px 65px;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            font-size: 13px;
+            color: #000;
+            margin: 0;
+            padding: 0;
+        }
+        .ref-table {
+            width: 100%;
+            margin-bottom: 20px;
+        }
+        .ref-table td {
+            font-weight: bold;
+            font-size: 13px;
+        }
+        .address-block {
+            margin-bottom: 18px;
+            line-height: 1.8;
+            font-size: 13px;
+        }
+        .subject {
+            font-weight: bold;
+            margin-bottom: 4px;
+            font-size: 13px;
+        }
+        .dear {
+            margin-bottom: 10px;
+            font-size: 13px;
+        }
+        .body-text {
+            margin-bottom: 10px;
+            line-height: 1.7;
+            font-size: 13px;
+        }
+        .bold {
+            font-weight: bold;
+        }
+        ol {
+            margin: 0;
+            padding-left: 22px;
+        }
+        ol li {
+            margin-bottom: 12px;
+            line-height: 1.8;
+            font-size: 13px;
+            text-align: justify;
+        }
+        .property-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 8px;
+            margin-bottom: 2px;
+        }
+        .property-table td {
+            border: 1px solid #000;
+            padding: 7px 12px;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+        .property-table td:first-child {
+            font-weight: bold;
+            width: 38%;
+        }
+        .page-number {
+            text-align: center;
+            margin-top: 40px;
+            font-size: 13px;
+        }
+        .page2 {
+            page-break-before: always;
+        }
+        .page3 {
+            page-break-before: always;
+        }
+        .num-item {
+            display: table;
+            width: 100%;
+            margin-bottom: 20px;
+        }
+        .num-item .num {
+            display: table-cell;
+            width: 26px;
+            vertical-align: top;
+            font-size: 13px;
+            line-height: 1.8;
+            text-align: left;
+        }
+        .num-item .num-text {
+            display: table-cell;
+            vertical-align: top;
+            font-size: 13px;
+            line-height: 1.8;
+            text-align: justify;
+        }
+        /* Page 3 bank details table */
+        .bank-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            margin-bottom: 24px;
+        }
+        .bank-table td {
+            border: 1px solid #000;
+            padding: 8px 12px;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+        .bank-table td:first-child {
+            font-weight: bold;
+            width: 38%;
+        }
+        .sign-block {
+            margin-top: 36px;
+            font-size: 13px;
+            line-height: 2.0;
+        }
+        .sign-line {
+            margin-top: 50px;
+            font-size: 13px;
+            line-height: 1.8;
+        }
+        .dotted-line {
+            border-bottom: 1px dashed #000;
+            width: 220px;
+            margin-bottom: 4px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== PAGE 1 ===== -->
+    <table class="ref-table">
+        <tr>
+            <td><b>REF: MKIHPL/SH/V4/<apex:outputText value="{!booking.Unit_No__c}"/>/NOC</b></td>
+            <td style="text-align:right;"><b>DT: <apex:outputText value="{0,date,dd/MM/yyyy}"><apex:param value="{!TODAY()}"/></apex:outputText></b></td>
+        </tr>
+    </table>
+
+    <div class="address-block">
+        The Branch Manager<br/>
+        <apex:outputText value="{!receipt.Bank_Name__c}"/><br/>
+        <apex:outputText value="{!receipt.Branch__c}"/>
+    </div>
+
+    <div class="subject">Sub: Builder NOC</div>
+    <div class="dear">Dear Sir,</div>
+
+    <div class="body-text">
+        We <span class="bold">{!projectName}</span>, hereby certify that:
+    </div>
+
+    <ol>
+        <li>
+            We have transferable rights to the property described below, which has been
+            allotted by us to <span class="bold"><apex:outputText value="{!booking.Full_Name_secondbookingform__c}"/></span> herein
+            after referred to as "the Purchaser", subject to the due and proper performance
+            and compliances of all the terms and conditions of the Agreement dated&#160;<apex:outputText value="{0,date,dd/MM/yyyy}"><apex:param value="{!TODAY()}"/></apex:outputText>______
+        </li>
+        <li>
+            <span class="bold">Description of the property:</span>
+            <table class="property-table">
+                <tr>
+                    <td>APARTMENT NO.</td>
+                    <td><apex:outputText value="{!booking.Unit_No__c}"/></td>
+                </tr>
+                <tr>
+                    <td>FLOOR</td>
+                    <td><apex:outputText value="{!booking.Floor__c}"/></td>
+                </tr>
+                <tr>
+                    <td>SUPER BUILT UP AREA</td>
+                    <td><apex:outputText value="{!booking.Super_Built_up_Area__c}"/> Square Feet</td>
+                </tr>
+                <tr>
+                    <td>BUILDING NAME</td>
+                    <td>&#8220;<apex:outputText value="{!projectName}"/>&#8221;</td>
+                </tr>
+                <tr>
+                    <td>LOCALITY NAME</td>
+                    <td>
+                        <apex:outputText value="{!booking.Address_Line_1__c}"/>,
+                        <apex:outputText value="{!booking.Address_Line_2__c}"/>,
+                        <apex:outputText value="{!booking.Address_Line_3__c}"/>
+                    </td>
+                </tr>
+                <tr>
+                    <td>CITY NAME</td>
+                    <td><apex:outputText value="{!booking.City_Town__c}"/></td>
+                </tr>
+                <tr>
+                    <td>PINCODE</td>
+                    <td><apex:outputText value="{!booking.PIN__c}"/></td>
+                </tr>
+            </table>
+        </li>
+        <li>
+            That the total consideration for this transaction is of <span class="bold">Rs. <apex:outputText value="{!receipt.Amount__c}"/> /-</span>
+            (<apex:outputText value="{!amountInWords}"/>) towards sale document
+        </li>
+        <li>
+            The title of the property described above is clear, marketable and free from all
+            encumbrances and doubts.
+        </li>
+    </ol>
+
+    <div class="page-number">1</div>
+
+    <!-- ===== PAGE 2 ===== -->
+    <div class="page2">
+        <div class="num-item">
+            <div class="num">5.</div>
+            <div class="num-text">
+                We confirm that we have no objection whatsoever to the said purchasers, at their
+                own costs, charges, risks and consequences mortgaging the said property to
+                <apex:outputText value="{!receipt.Bank_Name__c}"/>
+                (herein after referred to as &#8220;The Bank&#8221;) as security for the amount advanced
+                by the Bank to them subject to the due and proper performance and compliances of
+                all the terms and conditions of the sale document by the said purchasers.
+            </div>
+        </div>
+
+        <div class="num-item">
+            <div class="num">6.</div>
+            <div class="num-text">
+                We have borrowed from <span class="bold">NOT BORROWED</span> whose NOC for the transaction is
+                enclosed herewith / We have not borrowed from any financial institution for the
+                purchase / development of the property and have not created and will not create
+                any encumbrances on the property allotted to the said purchasers during the
+                currency of the loan sanctioned / to be sanctioned by the Bank to them subject to
+                the due and proper performance and compliances of all the terms and conditions of
+                the Sale document by the said purchasers.
+            </div>
+        </div>
+
+        <div class="num-item">
+            <div class="num">7.</div>
+            <div class="num-text">
+                After creation of proper charge / mortgage and after receipt of the copies there of
+                and after receipt of proper nomination in favour of the Bank, from the said
+                purchasers, we are agreeable to accept <apex:outputText value="{!receipt.Bank_Name__c}"/> as a nominee of the above named
+                purchaser for the property described above and once the nomination favouring the
+                Bank has been registered and advice sent to the Bank of having done so, we note not
+                to change the same without the written NOC of the Bank.
+            </div>
+        </div>
+
+        <div class="num-item">
+            <div class="num">8.</div>
+            <div class="num-text">
+                After creation of charge/mortgage and after receipt of the copies thereof and after
+                receipt of the proper nomination in favour of the Bank, from the above named
+                purchaser, we undertake to inform the society about the Bank&#39;s charge on the said
+                flat as and when the society is formed.
+            </div>
+        </div>
+
+        <div class="page-number">2</div>
+    </div>
+
+    <!-- ===== PAGE 3 ===== -->
+    <div class="page3">
+
+        <!-- Point 9 -->
+        <div class="num-item">
+            <div class="num">9.</div>
+            <div class="num-text">
+                Please note that the payment for this transaction should be made by crossed
+                cheque/transfer of funds favoring:
+                <table class="bank-table">
+                    <tr>
+                        <td>NAME OF THE A/C</td>
+                        <td><apex:outputText value="{!projectName}"/></td>
+                    </tr>
+                    <tr>
+                        <td>NAME OF THE BANK</td>
+                        <td><apex:outputText value="{!receipt.Bank_Name__c}"/></td>
+                    </tr>
+                    <tr>
+                        <td>A/C NO.</td>
+                        <td><apex:outputText value="{!booking.Account_No__c}"/></td>
+                    </tr>
+                    <tr>
+                        <td>IFSC CODE</td>
+                        <td><apex:outputText value="{!booking.IFSC_Code__c}"/></td>
+                    </tr>
+                    <tr>
+                        <td>BRANCH</td>
+                        <td><apex:outputText value="{!receipt.Branch__c}"/></td>
+                    </tr>
+                    <tr>
+                        <td>ADDRESS</td>
+                        <td><apex:outputText value="{!booking.City_Town__c}"/> - <apex:outputText value="{!booking.PIN__c}"/></td>
+                    </tr>
+                    <tr>
+                        <td>PURPOSE OF REMITTANCE</td>
+                        <td>PURCHASE OF IMMOVABLE PROPERTY</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- Point 10 -->
+        <div class="num-item">
+            <div class="num">10.</div>
+            <div class="num-text">
+                In case of cancellation of the sale-agreement for any reason, We shall refund the
+                amount by crossed cheque favouring the Bank A/c <span class="bold"><apex:outputText value="{!booking.Full_Name_secondbookingform__c}"/></span> and
+                forward the same to you directly.
+            </div>
+        </div>
+
+        <!-- Sign off -->
+        <div class="sign-block">
+            Yours faithfully,<br/><br/>
+            Authorised Signatory,
+        </div>
+
+        <div class="sign-line">
+            <div class="dotted-line"></div>
+            DATE : <apex:outputText value="{0,date,dd-MM-yyyy}"><apex:param value="{!TODAY()}"/></apex:outputText>
+        </div>
+
+        <div class="page-number">3</div>
+    </div>
+
+</body>
+</html>
+</apex:page>

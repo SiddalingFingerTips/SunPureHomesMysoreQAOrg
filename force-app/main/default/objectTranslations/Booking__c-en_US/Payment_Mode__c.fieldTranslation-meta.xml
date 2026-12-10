@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label><!-- Payment Mode --></label>
+    <name>Payment_Mode__c</name>
+    <picklistValues>
+        <masterLabel>Cheque</masterLabel>
+        <translation><!-- Cheque --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Credit Card</masterLabel>
+        <translation><!-- Credit Card --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>DD</masterLabel>
+        <translation><!-- DD --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Debit Card</masterLabel>
+        <translation><!-- Debit Card --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>IMPS</masterLabel>
+        <translation><!-- IMPS --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Net Banking</masterLabel>
+        <translation><!-- Net Banking --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>RTGS</masterLabel>
+        <translation><!-- RTGS --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>UPI</masterLabel>
+        <translation><!-- UPI --></translation>
+    </picklistValues>
+</CustomFieldTranslation>

@@ -1,0 +1,210 @@
+:host {
+    --border: #e2e5ec;
+}
+
+.tracker-wrapper {
+    font-family: -apple-system, "Salesforce Sans", Arial, sans-serif;
+    margin-top: 24px;
+}
+
+.tracker-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 14px 18px;
+    margin-bottom: 12px;
+    background: linear-gradient(135deg, #ffffff, #f4f6fb);
+    border: 1px solid var(--border);
+    border-radius: 10px 10px 0 0;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.header-icon {
+    background: #eef0fd;
+    border-radius: 8px;
+    padding: 4px;
+}
+
+.header-title {
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: #16214a;
+}
+
+.header-subtitle {
+    font-size: 0.75rem;
+    color: #6b7280;
+    margin-top: 2px;
+}
+
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.month-picker,
+.year-picker {
+    width: 128px;
+}
+
+.table-card {
+    position: relative;
+    border: 1px solid var(--border);
+    border-radius: 0 0 10px 10px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.loading-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(255, 255, 255, 0.6);
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* A day-by-day matrix genuinely needs horizontal scroll (30+ date
+   columns can't be squeezed to fit any screen) - but the fixed
+   columns (Project/SR/Unit/Customer/Total) stay pinned on the left
+   as you scroll right, so you never lose context. */
+/* Shows the header + first ~20 data rows without a vertical
+   scrollbar. Any rows beyond that scroll vertically inside this box
+   (header stays pinned via position:sticky below). Horizontal scroll
+   for the date columns still applies as before. Tweak max-height if
+   your row height/font-size changes. */
+.table-wrap {
+    overflow-x: auto;
+    overflow-y: auto;
+    max-height: 660px;
+    max-width: 100%;
+}
+
+.matrix-table {
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 0.75rem;
+    white-space: nowrap;
+}
+
+.matrix-table th,
+.matrix-table td {
+    border-bottom: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    padding: 6px 8px;
+    text-align: left;
+    background: #fff;
+}
+
+.matrix-table thead th {
+    background: #f3f4f8;
+    font-weight: 700;
+    color: #33395c;
+    position: sticky;
+    top: 0;
+    z-index: 3;
+}
+
+.fixed-col {
+    position: sticky;
+    z-index: 2;
+    background: #fff;
+}
+
+/* Pin each fixed column to a running left offset so they stack
+   correctly when scrolling horizontally. Adjust the widths below if
+   your data needs wider columns. */
+th.fixed-col:nth-child(1),
+td.fixed-col:nth-child(1) {
+    left: 0;
+    min-width: 90px;
+}
+th.fixed-col:nth-child(2),
+td.fixed-col:nth-child(2) {
+    left: 90px;
+    min-width: 80px;
+}
+th.fixed-col:nth-child(3),
+td.fixed-col:nth-child(3) {
+    left: 170px;
+    min-width: 90px;
+}
+th.fixed-col:nth-child(4),
+td.fixed-col:nth-child(4) {
+    left: 260px;
+    min-width: 140px;
+}
+th.total-col,
+td.total-col {
+    left: 400px;
+    min-width: 100px;
+    border-right: 2px solid #c7cbe0;
+}
+
+thead th.fixed-col {
+    z-index: 4;
+    background: #f3f4f8;
+}
+
+.day-col {
+    min-width: 56px;
+}
+
+.num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.matrix-table tbody tr:nth-child(even) td:not(.fixed-col) {
+    background-color: #fafbfd;
+}
+
+.matrix-table tbody tr:hover td {
+    background-color: #eef2ff;
+}
+
+.empty-state {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 32px 16px;
+    color: #6b7280;
+    font-size: 0.85rem;
+}
+
+.error-state {
+    padding: 12px 16px;
+    color: #c0392b;
+    font-size: 0.85rem;
+}
+
+.pagination-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    border-top: 1px solid var(--border);
+    background: #f9fafc;
+}
+
+.pagination-label {
+    font-size: 0.75rem;
+    color: #6b7280;
+}
+
+.pagination-controls {
+    display: flex;
+    gap: 8px;
+}

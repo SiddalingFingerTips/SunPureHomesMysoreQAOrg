@@ -73,8 +73,8 @@ public without sharing class LeadCaptureService {
     /**
      * After insert (BRD 4.2 #1): welcome email to the customer of every new lead that has an
      * email and is not a flagged duplicate (an existing customer's repeat enquiry). Template:
-     * Lead SLA Setting.Welcome_Email_Template__c (blank = off). Saved on the lead's Activity
-     * (an Email activity - not counted as lead activity for the SLA) and in Email Log.
+     * Lead SLA Setting.Welcome_Email_Template__c (blank = off). Saved on the lead's Activity tab
+     * (an Email Activity Log - not counted as lead activity for the SLA) and in Email Log.
      */
     public static void onAfterInsert(List<Lead> leads) {
         try {
@@ -89,7 +89,7 @@ public without sharing class LeadCaptureService {
                 Messaging.SingleEmailMessage m = new Messaging.SingleEmailMessage();
                 m.setTemplateId(t[0].Id);
                 m.setTargetObjectId(l.Id);        // the lead (customer) - rendered with its fields
-                m.setSaveAsActivity(true);        // kept on the lead's Activity
+                m.setSaveAsActivity(false);       // no Task: kept on the lead's Activity tab as an Activity Log
                 if (!OrgEmailSender.apply(m)) m.setSenderDisplayName(Label.SV_Sender_Name);
                 mails.add(m);
                 leadIds.add(l.Id);
@@ -98,6 +98,7 @@ public without sharing class LeadCaptureService {
             Messaging.SendEmailResult[] results = Messaging.sendEmail(mails, false);
             for (Messaging.SendEmailResult r : results) if (r.isSuccess()) welcomeSent++;
             EmailLogService.record(mails, leadIds, results, 'Lead welcome', null);
+            ActivityLogService.fromEmails(mails, results);
         } catch (Exception e) {
             System.debug(LoggingLevel.ERROR, 'Welcome email failed: ' + e.getMessage());
         }

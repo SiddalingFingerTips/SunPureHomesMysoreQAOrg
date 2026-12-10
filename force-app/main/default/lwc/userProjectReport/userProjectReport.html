@@ -1,0 +1,63 @@
+<template>
+    <lightning-card title="User Project Report">
+
+        <div class="slds-p-horizontal_medium slds-p-top_small slds-text-align_right">
+            <lightning-button
+                label="Download Excel"
+                icon-name="utility:download"
+                variant="brand"
+                onclick={downloadExcel}>
+            </lightning-button>
+            <lightning-button
+                label="Download PDF"
+                icon-name="utility:pdf"
+                variant="neutral"
+                onclick={downloadPdf}>
+            </lightning-button>
+        </div>
+
+        <div class="slds-p-around_medium slds-scrollable_x">
+            <table class="customTable">
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Status</th>
+                        <template for:each={projects} for:item="proj">
+                            <th key={proj}>{proj}</th>
+                        </template>
+                        <th>Total</th> <!-- Row total header -->
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <template for:each={reportData} for:item="row">
+                        <tr key={row.uniqueKey}>
+                            <td>
+                                <template if:true={row.showUser}>
+                                    <b>{row.userName}</b>
+                                </template>
+                            </td>
+                            <td>{row.metricName}</td>
+                            <template for:each={row.projectValues} for:item="value">
+                                <td key={value.project}>{value.count}</td>
+                            </template>
+                            <td><b>{row.rowTotal}</b></td> <!-- Row total -->
+                        </tr>
+                    </template>
+
+                    <!-- Column totals row -->
+                   <!-- REPLACE this totals row in your template -->
+<tr class="totalsRow">
+    <td><b>Total</b></td>  <!-- User column -->
+    <td></td>              <!-- Status column — ✅ separate td, no colspan -->
+    <template for:each={columnTotals} for:item="col">
+        <td key={col.project}><b>{col.total}</b></td>
+    </template>
+    <td><b>{grandTotal}</b></td>
+</tr>
+                </tbody>
+            </table>
+        </div>
+
+    </lightning-card>
+</template>

@@ -1,0 +1,96 @@
+<template>
+
+    <lightning-card title="My Daily Lead Report">
+
+
+        <div class="slds-p-horizontal_medium slds-p-top_small slds-text-align_right">
+
+            <lightning-button
+                label="Download Excel"
+                icon-name="utility:download"
+                variant="brand"
+                onclick={downloadExcel}>
+            </lightning-button>
+             <lightning-button
+        label="Download PDF"
+        icon-name="utility:pdf_ext"
+        variant="brand"
+        onclick={downloadPdf}>
+    </lightning-button>
+
+        </div>
+
+
+
+        <div class="slds-p-around_medium slds-scrollable_x">
+
+
+            <table class="slds-table slds-table_bordered slds-table_cell-buffer customTable">
+
+
+                <thead>
+
+                    <tr>
+
+                        <th>Date</th>
+
+                        <th>Lead Name</th>
+
+                        <th>Project</th>
+
+                        <th>City</th>
+
+                        <th>Customer Response</th>
+
+
+                    </tr>
+
+
+                </thead>
+
+
+
+                <tbody>
+
+
+                    <template for:each={leadData} for:item="row">
+
+
+                        <tr key={row.leadName}>
+
+
+                            <td>{row.leadDate}</td>
+
+
+                            <td>{row.leadName}</td>
+
+
+                            <td>{row.projectName}</td>
+
+
+                            <td>{row.city}</td>
+
+
+                            <td>{row.customerResponse}</td>
+
+
+
+                        </tr>
+
+
+                    </template>
+
+
+                </tbody>
+
+
+            </table>
+
+
+        </div>
+
+
+    </lightning-card>
+
+
+</template>

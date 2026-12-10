@@ -80,23 +80,10 @@ insert proj;
         // CREATE TASKS
         // =========================================
 
-        Task t1 = new Task(
-            Subject = 'Call',
-            WhoId = l1.Id,
-            Sub_Status__c = 'RnR',
-            Status = 'Completed',
-            Priority = 'Normal'
-        );
+        Activity_Log__c t1 = CallLogData.call(l1.Id, null, 'RnR', null, null);
+        Activity_Log__c t2 = CallLogData.call(l2.Id, null, 'Poor', null, null);
 
-        Task t2 = new Task(
-            Subject = 'Call',
-            WhoId = l2.Id,
-            Sub_Status__c = 'Poor',
-            Status = 'Completed',
-            Priority = 'Normal'
-        );
-
-        insert new List<Task>{t1, t2};
+        insert new List<Activity_Log__c>{t1, t2};
 
         // =========================================
         // CREATE SITE VISITS

@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>67.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <assignments>
+        <name>Calculate_Amount_Towards_Sales_Deed</name>
+        <label>Calculate Amount Towards Sales Deed</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>$Record.Amount_Towards_Sales_Deed__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>CalculationamountTowardsSalesDeed</elementReference>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <environments>Default</environments>
+    <formulas>
+        <description>Total_Paid_Amount__c - Booking_Amount__c</description>
+        <name>CalculationamountTowardsSalesDeed</name>
+        <dataType>Currency</dataType>
+        <expression>{!$Record.Total_Amount_Paid__c} - {!$Record.Booking_Amount__c}</expression>
+        <scale>2</scale>
+    </formulas>
+    <interviewLabel>Calculate Amount Towards Sales Deed {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Calculate Amount Towards Sales Deed</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordLookups>
+        <name>Get_booking_record</name>
+        <label>Get booking  record</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Calculate_Amount_Towards_Sales_Deed</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Total_Amount_Paid__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.Total_Amount_Paid__c</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>Booking_Amount__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.Booking_Amount__c</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Booking__c</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Get_booking_record</targetReference>
+        </connector>
+        <object>Booking__c</object>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <triggerType>RecordBeforeSave</triggerType>
+    </start>
+    <status>Draft</status>
+</Flow>

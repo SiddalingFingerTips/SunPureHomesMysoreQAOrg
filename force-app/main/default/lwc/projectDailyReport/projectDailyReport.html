@@ -1,0 +1,72 @@
+<template>
+    <lightning-card title="Project Daily Report">
+        <div class="slds-p-horizontal_medium slds-p-top_small slds-text-align_right">
+            <lightning-button
+                label="Download Excel"
+                icon-name="utility:download"
+                variant="brand"
+                onclick={downloadExcel}>
+            </lightning-button>
+            <lightning-button
+                label="Download PDF"
+                icon-name="utility:pdf"
+                variant="neutral"
+                onclick={downloadPdf}>
+            </lightning-button>
+        </div>
+        <div class="slds-p-around_medium slds-scrollable_x">
+            <table class="slds-table slds-table_bordered slds-table_cell-buffer customTable">
+                <thead>
+                    <tr>
+                        <th>Month / Date</th>
+                        <th>Project</th>
+                        <th>All Leads</th>
+                        <th>RNR</th>
+                        <th>Poor / junk</th>
+                        <th>Follow-Up</th>
+                        <th>Interested In Site Visit</th>
+                        <th>Not interested</th>
+                        <th>Not Called</th>
+                        <th>Interested</th>
+                        <th>Site Visit scheduled (New Leads)</th>
+                        <th>SV Done Today</th>
+                        <th>Lost (opportunity lost - after site visit)</th>
+                        <th>Closures today</th>
+                        <th>Closures during the week</th>
+                        <th>Closures expd during the month</th>
+                        <th>Target for the month</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <template for:each={reportData} for:item="row">
+                        <tr key={row.projectName}>
+                            <td>
+                                <template if:true={row.isTotal}>-</template>
+                                <template if:false={row.isTotal}>{row.reportDate}</template>
+                            </td>
+                            <td>
+                                <template if:true={row.isTotal}><b>{row.projectName}</b></template>
+                                <template if:false={row.isTotal}>{row.projectName}</template>
+                            </td>
+                            <td>{row.totalLeads}</td>
+                            <td>{row.rnr}</td>
+                            <td>{row.poor}</td>
+                            <td>{row.followUp}</td>
+                            <td>{row.interestedInSiteVisit}</td>
+                            <td>{row.notInterested}</td>
+                            <td>{row.notCalled}</td>
+                            <td>{row.interested}</td>
+                            <td>{row.siteVisitScheduled}</td>
+                            <td>{row.siteVisitDone}</td>
+                            <td>{row.lost}</td>
+                            <td>{row.closuresToday}</td>
+                            <td>{row.closuresWeek}</td>
+                            <td>{row.closuresMonth}</td>
+                            <td>{row.targetForMonth}</td>
+                        </tr>
+                    </template>
+                </tbody>
+            </table>
+        </div>
+    </lightning-card>
+</template>

@@ -96,12 +96,8 @@ private class MgmtInventorySectionControllerTest {
         // ---------------------------------------------------------
         // TASK / CALL DISPOSITION
         // ---------------------------------------------------------
-        Task taskRecord = new Task(
-            WhoId = ld.Id,
-            Subject = 'Call',
-            Sub_Status__c = 'RnR',
-            OwnerId = testOwner.Id
-        );
+        Activity_Log__c taskRecord = CallLogData.call(ld.Id, null, 'RnR', null, null);
+        taskRecord.OwnerId = testOwner.Id;
 
         insert taskRecord;
 

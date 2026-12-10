@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <help><!-- Additional feedback or suggestions from the customer. --></help>
+    <label><!-- Additional Feedback / Suggestions --></label>
+    <name>Feedback__c</name>
+</CustomFieldTranslation>

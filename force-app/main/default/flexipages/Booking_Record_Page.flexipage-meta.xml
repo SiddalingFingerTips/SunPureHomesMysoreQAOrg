@@ -3,6 +3,16 @@
     <flexiPageRegions>
         <itemInstances>
             <componentInstance>
+                <componentName>opportunityActivityTimeline</componentName>
+                <identifier>c_opportunityActivityTimeline</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>Facet-colour-timeline</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
                 <componentInstanceProperties>
                     <name>actionNames</name>
                     <valueList>
@@ -78,7 +88,7 @@
                                 <criteria>
                                     <leftValue>{!Record.Stage__c}</leftValue>
                                     <operator>EQUAL</operator>
-                                    <rightValue>Pre Booking Approval</rightValue>
+                                    <rightValue>New</rightValue>
                                 </criteria>
                             </visibilityRule>
                         </valueListItems>
@@ -94,7 +104,7 @@
                                 <criteria>
                                     <leftValue>{!Record.Stage__c}</leftValue>
                                     <operator>NE</operator>
-                                    <rightValue>Pre Booking Approval</rightValue>
+                                    <rightValue>New</rightValue>
                                 </criteria>
                             </visibilityRule>
                         </valueListItems>
@@ -137,6 +147,16 @@
                                     <leftValue>{!$User.Profile.Name}</leftValue>
                                     <operator>EQUAL</operator>
                                     <rightValue>Finance Profile</rightValue>
+                                </criteria>
+                            </visibilityRule>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>Booking__c.Send_Booking_Form_Link</value>
+                            <visibilityRule>
+                                <criteria>
+                                    <leftValue>{!Record.Stage__c}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>Booked</rightValue>
                                 </criteria>
                             </visibilityRule>
                         </valueListItems>
@@ -220,7 +240,7 @@
                                 <criteria>
                                     <leftValue>{!Record.Stage__c}</leftValue>
                                     <operator>EQUAL</operator>
-                                    <rightValue>Finance_Approved</rightValue>
+                                    <rightValue>Booked</rightValue>
                                 </criteria>
                                 <criteria>
                                     <leftValue>{!$User.Profile.Name}</leftValue>
@@ -265,6 +285,20 @@
                 </componentInstanceProperties>
                 <componentName>force:highlightsPanel</componentName>
                 <identifier>force_highlightsPanel</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>hideUpdateButton</name>
+                    <value>true</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>variant</name>
+                    <value>linear</value>
+                </componentInstanceProperties>
+                <componentName>runtime_sales_pathassistant:pathAssistant</componentName>
+                <identifier>runtime_sales_pathassistant_pathAssistant</identifier>
             </componentInstance>
         </itemInstances>
         <mode>Replace</mode>
@@ -552,53 +586,63 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>readonly</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.Cancel_Initiated_By__c</fieldItem>
-                <identifier>RecordCancel_Initiated_By_cField</identifier>
+                <fieldItem>Record.Total_MileStone_Amount__c</fieldItem>
+                <identifier>RecordTotal_MileStone_Amount_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>readonly</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.Cancel_Initiated_Date_Time__c</fieldItem>
-                <identifier>RecordCancel_Initiated_Date_Time_cField</identifier>
+                <fieldItem>Record.Total_MileStone_Paid_Amount__c</fieldItem>
+                <identifier>RecordTotal_MileStone_Paid_Amount_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>readonly</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.Cancellation_Approval_Status__c</fieldItem>
-                <identifier>RecordCancellation_Approval_Status_cField</identifier>
+                <fieldItem>Record.Total_MileStone_Pending_Amount__c</fieldItem>
+                <identifier>RecordTotal_MileStone_Pending_Amount_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>readonly</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.Cancel_Sales_Manager_Remarks__c</fieldItem>
-                <identifier>RecordCancel_Sales_Manager_Remarks_cField</identifier>
+                <fieldItem>Record.Booking_Amount__c</fieldItem>
+                <identifier>RecordBooking_Amount_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>readonly</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.Cancel_Business_Head_Remarks__c</fieldItem>
-                <identifier>RecordCancel_Business_Head_Remarks_cField2</identifier>
+                <fieldItem>Record.Amount_Type__c</fieldItem>
+                <identifier>RecordAmount_Type__cField</identifier>
             </fieldInstance>
         </itemInstances>
-        <name>Facet-db55b7d1-fe96-44b3-a9da-177cb3d164fb</name>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Payment_Mode__c</fieldItem>
+                <identifier>RecordPayment_Mode_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <name>Facet-1496b4ee-177b-4b7b-9f91-88fa4c7faf77</name>
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
@@ -606,43 +650,43 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>readonly</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.Cancel_Finance_DateTime__c</fieldItem>
-                <identifier>RecordCancel_Finance_DateTime_cField</identifier>
+                <fieldItem>Record.Bank_Name_ClubHouse__c</fieldItem>
+                <identifier>RecordBank_Name_ClubHouse_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>readonly</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.Cancel_Finance_Initiated_By__c</fieldItem>
-                <identifier>RecordCancel_Finance_Initiated_By_cField</identifier>
+                <fieldItem>Record.Branch_ClubHouse__c</fieldItem>
+                <identifier>RecordBranch_ClubHouse_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>readonly</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.Finance_Remarks__c</fieldItem>
-                <identifier>RecordFinance_Remarks_cField</identifier>
+                <fieldItem>Record.DD_Cheque_Transfer_No__c</fieldItem>
+                <identifier>RecordDD_Cheque_Transfer_No__cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>readonly</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.Cancellation_Date__c</fieldItem>
-                <identifier>RecordCancellation_Date_cField</identifier>
+                <fieldItem>Record.Challan_No__c</fieldItem>
+                <identifier>RecordChallan_No__cField</identifier>
             </fieldInstance>
         </itemInstances>
-        <name>Facet-3b460e02-4b06-4933-826a-a5a9cb237e48</name>
+        <name>Facet-afffdac3-1086-4cd3-8b6e-57e0b1acc68c</name>
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
@@ -650,23 +694,125 @@
             <componentInstance>
                 <componentInstanceProperties>
                     <name>body</name>
-                    <value>Facet-db55b7d1-fe96-44b3-a9da-177cb3d164fb</value>
+                    <value>Facet-1496b4ee-177b-4b7b-9f91-88fa4c7faf77</value>
                 </componentInstanceProperties>
                 <componentName>flexipage:column</componentName>
-                <identifier>flexipage_column21</identifier>
+                <identifier>flexipage_column25</identifier>
             </componentInstance>
         </itemInstances>
         <itemInstances>
             <componentInstance>
                 <componentInstanceProperties>
                     <name>body</name>
-                    <value>Facet-3b460e02-4b06-4933-826a-a5a9cb237e48</value>
+                    <value>Facet-afffdac3-1086-4cd3-8b6e-57e0b1acc68c</value>
                 </componentInstanceProperties>
                 <componentName>flexipage:column</componentName>
-                <identifier>flexipage_column22</identifier>
+                <identifier>flexipage_column26</identifier>
             </componentInstance>
         </itemInstances>
-        <name>Facet-945a75f3-c385-4e48-a4d6-1f6cd9d20f9a</name>
+        <name>Facet-8de52442-0704-4791-b953-4d2b77f48611</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Goodies_Shared_at_Booking__c</fieldItem>
+                <identifier>RecordGoodies_Shared_at_Booking__cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Booking_Goodies_Type__c</fieldItem>
+                <identifier>RecordBooking_Goodies_Type__cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Handover_Goodies_Type__c</fieldItem>
+                <identifier>RecordHandover_Goodies_Type__cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Handover_Date__c</fieldItem>
+                <identifier>RecordHandover_Date__cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <name>Facet-bffb43f4-8e06-49d2-8b68-13e7fb1929fb</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Booking_Goodies_Date__c</fieldItem>
+                <identifier>RecordBooking_Goodies_Date__cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Goodies_Shared_at_Handover__c</fieldItem>
+                <identifier>RecordGoodies_Shared_at_Handover__cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Pending_Goodies_Status__c</fieldItem>
+                <identifier>RecordPending_Goodies_Status__cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <name>Facet-1fc39bf5-21a4-4694-9e96-f4956b0c7ff1</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-bffb43f4-8e06-49d2-8b68-13e7fb1929fb</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:column</componentName>
+                <identifier>flexipage_column23</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-1fc39bf5-21a4-4694-9e96-f4956b0c7ff1</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:column</componentName>
+                <identifier>flexipage_column24</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>Facet-67ccbda7-4102-4dc4-a427-87a8c4546878</name>
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
@@ -729,128 +875,6 @@
             </componentInstance>
         </itemInstances>
         <name>Facet-f16e8b2c-14e0-4af5-9755-910adb174452</name>
-        <type>Facet</type>
-    </flexiPageRegions>
-    <flexiPageRegions>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Swap_Project__c</fieldItem>
-                <identifier>RecordSwap_Project_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Swap_Block__c</fieldItem>
-                <identifier>RecordSwap_Block_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Swap_Floor__c</fieldItem>
-                <identifier>RecordSwap_Floor_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Swap_Unit__c</fieldItem>
-                <identifier>RecordSwap_Unit_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Swap_Booking__c</fieldItem>
-                <identifier>RecordSwap_Booking_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <name>Facet-324dc556-b93c-4a0f-a495-e48503d770b9</name>
-        <type>Facet</type>
-    </flexiPageRegions>
-    <flexiPageRegions>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Swap_Reason__c</fieldItem>
-                <identifier>RecordSwap_Reason_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Swap_Approval_Status__c</fieldItem>
-                <identifier>RecordSwap_Approval_Status_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Swap_Initiated_By__c</fieldItem>
-                <identifier>RecordSwap_Initiated_By_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Swap_Initiated_Date_Time__c</fieldItem>
-                <identifier>RecordSwap_Initiated_Date_Time_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <name>Facet-b17c3abb-dd16-4496-b2fc-ee4cdffe3ff5</name>
-        <type>Facet</type>
-    </flexiPageRegions>
-    <flexiPageRegions>
-        <itemInstances>
-            <componentInstance>
-                <componentInstanceProperties>
-                    <name>body</name>
-                    <value>Facet-324dc556-b93c-4a0f-a495-e48503d770b9</value>
-                </componentInstanceProperties>
-                <componentName>flexipage:column</componentName>
-                <identifier>flexipage_column13</identifier>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentInstanceProperties>
-                    <name>body</name>
-                    <value>Facet-b17c3abb-dd16-4496-b2fc-ee4cdffe3ff5</value>
-                </componentInstanceProperties>
-                <componentName>flexipage:column</componentName>
-                <identifier>flexipage_column14</identifier>
-            </componentInstance>
-        </itemInstances>
-        <name>Facet-ead167b3-ba98-4e6d-9928-6241906f9d5e</name>
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
@@ -984,6 +1008,16 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Aadhaar_No__c</fieldItem>
                 <identifier>RecordAadhaar_No_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Profession__c</fieldItem>
+                <identifier>RecordProfession_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-2d207fe6-f58b-42fa-8340-219bd0ae89b5</name>
@@ -1148,6 +1182,46 @@
                 <identifier>RecordAddress_cField</identifier>
             </fieldInstance>
         </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Applicant_2_Address_Line_1__c</fieldItem>
+                <identifier>RecordApplicant_2_Address_Line_1_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Applicant_2_Address_Line_2__c</fieldItem>
+                <identifier>RecordApplicant_2_Address_Line_2_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Applicant_2_Address_Line_3__c</fieldItem>
+                <identifier>RecordApplicant_2_Address_Line_3_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Applicant_2_Profession__c</fieldItem>
+                <identifier>RecordApplicant_2_Profession_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
         <name>Facet-958c7a05-1b8f-41eb-b9fe-539d94c11112</name>
         <type>Facet</type>
     </flexiPageRegions>
@@ -1210,6 +1284,56 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.State2__c</fieldItem>
                 <identifier>RecordState2_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Applicant_2_City_Town__c</fieldItem>
+                <identifier>RecordApplicant_2_City_Town_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Applicant_2_District__c</fieldItem>
+                <identifier>RecordApplicant_2_District_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Applicant_2_Country__c</fieldItem>
+                <identifier>RecordApplicant_2_Country_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Applicant_2_PIN__c</fieldItem>
+                <identifier>RecordApplicant_2_PIN_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Applicant_2_Relation__c</fieldItem>
+                <identifier>RecordApplicant_2_Relation_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-beaa8443-080c-42cf-821b-d3c7e54a9979</name>
@@ -1320,6 +1444,46 @@
                 <identifier>RecordAddress_for_Correspondence_cField</identifier>
             </fieldInstance>
         </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Applicant_3_Address_Line_1__c</fieldItem>
+                <identifier>RecordApplicant_3_Address_Line_1_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Applicant_3_Address_Line_2__c</fieldItem>
+                <identifier>RecordApplicant_3_Address_Line_2_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Applicant_3_Address_Line_3__c</fieldItem>
+                <identifier>RecordApplicant_3_Address_Line_3_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Applicant_3_Profession__c</fieldItem>
+                <identifier>RecordApplicant_3_Profession_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
         <name>Facet-70276c4c-d375-42c3-b655-338a718f1095</name>
         <type>Facet</type>
     </flexiPageRegions>
@@ -1382,6 +1546,56 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.State3__c</fieldItem>
                 <identifier>RecordState3_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Applicant_3_City_Town__c</fieldItem>
+                <identifier>RecordApplicant_3_City_Town_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Applicant_3_District__c</fieldItem>
+                <identifier>RecordApplicant_3_District_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Applicant_3_Country__c</fieldItem>
+                <identifier>RecordApplicant_3_Country_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Applicant_3_PIN__c</fieldItem>
+                <identifier>RecordApplicant_3_PIN_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Applicant_3_Relation__c</fieldItem>
+                <identifier>RecordApplicant_3_Relation_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-1967c1a4-7a93-4ebd-8093-e857909bdf9f</name>
@@ -1924,18 +2138,36 @@
             <componentInstance>
                 <componentInstanceProperties>
                     <name>columns</name>
-                    <value>Facet-945a75f3-c385-4e48-a4d6-1f6cd9d20f9a</value>
+                    <value>Facet-8de52442-0704-4791-b953-4d2b77f48611</value>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>horizontalAlignment</name>
-                    <value>true</value>
+                    <value>false</value>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>label</name>
-                    <value>Cancellation Details</value>
+                    <value>Booking Information</value>
                 </componentInstanceProperties>
                 <componentName>flexipage:fieldSection</componentName>
-                <identifier>flexipage_fieldSection11</identifier>
+                <identifier>flexipage_fieldSection13</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>columns</name>
+                    <value>Facet-67ccbda7-4102-4dc4-a427-87a8c4546878</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>horizontalAlignment</name>
+                    <value>false</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>label</name>
+                    <value>Goodies</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:fieldSection</componentName>
+                <identifier>flexipage_fieldSection12</identifier>
             </componentInstance>
         </itemInstances>
         <itemInstances>
@@ -1954,24 +2186,6 @@
                 </componentInstanceProperties>
                 <componentName>flexipage:fieldSection</componentName>
                 <identifier>flexipage_fieldSection14</identifier>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentInstanceProperties>
-                    <name>columns</name>
-                    <value>Facet-ead167b3-ba98-4e6d-9928-6241906f9d5e</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>horizontalAlignment</name>
-                    <value>false</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>label</name>
-                    <value>Swap Approval Details</value>
-                </componentInstanceProperties>
-                <componentName>flexipage:fieldSection</componentName>
-                <identifier>flexipage_fieldSection7</identifier>
             </componentInstance>
         </itemInstances>
         <itemInstances>
@@ -2144,6 +2358,14 @@
         <itemInstances>
             <componentInstance>
                 <componentInstanceProperties>
+                    <name>parentFieldApiName</name>
+                    <value>Booking__c.Id</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>relatedListApiName</name>
+                    <value>Payment_Schedules__r</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
                     <name>relatedListComponentOverride</name>
                     <value>NONE</value>
                 </componentInstanceProperties>
@@ -2155,8 +2377,34 @@
                     <name>showActionBar</name>
                     <value>true</value>
                 </componentInstanceProperties>
-                <componentName>force:relatedListContainer</componentName>
-                <identifier>force_relatedListContainer</identifier>
+                <componentName>force:relatedListSingleContainer</componentName>
+                <identifier>force_relatedListSingleContainer3</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>parentFieldApiName</name>
+                    <value>Booking__c.Id</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>relatedListApiName</name>
+                    <value>Receipts__r</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>relatedListComponentOverride</name>
+                    <value>NONE</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>rowsToDisplay</name>
+                    <value>10</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>showActionBar</name>
+                    <value>true</value>
+                </componentInstanceProperties>
+                <componentName>force:relatedListSingleContainer</componentName>
+                <identifier>force_relatedListSingleContainer4</identifier>
             </componentInstance>
         </itemInstances>
         <mode>Replace</mode>
@@ -2244,6 +2492,146 @@
     </flexiPageRegions>
     <flexiPageRegions>
         <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Cancel_Initiated_By__c</fieldItem>
+                <identifier>RecordCancel_Initiated_By_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Cancel_Initiated_Date_Time__c</fieldItem>
+                <identifier>RecordCancel_Initiated_Date_Time_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Cancellation_Approval_Status__c</fieldItem>
+                <identifier>RecordCancellation_Approval_Status_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Cancel_Sales_Manager_Remarks__c</fieldItem>
+                <identifier>RecordCancel_Sales_Manager_Remarks_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Cancel_Business_Head_Remarks__c</fieldItem>
+                <identifier>RecordCancel_Business_Head_Remarks_cField2</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <name>Facet-db55b7d1-fe96-44b3-a9da-177cb3d164fb</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Cancel_Finance_DateTime__c</fieldItem>
+                <identifier>RecordCancel_Finance_DateTime_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Cancel_Finance_Initiated_By__c</fieldItem>
+                <identifier>RecordCancel_Finance_Initiated_By_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Finance_Remarks__c</fieldItem>
+                <identifier>RecordFinance_Remarks_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Cancellation_Date__c</fieldItem>
+                <identifier>RecordCancellation_Date_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <name>Facet-3b460e02-4b06-4933-826a-a5a9cb237e48</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-db55b7d1-fe96-44b3-a9da-177cb3d164fb</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:column</componentName>
+                <identifier>flexipage_column21</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-3b460e02-4b06-4933-826a-a5a9cb237e48</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:column</componentName>
+                <identifier>flexipage_column22</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>Facet-945a75f3-c385-4e48-a4d6-1f6cd9d20f9a</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>columns</name>
+                    <value>Facet-945a75f3-c385-4e48-a4d6-1f6cd9d20f9a</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>horizontalAlignment</name>
+                    <value>true</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>label</name>
+                    <value>Cancellation Details</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:fieldSection</componentName>
+                <identifier>flexipage_fieldSection11</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
             <componentInstance>
                 <componentInstanceProperties>
                     <name>actionNames</name>
@@ -2313,6 +2701,150 @@
             </componentInstance>
         </itemInstances>
         <name>Facet-62d0ced4-dbdd-4547-bf48-33701a788888</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Swap_Project__c</fieldItem>
+                <identifier>RecordSwap_Project_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Swap_Block__c</fieldItem>
+                <identifier>RecordSwap_Block_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Swap_Floor__c</fieldItem>
+                <identifier>RecordSwap_Floor_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Swap_Unit__c</fieldItem>
+                <identifier>RecordSwap_Unit_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Swap_Booking__c</fieldItem>
+                <identifier>RecordSwap_Booking_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <name>Facet-324dc556-b93c-4a0f-a495-e48503d770b9</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Swap_Reason__c</fieldItem>
+                <identifier>RecordSwap_Reason_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Swap_Approval_Status__c</fieldItem>
+                <identifier>RecordSwap_Approval_Status_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Swap_Initiated_By__c</fieldItem>
+                <identifier>RecordSwap_Initiated_By_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Swap_Initiated_Date_Time__c</fieldItem>
+                <identifier>RecordSwap_Initiated_Date_Time_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <name>Facet-b17c3abb-dd16-4496-b2fc-ee4cdffe3ff5</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-324dc556-b93c-4a0f-a495-e48503d770b9</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:column</componentName>
+                <identifier>flexipage_column13</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-b17c3abb-dd16-4496-b2fc-ee4cdffe3ff5</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:column</componentName>
+                <identifier>flexipage_column14</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>Facet-ead167b3-ba98-4e6d-9928-6241906f9d5e</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>columns</name>
+                    <value>Facet-ead167b3-ba98-4e6d-9928-6241906f9d5e</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>horizontalAlignment</name>
+                    <value>false</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>label</name>
+                    <value>Swap Approval Details</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:fieldSection</componentName>
+                <identifier>flexipage_fieldSection7</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>Facet-0441f1f3-b625-41a9-b3bc-679bbcd9f2a9</name>
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
@@ -2410,6 +2942,20 @@
             <componentInstance>
                 <componentInstanceProperties>
                     <name>body</name>
+                    <value>Facet-0441f1f3-b625-41a9-b3bc-679bbcd9f2a9</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>title</name>
+                    <value>Swapping</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:tab</componentName>
+                <identifier>flexipage_tab4</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
                     <value>Facet-11fc4014-bd43-4e53-9d73-04e705bf9dd3</value>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
@@ -2441,270 +2987,17 @@
     </flexiPageRegions>
     <flexiPageRegions>
         <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Total_MileStone_Amount__c</fieldItem>
-                <identifier>RecordTotal_MileStone_Amount_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Total_MileStone_Paid_Amount__c</fieldItem>
-                <identifier>RecordTotal_MileStone_Paid_Amount_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Total_MileStone_Pending_Amount__c</fieldItem>
-                <identifier>RecordTotal_MileStone_Pending_Amount_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Booking_Amount__c</fieldItem>
-                <identifier>RecordBooking_Amount_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Amount_Type__c</fieldItem>
-                <identifier>RecordAmount_Type__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Payment_Mode__c</fieldItem>
-                <identifier>RecordPayment_Mode_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <name>Facet-1496b4ee-177b-4b7b-9f91-88fa4c7faf77</name>
-        <type>Facet</type>
-    </flexiPageRegions>
-    <flexiPageRegions>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Bank_Name_ClubHouse__c</fieldItem>
-                <identifier>RecordBank_Name_ClubHouse_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Branch_ClubHouse__c</fieldItem>
-                <identifier>RecordBranch_ClubHouse_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.DD_Cheque_Transfer_No__c</fieldItem>
-                <identifier>RecordDD_Cheque_Transfer_No__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Challan_No__c</fieldItem>
-                <identifier>RecordChallan_No__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <name>Facet-afffdac3-1086-4cd3-8b6e-57e0b1acc68c</name>
-        <type>Facet</type>
-    </flexiPageRegions>
-    <flexiPageRegions>
-        <itemInstances>
             <componentInstance>
                 <componentInstanceProperties>
                     <name>body</name>
-                    <value>Facet-1496b4ee-177b-4b7b-9f91-88fa4c7faf77</value>
-                </componentInstanceProperties>
-                <componentName>flexipage:column</componentName>
-                <identifier>flexipage_column25</identifier>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentInstanceProperties>
-                    <name>body</name>
-                    <value>Facet-afffdac3-1086-4cd3-8b6e-57e0b1acc68c</value>
-                </componentInstanceProperties>
-                <componentName>flexipage:column</componentName>
-                <identifier>flexipage_column26</identifier>
-            </componentInstance>
-        </itemInstances>
-        <name>Facet-8de52442-0704-4791-b953-4d2b77f48611</name>
-        <type>Facet</type>
-    </flexiPageRegions>
-    <flexiPageRegions>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Goodies_Shared_at_Booking__c</fieldItem>
-                <identifier>RecordGoodies_Shared_at_Booking__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Booking_Goodies_Type__c</fieldItem>
-                <identifier>RecordBooking_Goodies_Type__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Handover_Goodies_Type__c</fieldItem>
-                <identifier>RecordHandover_Goodies_Type__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Handover_Date__c</fieldItem>
-                <identifier>RecordHandover_Date__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <name>Facet-bffb43f4-8e06-49d2-8b68-13e7fb1929fb</name>
-        <type>Facet</type>
-    </flexiPageRegions>
-    <flexiPageRegions>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Booking_Goodies_Date__c</fieldItem>
-                <identifier>RecordBooking_Goodies_Date__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Goodies_Shared_at_Handover__c</fieldItem>
-                <identifier>RecordGoodies_Shared_at_Handover__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Pending_Goodies_Status__c</fieldItem>
-                <identifier>RecordPending_Goodies_Status__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <name>Facet-1fc39bf5-21a4-4694-9e96-f4956b0c7ff1</name>
-        <type>Facet</type>
-    </flexiPageRegions>
-    <flexiPageRegions>
-        <itemInstances>
-            <componentInstance>
-                <componentInstanceProperties>
-                    <name>body</name>
-                    <value>Facet-bffb43f4-8e06-49d2-8b68-13e7fb1929fb</value>
-                </componentInstanceProperties>
-                <componentName>flexipage:column</componentName>
-                <identifier>flexipage_column23</identifier>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentInstanceProperties>
-                    <name>body</name>
-                    <value>Facet-1fc39bf5-21a4-4694-9e96-f4956b0c7ff1</value>
-                </componentInstanceProperties>
-                <componentName>flexipage:column</componentName>
-                <identifier>flexipage_column24</identifier>
-            </componentInstance>
-        </itemInstances>
-        <name>Facet-67ccbda7-4102-4dc4-a427-87a8c4546878</name>
-        <type>Facet</type>
-    </flexiPageRegions>
-    <flexiPageRegions>
-        <itemInstances>
-            <componentInstance>
-                <componentInstanceProperties>
-                    <name>showLegacyActivityComposer</name>
-                    <value>true</value>
-                </componentInstanceProperties>
-                <componentName>runtime_sales_activities:activityPanel</componentName>
-                <identifier>runtime_sales_activities_activityPanel</identifier>
-            </componentInstance>
-        </itemInstances>
-        <mode>Replace</mode>
-        <name>activityTabContent</name>
-        <type>Facet</type>
-    </flexiPageRegions>
-    <flexiPageRegions>
-        <itemInstances>
-            <componentInstance>
-                <componentInstanceProperties>
-                    <name>active</name>
-                    <value>true</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>body</name>
-                    <value>activityTabContent</value>
+                    <value>Facet-colour-timeline</value>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>title</name>
                     <value>Standard.Tab.activity</value>
                 </componentInstanceProperties>
                 <componentName>flexipage:tab</componentName>
-                <identifier>activityTab</identifier>
+                <identifier>flexipage_tab_colour_timeline</identifier>
             </componentInstance>
         </itemInstances>
         <mode>Replace</mode>
@@ -2714,38 +3007,8 @@
     <flexiPageRegions>
         <itemInstances>
             <componentInstance>
-                <componentInstanceProperties>
-                    <name>columns</name>
-                    <value>Facet-8de52442-0704-4791-b953-4d2b77f48611</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>horizontalAlignment</name>
-                    <value>false</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>label</name>
-                    <value>Booking Information</value>
-                </componentInstanceProperties>
-                <componentName>flexipage:fieldSection</componentName>
-                <identifier>flexipage_fieldSection13</identifier>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentInstanceProperties>
-                    <name>columns</name>
-                    <value>Facet-67ccbda7-4102-4dc4-a427-87a8c4546878</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>horizontalAlignment</name>
-                    <value>false</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>label</name>
-                    <value>Goodies</value>
-                </componentInstanceProperties>
-                <componentName>flexipage:fieldSection</componentName>
-                <identifier>flexipage_fieldSection12</identifier>
+                <componentName>documentManager</componentName>
+                <identifier>c_documentManager</identifier>
             </componentInstance>
         </itemInstances>
         <itemInstances>

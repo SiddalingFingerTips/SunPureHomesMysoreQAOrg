@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <help><!-- How close are you to making a final decision? (Expected timeline to book) --></help>
+    <label><!-- Expected Timeline to Book --></label>
+    <name>Expected_Timeline_to_Book__c</name>
+    <picklistValues>
+        <masterLabel>More Than 6 Months</masterLabel>
+        <translation><!-- More Than 6 Months --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Still Evaluating</masterLabel>
+        <translation><!-- Still Evaluating --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Within 1–3 Months</masterLabel>
+        <translation><!-- Within 1–3 Months --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Within 2–4 Weeks</masterLabel>
+        <translation><!-- Within 2–4 Weeks --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Within 3–6 Months</masterLabel>
+        <translation><!-- Within 3–6 Months --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Within This Week</masterLabel>
+        <translation><!-- Within This Week --></translation>
+    </picklistValues>
+</CustomFieldTranslation>

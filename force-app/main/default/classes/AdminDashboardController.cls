@@ -1376,31 +1376,28 @@ for (AggregateResult ar : [
         if (f == null || t == null) return out;
         String key = field + '|' + value + '|' + String.valueOf(f) + '|' + String.valueOf(t);
         if (gDispoCache.containsKey(key)) return gDispoCache.get(key);
-        List<Task> tasks = new List<Task>();
+        List<Activity_Log__c> tasks = new List<Activity_Log__c>();
         Set<Id> whoIds = new Set<Id>();
         try {
-            String soql = 'SELECT WhoId, Owner.Name, Reason_for_Not_Intrested__c, Remarks__c, '
-                        + 'LastModifiedDate FROM Task WHERE ' + field + ' = :value '
-                        + 'AND LastModifiedDate >= :f AND LastModifiedDate <= :t AND WhoId != null '
-                        + 'ORDER BY LastModifiedDate DESC';
-            for (Task tk : Database.query(soql)) { tasks.add(tk); whoIds.add(tk.WhoId); }
+            // lead calls with this response (Activity Log)
+            for (Activity_Log__c tk : CallLogData.callsWith(field, value, f, t)) { tasks.add(tk); whoIds.add(tk.Lead__c); }
         } catch (Exception e) { gDispoCache.put(key, out); return out; }
         if (tasks.isEmpty()) { gDispoCache.put(key, out); return out; }
         Map<Id, Lead> lm = new Map<Id, Lead>([
             SELECT Id, Name, LeadSource, Owner.Name FROM Lead WHERE Id IN :whoIds
         ]);
-        for (Task tk : tasks) {
-            Lead l = lm.get(tk.WhoId);
+        for (Activity_Log__c tk : tasks) {
+            Lead l = lm.get(tk.Lead__c);
             if (l == null) continue;
             DispoRow d = new DispoRow();
-            d.leadId   = tk.WhoId;
+            d.leadId   = tk.Lead__c;
             d.leadName = l.Name;
             d.owner    = (tk.Owner != null && tk.Owner.Name != null) ? tk.Owner.Name
                         : (l.Owner != null ? l.Owner.Name : 'Unassigned');
             d.source   = l.LeadSource;
-            d.reason   = (String) tk.get('Reason_for_Not_Intrested__c');
-            d.remarks  = (String) tk.get('Remarks__c');
-            d.dateShow = tk.LastModifiedDate != null ? tk.LastModifiedDate.format('dd MMM, hh:mm a') : '';
+            d.reason   = CallLogData.reason(tk);
+            d.remarks  = CallLogData.remarks(tk);
+            d.dateShow = tk.Logged_At__c != null ? tk.Logged_At__c.format('dd MMM, hh:mm a') : '';
             out.add(d);
         }
         gDispoCache.put(key, out);
@@ -1428,9 +1425,7 @@ for (AggregateResult ar : [
         Map<String,Integer> m = new Map<String,Integer>();
         Map<Id,Integer> callsPerLead = new Map<Id,Integer>();
         try {
-            for (Task tk : [SELECT WhoId FROM Task
-                            WHERE LastModifiedDate >= :f AND LastModifiedDate <= :t AND WhoId != null])
-                callsPerLead.put(tk.WhoId, (callsPerLead.containsKey(tk.WhoId) ? callsPerLead.get(tk.WhoId) : 0) + 1);
+            callsPerLead = CallLogData.leadCallCounts(f, t);   // calls per lead (Activity Log)
         } catch (Exception e) { return m; }
         if (callsPerLead.isEmpty()) return m;
         for (Lead l : [SELECT Id, LeadSource FROM Lead WHERE Id IN :callsPerLead.keySet()]) {
@@ -1475,30 +1470,16 @@ for (AggregateResult ar : [
         String key = String.valueOf(f) + '|' + String.valueOf(t);
         if (gOppSvCache.containsKey(key)) return gOppSvCache.get(key);
 
-        Map<Id, Task> latestByOpp = new Map<Id, Task>();
+        Map<Id, Activity_Log__c> latestByOpp = new Map<Id, Activity_Log__c>();
         try {
-            for (Task tk : [
-                SELECT WhatId, What.Type, Owner.Name, Reason_for_Not_Intrested__c,
-                       Remarks__c, LastModifiedDate
-                FROM Task
-                WHERE Customer_Response_SM__c = 'Not Interested'
-                AND LastModifiedDate >= :f AND LastModifiedDate <= :t
-                AND WhatId != null
-                ORDER BY LastModifiedDate DESC
-            ]) {
-                if (tk.What != null && tk.What.Type == 'Opportunity'
-                    && !latestByOpp.containsKey(tk.WhatId)) {
-                    latestByOpp.put(tk.WhatId, tk);
-                }
+            // Sales Manager calls answered Not Interested (Activity Log)
+            for (Activity_Log__c tk : CallLogData.callsWith(CallLogData.OPP_RESPONSE, 'Not Interested', f, t)) {
+                if (!latestByOpp.containsKey(tk.Opportunity__c)) latestByOpp.put(tk.Opportunity__c, tk);
             }
         } catch (Exception e) { gOppSvCache.put(key, out); return out; }
         if (latestByOpp.isEmpty()) { gOppSvCache.put(key, out); return out; }
 
-        Map<Id,Integer> taskCount = new Map<Id,Integer>();
-        for (AggregateResult ar : [
-            SELECT WhatId wid, COUNT(Id) c FROM Task
-            WHERE WhatId IN :latestByOpp.keySet() GROUP BY WhatId
-        ]) { taskCount.put((Id)ar.get('wid'), (Integer)ar.get('c')); }
+        Map<Id,Integer> taskCount = CallLogData.opportunityCallCounts(latestByOpp.keySet());
 
         Map<Id, Opportunity> opps;
         try {
@@ -1518,16 +1499,16 @@ for (AggregateResult ar : [
             if (o == null) continue;
             if (o.StageName != 'Closed Lost') continue;
             if (taskCount.get(oid) == null || taskCount.get(oid) != 1) continue;
-            Task tk = latestByOpp.get(oid);
+            Activity_Log__c tk = latestByOpp.get(oid);
             DispoRow d = new DispoRow();
             d.leadId   = oid;
             d.leadName = o.Name;
             d.owner    = (tk.Owner != null && tk.Owner.Name != null) ? tk.Owner.Name
                         : (o.Owner != null ? o.Owner.Name : 'Unassigned');
             d.source   = (o.Lead__r != null) ? o.Lead__r.LeadSource : null;
-            d.reason   = (String) tk.get('Reason_for_Not_Intrested__c');
-            d.remarks  = (String) tk.get('Remarks__c');
-            d.dateShow = tk.LastModifiedDate != null ? tk.LastModifiedDate.format('dd MMM, hh:mm a') : '';
+            d.reason   = CallLogData.reason(tk);
+            d.remarks  = CallLogData.remarks(tk);
+            d.dateShow = tk.Logged_At__c != null ? tk.Logged_At__c.format('dd MMM, hh:mm a') : '';
             out.add(d);
         }
         gOppSvCache.put(key, out);
@@ -1551,21 +1532,12 @@ for (AggregateResult ar : [
         String key = value + '|' + String.valueOf(f) + '|' + String.valueOf(t);
         if (gOppDispoCache.containsKey(key)) return gOppDispoCache.get(key);
 
-        List<Task> tasks = new List<Task>();
+        List<Activity_Log__c> tasks = new List<Activity_Log__c>();
         Set<Id> oppIds = new Set<Id>();
         try {
-            for (Task tk : [
-                SELECT WhatId, What.Type, Owner.Name, Reason_for_Not_Intrested__c,
-                       Remarks__c, LastModifiedDate
-                FROM Task
-                WHERE Customer_Response_SM__c = :value
-                AND LastModifiedDate >= :f AND LastModifiedDate <= :t
-                AND WhatId != null
-                ORDER BY LastModifiedDate DESC
-            ]) {
-                if (tk.What != null && tk.What.Type == 'Opportunity') {
-                    tasks.add(tk); oppIds.add(tk.WhatId);
-                }
+            // Sales Manager calls with this response (Activity Log)
+            for (Activity_Log__c tk : CallLogData.callsWith(CallLogData.OPP_RESPONSE, value, f, t)) {
+                tasks.add(tk); oppIds.add(tk.Opportunity__c);
             }
         } catch (Exception e) { gOppDispoCache.put(key, out); return out; }
         if (tasks.isEmpty()) { gOppDispoCache.put(key, out); return out; }
@@ -1580,17 +1552,17 @@ for (AggregateResult ar : [
                 SELECT Id, Name, Owner.Name FROM Opportunity WHERE Id IN :oppIds]);
         }
 
-        for (Task tk : tasks) {
-            Opportunity o = opps.get(tk.WhatId);
+        for (Activity_Log__c tk : tasks) {
+            Opportunity o = opps.get(tk.Opportunity__c);
             DispoRow d = new DispoRow();
-            d.leadId   = tk.WhatId;
+            d.leadId   = tk.Opportunity__c;
             d.leadName = (o != null) ? o.Name : '';
             d.owner    = (tk.Owner != null && tk.Owner.Name != null) ? tk.Owner.Name
                         : ((o != null && o.Owner != null) ? o.Owner.Name : 'Unassigned');
             d.source   = (o != null && o.Lead__r != null) ? o.Lead__r.LeadSource : null;
-            d.reason   = (String) tk.get('Reason_for_Not_Intrested__c');
-            d.remarks  = (String) tk.get('Remarks__c');
-            d.dateShow = tk.LastModifiedDate != null ? tk.LastModifiedDate.format('dd MMM, hh:mm a') : '';
+            d.reason   = CallLogData.reason(tk);
+            d.remarks  = CallLogData.remarks(tk);
+            d.dateShow = tk.Logged_At__c != null ? tk.Logged_At__c.format('dd MMM, hh:mm a') : '';
             out.add(d);
         }
         gOppDispoCache.put(key, out);
@@ -1744,37 +1716,26 @@ for (AggregateResult ar : [
         List<MissedCallRow> rows  = new List<MissedCallRow>();
         Date                today = Date.today();
 
-        List<Task> tasks = [
-            SELECT Id, WhoId, Who.Name, Owner.Name, Subject, ActivityDate
-            FROM Task
-            WHERE ActivityDate = :today AND IsClosed = false
-            AND Sub_Status__c = 'RnR'
-            AND WhoId != null
-            ORDER BY CreatedDate DESC LIMIT 50
-        ];
-
+        // lead calls today answered RnR (Activity Log), latest per lead
+        List<Activity_Log__c> tasks = new List<Activity_Log__c>();
         Set<Id> leadWhoIds = new Set<Id>();
-        for (Task tsk : tasks) {
-            if (tsk.WhoId != null && String.valueOf(tsk.WhoId).startsWith('00Q')) {
-                leadWhoIds.add(tsk.WhoId);
-            }
+        for (Activity_Log__c a : CallLogData.callsWith(CallLogData.LEAD_RESPONSE, 'RnR',
+                                                       Datetime.newInstance(today, Time.newInstance(0, 0, 0, 0)), System.now())) {
+            if (leadWhoIds.add(a.Lead__c)) tasks.add(a);
+            if (tasks.size() == 50) break;
         }
 
-        Map<Id,String> leadSourceMap = new Map<Id,String>();
-        if (!leadWhoIds.isEmpty()) {
-            for (Lead l : [SELECT Id, LeadSource FROM Lead WHERE Id IN :leadWhoIds]) {
-                leadSourceMap.put(l.Id, l.LeadSource);
-            }
-        }
+        Map<Id,Lead> leadMap = leadWhoIds.isEmpty() ? new Map<Id,Lead>()
+            : new Map<Id,Lead>([SELECT Id, Name, LeadSource FROM Lead WHERE Id IN :leadWhoIds]);
 
-        for (Task tsk : tasks) {
+        for (Activity_Log__c tsk : tasks) {
+            Lead l = leadMap.get(tsk.Lead__c);
             MissedCallRow r = new MissedCallRow();
-            r.id       = tsk.Id;
-            r.leadName = tsk.Who   != null ? tsk.Who.Name  : '';
-            r.source   = leadSourceMap.containsKey(tsk.WhoId)
-                         ? leadSourceMap.get(tsk.WhoId) : '';
+            r.id       = tsk.Lead__c;
+            r.leadName = l != null ? l.Name : '';
+            r.source   = l != null && l.LeadSource != null ? l.LeadSource : '';
             r.owner    = tsk.Owner != null ? tsk.Owner.Name : '';
-            r.subject  = tsk.Subject;
+            r.subject  = tsk.Call_Result__c;
             rows.add(r);
         }
         return rows;
@@ -2100,32 +2061,23 @@ private static CallRoleSplit getCallRoleSplit(DateTime f, DateTime t) {
         s.byOwner    = new List<OwnerCountRow>();
         s.topRecords = new List<AlertRecord>();
         Date today = Date.today();
-        String dateClause = overdue ? 'ActivityDate < :today' : 'ActivityDate = :today';
-        String relClause  = mgr ? 'WhatId != null' : 'WhoId != null';
         Integer lim = overdue ? 500 : 300;
-        List<Task> raw;
+        // open follow-ups (Follow-Up records) due today / overdue, on opportunities (mgr) or leads
+        List<Follow_Up__c> tasks;
         try {
-            raw = Database.query(
-                'SELECT Id, Who.Name, What.Name, What.Type, Owner.Name, Subject, ActivityDate FROM Task '
-              + 'WHERE ' + dateClause + ' AND IsClosed = false AND ' + relClause + ' '
-              + 'ORDER BY ActivityDate ASC LIMIT ' + lim);
+            tasks = CallLogData.openFollowUps(overdue, mgr, lim);
         } catch (Exception e) { return s; }
-        List<Task> tasks = new List<Task>();
-        for (Task tk : raw) {
-            if (mgr) { if (tk.What != null && tk.What.Type == 'Opportunity') tasks.add(tk); }
-            else tasks.add(tk);
-        }
         s.totalCount = tasks.size();
 
         Map<String,Integer> ownCnt = new Map<String,Integer>();
         Map<String,Integer> ownMaxD = new Map<String,Integer>();
         Map<String,Integer> ownTotal = new Map<String,Integer>();
         Integer b1=0, b2=0, b3=0;
-        for (Task tk : tasks) {
+        for (Follow_Up__c tk : tasks) {
             String oname = tk.Owner != null ? tk.Owner.Name : 'Unassigned';
             ownCnt.put(oname, mapGetI(ownCnt,oname) + 1);
-            if (overdue && tk.ActivityDate != null) {
-                Integer d = tk.ActivityDate.daysBetween(today);
+            if (overdue && tk.Scheduled_Date__c != null) {
+                Integer d = CallLogData.dueDate(tk).daysBetween(today);
                 if (d <= 7) b1++; else if (d <= 30) b2++; else b3++;
                 ownTotal.put(oname, mapGetI(ownTotal,oname) + d);
                 if (!ownMaxD.containsKey(oname) || ownMaxD.get(oname) < d) ownMaxD.put(oname, d);
@@ -2151,14 +2103,14 @@ private static CallRoleSplit getCallRoleSplit(DateTime f, DateTime t) {
             s.byOwner.add(r);
         }
         for (Integer i = 0; i < Math.min(3, tasks.size()); i++) {
-            Task tk = tasks[i];
+            Follow_Up__c tk = tasks[i];
             AlertRecord rec = new AlertRecord();
             rec.id       = tk.Id;
-            rec.leadName = mgr ? (tk.What != null ? tk.What.Name : '') : (tk.Who != null ? tk.Who.Name : '');
-            rec.source   = tk.Subject;
+            rec.leadName = mgr ? (tk.Opportunity__r != null ? tk.Opportunity__r.Name : '') : (tk.Lead__r != null ? tk.Lead__r.Name : '');
+            rec.source   = tk.Subject__c;
             rec.owner    = tk.Owner != null ? tk.Owner.Name : '';
-            if (overdue && tk.ActivityDate != null) {
-                Integer d = tk.ActivityDate.daysBetween(today);
+            if (overdue && tk.Scheduled_Date__c != null) {
+                Integer d = CallLogData.dueDate(tk).daysBetween(today);
                 rec.ageLabel = d + (d == 1 ? ' day overdue' : ' days overdue');
                 rec.severity = d <= 7 ? 'amber' : d <= 30 ? 'orange' : 'red';
             } else {
@@ -2519,15 +2471,8 @@ private static CallRoleSplit getCallRoleSplit(DateTime f, DateTime t) {
         }
         if (!byId.isEmpty()) {
             try {
-                Set<Id> ids = byId.keySet();
-                Map<Id,String> latest = new Map<Id,String>();
-                for (Task tk : [
-                    SELECT WhoId, Sub_Status__c FROM Task
-                    WHERE WhoId IN :ids AND WhoId != null
-                    ORDER BY CreatedDate DESC, Id DESC
-                ]) {
-                    if (!latest.containsKey(tk.WhoId)) latest.put(tk.WhoId, tk.Sub_Status__c);
-                }
+                // latest call response per lead (Activity Log)
+                Map<Id,String> latest = CallLogData.latestLeadResponse(byId.keySet());
                 for (Id lid : byId.keySet()) {
                     String resp = latest.get(lid);
                     byId.get(lid).custResponse = (resp == null || resp == '') ? 'No call yet' : resp;
@@ -2909,33 +2854,22 @@ if (!match) continue;
     }
     private static List<LeadDetailRow> followUpTaskDetails(Boolean overdue, Boolean mgr) {
         List<LeadDetailRow> rows = new List<LeadDetailRow>();
-        Date today = Date.today();
-        String wh  = overdue ? 'ActivityDate < :today' : 'ActivityDate = :today';
-        String rel = mgr ? 'WhatId != null' : 'WhoId != null';
-        List<Task> tasks;
+        // open follow-ups (Follow-Up records) due today / overdue, on opportunities (mgr) or leads
+        List<Follow_Up__c> tasks;
         try {
-            tasks = Database.query(
-                'SELECT Id, Subject, Status, ActivityDate, Who.Name, WhoId, What.Name, What.Type, '
-              + 'Owner.Name, Sub_Status__c FROM Task WHERE ' + wh + ' AND IsClosed = false AND ' + rel + ' '
-              + 'ORDER BY ActivityDate ASC LIMIT 500'
-            );
+            tasks = CallLogData.openFollowUps(overdue, mgr, 500);
         } catch (Exception e) { return rows; }
-        Set<Id> leadIds = new Set<Id>();
-        if (!mgr) for (Task tk : tasks) if (tk.WhoId != null && String.valueOf(tk.WhoId).startsWith('00Q')) leadIds.add(tk.WhoId);
-        Map<Id,Lead> leadMap = leadIds.isEmpty() ? new Map<Id,Lead>() :
-            new Map<Id,Lead>([SELECT Id, LeadSource, Phone, City__c, Project__r.Name FROM Lead WHERE Id IN :leadIds]);
-        for (Task tk : tasks) {
-            if (mgr && (tk.What == null || tk.What.Type != 'Opportunity')) continue;
+        for (Follow_Up__c tk : tasks) {
             LeadDetailRow r = new LeadDetailRow();
             r.id           = tk.Id;
-            r.name         = mgr ? (tk.What != null ? tk.What.Name : '(no name)')
-                                 : (tk.Who  != null ? tk.Who.Name  : '(no name)');
+            r.name         = mgr ? (tk.Opportunity__r != null ? tk.Opportunity__r.Name : '(no name)')
+                                 : (tk.Lead__r  != null ? tk.Lead__r.Name  : '(no name)');
             r.owner        = tk.Owner != null ? tk.Owner.Name : '';
-            r.status       = tk.Status;
-            r.custResponse = tk.Sub_Status__c;
-            r.createdDate  = tk.ActivityDate != null ? String.valueOf(tk.ActivityDate) : '';
-            r.extra        = tk.Subject;
-            Lead l = leadMap.get(tk.WhoId);
+            r.status       = tk.Status__c;
+            r.custResponse = tk.Customer_Response__c;
+            r.createdDate  = tk.Scheduled_Date__c != null ? String.valueOf(CallLogData.dueDate(tk)) : '';
+            r.extra        = tk.Subject__c;
+            Lead l = mgr ? null : tk.Lead__r;
             if (l != null) {
                 r.source  = l.LeadSource;
                 r.phone   = l.Phone;

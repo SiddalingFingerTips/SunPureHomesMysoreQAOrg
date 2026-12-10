@@ -95,6 +95,6 @@ private class FollowUpAutomationTest {
         // completed follow-ups are not picked up; scheduling is idempotent
         FollowUpOverdueMonitor.scheduleJobs();
         FollowUpOverdueMonitor.scheduleJobs();
-        System.assertEquals(4, [SELECT COUNT() FROM CronTrigger WHERE CronJobDetail.Name LIKE 'Follow-Up Overdue Monitor%']);
+        System.assertEquals(1, [SELECT COUNT() FROM CronTrigger WHERE CronJobDetail.Name = :FollowUpOverdueMonitor.WATCHDOG]);
     }
 }

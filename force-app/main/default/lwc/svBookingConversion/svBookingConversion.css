@@ -1,0 +1,196 @@
+/* ── Card shell ───────────────────────────────────────────── */
+:host {
+    --card-bg       : #1a1a2e;
+    --card-border   : #2a2a3e;
+    --col-divider   : #2a2a3e;
+    --text-primary  : #e8e8f0;
+    --text-secondary: #8888aa;
+    --text-muted    : #55556a;
+    --badge-bg      : #22223a;
+}
+
+:host .slds-card {
+    background   : var(--card-bg) !important;
+    border-color : var(--card-border) !important;
+    border-radius: 16px !important;
+    box-shadow   : 0 8px 32px rgba(0,0,0,0.4) !important;
+}
+
+:host .slds-card__header {
+    border-bottom: 1px solid var(--card-border) !important;
+}
+
+:host .slds-card__header-title,
+:host .slds-card__header .slds-text-heading_small {
+    color: var(--text-primary) !important;
+}
+
+:host .slds-card__body {
+    background: var(--card-bg) !important;
+}
+
+/* ── Formula pill ─────────────────────────────────────────── */
+.formula {
+    font-size    : 10px;
+    color        : var(--text-secondary);
+    background   : #22223a;
+    border       : 1px solid #33334a;
+    border-radius: 99px;
+    padding      : 3px 12px;
+}
+
+/* ── Spinner / error ──────────────────────────────────────── */
+.spinner-wrap {
+    display        : flex;
+    justify-content: center;
+    padding        : 2rem 0;
+}
+
+.error-wrap {
+    display      : flex;
+    align-items  : center;
+    gap          : 8px;
+    padding      : 1rem 1.5rem;
+    background   : #2a1a1a;
+    border-radius: 8px;
+    margin       : 1rem;
+}
+
+.error-msg {
+    font-size: 13px;
+    color    : #e07070;
+}
+
+/* ── KPI grid ─────────────────────────────────────────────── */
+.container {
+    display              : grid;
+    grid-template-columns: repeat(3, 1fr);
+    background           : var(--card-bg);
+}
+
+.kpi-box {
+    text-align   : center;
+    padding      : 28px 16px 24px;
+    border-right : 1px solid var(--col-divider);
+    position     : relative;
+    transition   : background 0.2s ease;
+}
+
+.kpi-box:last-child { border-right: none; }
+
+.kpi-box:hover {
+    background: #1e1e34;
+}
+
+/* ── Top accent bar ───────────────────────────────────────── */
+.kpi-box::before {
+    content      : '';
+    position     : absolute;
+    top          : 0;
+    left         : 24px;
+    right        : 24px;
+    height       : 3px;
+    border-radius: 0 0 4px 4px;
+}
+
+.kpi-box.today::before { background: #4db8ff; }
+.kpi-box.month::before { background: #a78bfa; }
+.kpi-box.ytd::before   { background: #34d399; }
+
+/* ── Glow under accent ────────────────────────────────────── */
+.kpi-box.today::after {
+    content : '';
+    position: absolute;
+    top     : 0; left: 24px; right: 24px;
+    height  : 40px;
+    background: linear-gradient(180deg, rgba(77,184,255,0.08) 0%, transparent 100%);
+}
+.kpi-box.month::after {
+    content : '';
+    position: absolute;
+    top     : 0; left: 24px; right: 24px;
+    height  : 40px;
+    background: linear-gradient(180deg, rgba(167,139,250,0.08) 0%, transparent 100%);
+}
+.kpi-box.ytd::after {
+    content : '';
+    position: absolute;
+    top     : 0; left: 24px; right: 24px;
+    height  : 40px;
+    background: linear-gradient(180deg, rgba(52,211,153,0.08) 0%, transparent 100%);
+}
+
+/* ── Period label ─────────────────────────────────────────── */
+.period {
+    font-size     : 10px;
+    font-weight   : 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color         : var(--text-secondary);
+    margin-bottom : 18px;
+    position      : relative;
+    z-index       : 1;
+}
+
+/* ── Progress ring color override ────────────────────────── */
+.today lightning-progress-ring {
+    --lwc-colorBrand: #4db8ff;
+}
+.month lightning-progress-ring {
+    --lwc-colorBrand: #a78bfa;
+}
+.ytd lightning-progress-ring {
+    --lwc-colorBrand: #34d399;
+}
+
+/* ── Percentage ───────────────────────────────────────────── */
+.percentage {
+    font-size  : 22px;
+    font-weight: 500;
+    margin-top : 12px;
+}
+
+.kpi-box.today .percentage { color: #4db8ff; }
+.kpi-box.month .percentage { color: #a78bfa; }
+.kpi-box.ytd   .percentage { color: #34d399; }
+
+/* ── Stats ────────────────────────────────────────────────── */
+.stats {
+    font-size  : 12px;
+    font-weight: 500;
+    color      : var(--text-primary);
+    margin-top : 6px;
+}
+
+.stats-sub {
+    font-size : 11px;
+    color     : var(--text-muted);
+    margin-top: 3px;
+}
+
+/* ── Badges ───────────────────────────────────────────────── */
+.badge {
+    display      : inline-block;
+    font-size    : 10px;
+    font-weight  : 500;
+    border-radius: 99px;
+    padding      : 3px 12px;
+    margin-top   : 12px;
+    border       : 1px solid transparent;
+}
+
+.badge-high {
+    background  : rgba(52, 211, 153, 0.12);
+    color       : #34d399;
+    border-color: rgba(52, 211, 153, 0.25);
+}
+.badge-mid {
+    background  : rgba(251, 191, 36, 0.12);
+    color       : #fbbf24;
+    border-color: rgba(251, 191, 36, 0.25);
+}
+.badge-low {
+    background  : rgba(248, 113, 113, 0.12);
+    color       : #f87171;
+    border-color: rgba(248, 113, 113, 0.25);
+}

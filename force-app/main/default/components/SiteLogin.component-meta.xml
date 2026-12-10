@@ -3,4 +3,9 @@
     <apiVersion>65.0</apiVersion>
     <description>Default Salesforce Sites Login component</description>
     <label>SiteLogin</label>
+    <packageVersions>
+        <majorNumber>1</majorNumber>
+        <minorNumber>37</minorNumber>
+        <namespace>tdc_360CTI</namespace>
+    </packageVersions>
 </ApexComponent>

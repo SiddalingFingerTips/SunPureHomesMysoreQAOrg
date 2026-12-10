@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>QR_Logo_Resource__c</fullName>
+    <description>Static resource name of the logo badge drawn in the centre of every Site Visit QR code (an uncompressed palette PNG built by scripts/qr/make_qr_logo.py). Blank = QR code without logo.</description>
+    <externalId>false</externalId>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <inlineHelpText>Static resource name of the QR centre logo, for example SunpureQrLogo. Blank = QR code without logo.</inlineHelpText>
+    <label>QR Logo Resource</label>
+    <length>80</length>
+    <required>false</required>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

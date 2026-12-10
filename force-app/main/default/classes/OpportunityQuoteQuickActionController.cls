@@ -340,20 +340,11 @@ public with sharing class OpportunityQuoteQuickActionController {
       update versions;
 
       if (notice != null) {
-        // Activity on the Quote: the notice with the proof files, like the cost sheet email.
-        EmailMessage logged = new EmailMessage(
-          RelatedToId = q.Id,
-          ToAddress = String.join(notice.getToAddresses(), ';'),
-          CcAddress = String.join(notice.getCcAddresses(), ';'),
-          FromAddress = notice.getOrgWideEmailAddressId() != null ? OrgEmailSender.address() : UserInfo.getUserEmail(),
-          FromName = UserInfo.getName(),
-          Subject = notice.getSubject(),
-          HtmlBody = notice.getHtmlBody(),
-          TextBody = notice.getPlainTextBody(),
-          Incoming = false,
-          MessageDate = System.now(),
-          Status = EMAIL_STATUS_SENT
-        );
+        // Activity on the Quote (Activity Log, no Task): the notice with the proof files, like the cost sheet email.
+        Activity_Log__c logged = emailLog(q.Id, notice.getSubject(), String.join(notice.getToAddresses(), ';'),
+          String.join(notice.getCcAddresses(), ';'),
+          notice.getOrgWideEmailAddressId() != null ? OrgEmailSender.address() : UserInfo.getUserEmail(),
+          notice.getPlainTextBody(), notice.getHtmlBody());
         insert logged;
         List<ContentDocumentLink> links = new List<ContentDocumentLink>();
         for (Id docId : linked) {
@@ -368,6 +359,18 @@ public with sharing class OpportunityQuoteQuickActionController {
       throw fail(e.getMessage());
     }
     return STATUS_APPROVED;
+  }
+
+  /** Email row on the Quote's Activity tab (files of the email are linked to it). */
+  private static Activity_Log__c emailLog(Id quoteId, String subject, String toAddress, String ccAddress, String fromAddress,
+                                          String textBody, String htmlBody) {
+    List<String> lines = new List<String>{ 'From: ' + UserInfo.getName() + ' <' + fromAddress + '>', 'To: ' + toAddress };
+    if (String.isNotBlank(ccAddress)) lines.add('Cc: ' + ccAddress);
+    String text = String.isNotBlank(textBody) ? textBody
+      : (htmlBody == null ? '' : htmlBody.replaceAll('<br\\s*/?>', '\n').replaceAll('</(p|div|tr|li)>', '\n').stripHtmlTags());
+    lines.add('\n' + text);
+    return ActivityLogService.mail(ActivityLogService.row(quoteId, ActivityLogService.EMAIL, subject, String.join(lines, '\n'), null),
+      UserInfo.getName() + ' <' + fromAddress + '>', toAddress, ccAddress, htmlBody, textBody);
   }
 
   /**
@@ -560,19 +563,9 @@ public with sharing class OpportunityQuoteQuickActionController {
       mail.setSaveAsActivity(false);
       Boolean companySender = OrgEmailSender.apply(mail);
 
-      // Activity on the Quote: the email with the PDF attached.
-      EmailMessage logged = new EmailMessage(
-        RelatedToId = q.Id,
-        ToAddress = toAddress,
-        FromAddress = companySender ? OrgEmailSender.address() : UserInfo.getUserEmail(),
-        FromName = UserInfo.getName(),
-        Subject = subject,
-        HtmlBody = htmlBody,
-        TextBody = textBody,
-        Incoming = false,
-        MessageDate = System.now(),
-        Status = EMAIL_STATUS_SENT
-      );
+      // Activity on the Quote (Activity Log, no Task): the email with the PDF attached.
+      Activity_Log__c logged = emailLog(q.Id, subject, toAddress, null,
+        companySender ? OrgEmailSender.address() : UserInfo.getUserEmail(), textBody, htmlBody);
       insert logged;
       insert new ContentVersion(Title = fileName.removeEndIgnoreCase('.pdf'), PathOnClient = fileName,
                                 VersionData = pdf, FirstPublishLocationId = logged.Id);

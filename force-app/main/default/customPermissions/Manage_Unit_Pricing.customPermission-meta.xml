@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomPermission xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>BRD 2.4: only users with this permission may change a Unit&apos;s base prices (validation rule Base_Price_Change_Authorised). Given to System Administrator and Sunpure Admin.</description>
+    <isLicensed>false</isLicensed>
+    <label>Manage Unit Pricing</label>
+</CustomPermission>

@@ -74,21 +74,11 @@ private class UserProjectReportEmailServiceTest {
 
         // CREATE TASKS
 
-        List<Task> tasks = new List<Task>();
+        List<Activity_Log__c> tasks = new List<Activity_Log__c>();
 
-        tasks.add(new Task(
-            WhoId = leads[0].Id,
-            Subject = 'Call',
-            Sub_Status__c = 'RnR',
-            Status = 'Completed'
-        ));
+        tasks.add(CallLogData.call(leads[0].Id, null, 'RnR', null, null));
 
-        tasks.add(new Task(
-            WhoId = leads[1].Id,
-            Subject = 'Call',
-            Sub_Status__c = 'Follow-Up',
-            Status = 'Completed'
-        ));
+        tasks.add(CallLogData.call(leads[1].Id, null, 'Follow-Up', null, null));
 
         insert tasks;
     }
@@ -116,7 +106,7 @@ private class UserProjectReportEmailServiceTest {
     @isTest
     static void testSendReportNoLeads() {
 
-        delete [SELECT Id FROM Task];
+        delete [SELECT Id FROM Activity_Log__c WHERE Type__c = :CallLogData.CALL];
         delete [SELECT Id FROM Lead];
 
         Test.startTest();
@@ -136,7 +126,7 @@ private class UserProjectReportEmailServiceTest {
 static void testSendReportNoProjects() {
 
     delete [SELECT Id FROM Opportunity];
-    delete [SELECT Id FROM Task];
+    delete [SELECT Id FROM Activity_Log__c WHERE Type__c = :CallLogData.CALL];
     delete [SELECT Id FROM Lead];
     delete [SELECT Id FROM Site_Visit__c];
     delete [SELECT Id FROM Project__c];

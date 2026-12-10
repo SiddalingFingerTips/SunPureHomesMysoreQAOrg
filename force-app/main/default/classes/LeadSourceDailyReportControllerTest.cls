@@ -55,32 +55,13 @@ private class LeadSourceDailyReportControllerTest {
 
         insert leads;
 
-        // CREATE TASKS FOR LEADS
+        // CALLS FOR LEADS (Activity Log)
 
-        List<Task> tasks = new List<Task>();
-
-        tasks.add(new Task(
-            WhoId = leads[0].Id,
-            Subject = 'Call',
-            Sub_Status__c = 'RnR',
-            Status = 'Completed'
-        ));
-
-        tasks.add(new Task(
-            WhoId = leads[1].Id,
-            Subject = 'Call',
-            Sub_Status__c = 'Follow-Up',
-            Status = 'Completed'
-        ));
-
-        tasks.add(new Task(
-            WhoId = leads[2].Id,
-            Subject = 'Call',
-            Sub_Status__c = 'Poor',
-            Status = 'Completed'
-        ));
-
-        insert tasks;
+        insert new List<Activity_Log__c>{
+            CallLogData.call(leads[0].Id, null, 'RnR', null, null),
+            CallLogData.call(leads[1].Id, null, 'Follow-Up', null, null),
+            CallLogData.call(leads[2].Id, null, 'Poor', null, null)
+        };
 
         // CREATE SITE VISITS
 

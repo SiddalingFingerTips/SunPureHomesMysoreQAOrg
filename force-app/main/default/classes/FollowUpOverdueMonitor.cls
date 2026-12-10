@@ -2,7 +2,8 @@
  * FollowUpOverdueMonitor (BRD 4.2 #6: Follow-up due -> completed the same day; overdue
  * reminders and escalation)
  * ----------------------------------------------------------------------------------------
- * Runs every 15 minutes (scheduleJobs). For each open follow-up past its Scheduled Date
+ * Runs every minute (Lead SLA Setting.Monitor_Interval_Minutes__c): each run schedules the next one,
+ * and an hourly watchdog restarts the chain if it stops (scheduleJobs). For each open follow-up past its Scheduled Date
  * (Status in Lead SLA Setting.Follow_Up_Open_Statuses__c):
  *  - Reminder to the owner (bell + email) every Follow_Up_Reminder_Minutes__c working
  *    minutes, during the owner's working time, up to Follow_Up_Max_Reminders__c.
@@ -21,20 +22,39 @@ public without sharing class FollowUpOverdueMonitor implements Database.Batchabl
 
     private static Datetime now() { return nowOverride != null ? nowOverride : System.now(); }
 
-    /** Every 15 minutes (4 cron jobs). Safe to call again: existing jobs are kept. */
+    public static final String TICK_PREFIX = JOB_PREFIX + ' tick';
+    public static final String WATCHDOG = JOB_PREFIX + ' watchdog';
+    private static final Integer BATCH_SIZE = 50;
+
+    /**
+     * Every-minute chain + hourly watchdog. Removes the older fixed 15-minute jobs.
+     * Safe to call again: an existing watchdog / waiting run is kept.
+     */
     public static void scheduleJobs() {
-        Set<String> existing = new Set<String>();
-        for (CronTrigger c : [SELECT CronJobDetail.Name FROM CronTrigger WHERE CronJobDetail.Name LIKE :(JOB_PREFIX + '%')]) {
-            existing.add(c.CronJobDetail.Name);
+        for (CronTrigger c : [SELECT Id, CronJobDetail.Name FROM CronTrigger WHERE CronJobDetail.Name LIKE :(JOB_PREFIX + '%')]) {
+            String n = c.CronJobDetail.Name;
+            if (n != WATCHDOG && !n.startsWith(TICK_PREFIX)) System.abortJob(c.Id);
         }
-        for (Integer m : new List<Integer>{ 0, 15, 30, 45 }) {
-            String name = JOB_PREFIX + ' :' + String.valueOf(m).leftPad(2, '0');
-            if (!existing.contains(name)) System.schedule(name, '0 ' + m + ' * * * ?', new FollowUpOverdueMonitor());
+        if ([SELECT COUNT() FROM CronTrigger WHERE CronJobDetail.Name = :WATCHDOG] == 0) {
+            System.schedule(WATCHDOG, '0 0 * * * ?', new FollowUpOverdueMonitor());
         }
+        startChainIfStopped();
     }
 
+    /** Watchdog (hourly). */
     public void execute(SchedulableContext sc) {
-        if (LeadSlaService.isActive()) Database.executeBatch(new FollowUpOverdueMonitor(), 50);
+        startChainIfStopped();
+    }
+
+    public static void startChainIfStopped() {
+        if (!LeadSlaService.isActive()) return;
+        String tick = TICK_PREFIX + '%';
+        Integer waiting = [SELECT COUNT() FROM CronTrigger
+                           WHERE CronJobDetail.Name LIKE :tick AND State IN ('WAITING', 'ACQUIRED', 'EXECUTING')];
+        Integer running = [SELECT COUNT() FROM AsyncApexJob
+                           WHERE ApexClass.Name = 'FollowUpOverdueMonitor' AND JobType = 'BatchApex'
+                             AND Status IN ('Holding', 'Queued', 'Preparing', 'Processing')];
+        if (waiting == 0 && running == 0) Database.executeBatch(new FollowUpOverdueMonitor(), BATCH_SIZE);
     }
 
     public Database.QueryLocator start(Database.BatchableContext bc) {
@@ -52,7 +72,19 @@ public without sharing class FollowUpOverdueMonitor implements Database.Batchabl
         process(scope);
     }
 
-    public void finish(Database.BatchableContext bc) {}
+    /** Chain: next run Monitor Interval Minutes (1) from now. */
+    public void finish(Database.BatchableContext bc) {
+        if (Test.isRunningTest() || !LeadSlaService.isActive()) return;
+        String tick = TICK_PREFIX + '%';
+        if ([SELECT COUNT() FROM CronTrigger WHERE CronJobDetail.Name LIKE :tick
+             AND State IN ('WAITING', 'ACQUIRED', 'EXECUTING')] > 0) return;
+        try {
+            System.scheduleBatch(new FollowUpOverdueMonitor(), TICK_PREFIX + ' ' + System.now().getTime(),
+                Math.max(1, LeadSlaService.minutesOf(LeadSlaService.setting().Monitor_Interval_Minutes__c)), BATCH_SIZE);
+        } catch (Exception e) {
+            System.debug(LoggingLevel.ERROR, 'Follow-up monitor re-schedule failed (watchdog will restart): ' + e.getMessage());
+        }
+    }
 
     public static void process(List<Follow_Up__c> followUps) {
         Lead_SLA_Setting__mdt s = LeadSlaService.setting();
@@ -132,6 +164,7 @@ public without sharing class FollowUpOverdueMonitor implements Database.Batchabl
 
         List<Messaging.SingleEmailMessage> mails = new List<Messaging.SingleEmailMessage>();
         List<Id> mailLeads = new List<Id>();
+        List<Id> mailOpps = new List<Id>();   // the follow-up's Opportunity: its emails show on that Opportunity too
         for (Alert a : alerts) {
             sent.add(a.title);
             Set<String> recipients = new Set<String>();
@@ -163,13 +196,14 @@ public without sharing class FollowUpOverdueMonitor implements Database.Batchabl
                 if (!OrgEmailSender.apply(m)) m.setSenderDisplayName(Label.Lead_SLA_Sender_Name);
                 mails.add(m);
                 mailLeads.add(leadId);
+                mailOpps.add(a.followUp.Opportunity__c);
             }
         }
         if (mails.isEmpty()) return;
         try {
             Messaging.SendEmailResult[] results = Messaging.sendEmail(mails, false);
             EmailLogService.record(mails, mailLeads, results, 'Follow-up overdue', null);
-            EmailActivityLogger.log(mails, mailLeads, results, Label.Lead_SLA_Sender_Name);
+            EmailActivityLogger.log(mails, mailLeads, mailOpps, results, Label.Lead_SLA_Sender_Name);
         } catch (Exception e) {
             System.debug(LoggingLevel.ERROR, 'Follow-up email failed: ' + e.getMessage());
         }

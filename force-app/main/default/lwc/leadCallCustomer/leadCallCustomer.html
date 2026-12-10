@@ -51,13 +51,26 @@
             </template>
             <template lwc:if={callMessage}><div class={callBannerClass}>{callMessage}</div></template>
 
+            <!-- customer enquiry (read-only) -->
+            <template lwc:if={showEnquiry}>
+                <div class="card">
+                    <div class="card-head"><lightning-icon icon-name="utility:info" size="x-small"></lightning-icon><span>{enquiryLabel}</span></div>
+                    <lightning-record-view-form record-id={recordId} object-api-name="Lead">
+                        <div class="row row-2">
+                            <lightning-output-field field-name={enquiryFields.time}></lightning-output-field>
+                            <lightning-output-field field-name={enquiryFields.message}></lightning-output-field>
+                        </div>
+                    </lightning-record-view-form>
+                </div>
+            </template>
+
             <!-- response -->
             <div class="card">
                 <div class="card-head"><lightning-icon icon-name="utility:comments" size="x-small"></lightning-icon><span>{labels.response}</span></div>
                 <div class="row row-2">
-                    <lightning-combobox label={labels.response} options={responseOptions} value={response}
+                    <lightning-combobox data-field="response" label={labels.response} options={responseOptions} value={response}
                                         onchange={handleResponse} required></lightning-combobox>
-                    <lightning-combobox label={labels.detail} options={detailOptions} value={optionKey}
+                    <lightning-combobox data-field="detail" label={labels.detail} options={detailOptions} value={optionKey}
                                         onchange={handleDetail} disabled={noResponse} required></lightning-combobox>
                 </div>
                 <template lwc:if={statusText}>
@@ -68,7 +81,7 @@
                 <template lwc:if={createsOpportunity}>
                     <p class="hint">{directPurchaseText}</p>
                     <div class="row row-2">
-                        <lightning-combobox label={choiceLabels.project} options={projectOptions} value={visitProject}
+                        <lightning-combobox data-field="visitProject" label={choiceLabels.project} options={projectOptions} value={visitProject}
                                             onchange={handleVisitProject} disabled={projectLocked} required></lightning-combobox>
                     </div>
                 </template>
@@ -79,9 +92,9 @@
                 <div class="card">
                     <div class="card-head"><lightning-icon icon-name="utility:event" size="x-small"></lightning-icon><span>{siteVisitLabel}</span></div>
                     <div class="row row-2">
-                        <lightning-input type="datetime" label={siteVisitLabel} value={siteVisitAt} min={minVisitDate}
+                        <lightning-input data-field="visitAt" type="datetime" label={siteVisitLabel} value={siteVisitAt} min={minVisitDate}
                                          onchange={handleSiteVisit} required={visitDateRequired}></lightning-input>
-                        <lightning-combobox label={choiceLabels.project} options={projectOptions} value={visitProject}
+                        <lightning-combobox data-field="visitProject" label={choiceLabels.project} options={projectOptions} value={visitProject}
                                             onchange={handleVisitProject} disabled={projectLocked} required></lightning-combobox>
                     </div>
                     <template lwc:if={openVisitText}>
@@ -95,15 +108,18 @@
                 <div class="card">
                     <div class="card-head"><lightning-icon icon-name="utility:clock" size="x-small"></lightning-icon><span>{labels.nextFollowUp}</span></div>
                     <div class="row row-fu">
-                        <lightning-input type="date" label={choiceLabels.date} value={fuDate} min={minFollowUpDate}
+                        <lightning-input data-field="fuDate" type="date" label={choiceLabels.date} value={fuDate} min={minFollowUpDate}
                                          onchange={handleFuDate} required={followUpRequired}></lightning-input>
-                        <lightning-input type="time" label={choiceLabels.time} value={fuTime}
+                        <lightning-input data-field="fuTime" type="time" label={choiceLabels.time} value={fuTime}
                                          onchange={handleFuTime} required={followUpRequired}></lightning-input>
                         <lightning-combobox label={choiceLabels.project} options={projectOptions} value={fuProject}
-                                            onchange={handleFuProject} disabled={projectLocked}></lightning-combobox>
+                                            onchange={handleFuProject} disabled={fuProjectLocked}></lightning-combobox>
                         <lightning-input type="text" label={fuSubjectLabel} value={followUpSubject} max-length="255"
                                          onchange={handleFollowUpSubject}></lightning-input>
                     </div>
+                    <template lwc:if={plannedFollowUpText}>
+                        <p class="hint">{plannedFollowUpText} <a href={plannedFollowUpUrl} target="_blank">{plannedFollowUp.name}</a></p>
+                    </template>
                 </div>
             </template>
 
@@ -119,8 +135,11 @@
                     <div class="card-head"><lightning-icon icon-name="utility:user" size="x-small"></lightning-icon><span>{labels.qualification}</span></div>
                     <lightning-record-edit-form object-api-name="Lead" record-id={recordId}>
                         <div class="row row-3">
-                            <template for:each={fields} for:item="f">
-                                <lightning-input-field key={f} field-name={f}></lightning-input-field>
+                            <template for:each={fieldItems} for:item="f">
+                                <div key={f.name} class={f.cls}>
+                                    <lightning-input-field data-field={f.name} field-name={f.name} onchange={handleFieldChange}></lightning-input-field>
+                                    <template lwc:if={f.error}><div class="fld-error" role="alert">{f.error}</div></template>
+                                </div>
                             </template>
                         </div>
                     </lightning-record-edit-form>

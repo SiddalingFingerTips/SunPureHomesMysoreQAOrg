@@ -1,4 +1,9 @@
-trigger BookingTrigger on Booking__c (after insert, before update, after update) {
+trigger BookingTrigger on Booking__c (before insert, after insert, before update, after update) {
+
+    // BRD 2.4: a unit can have only one active booking (no double booking)
+    if (Trigger.isBefore) {
+        UnitInventoryService.preventDoubleBooking(Trigger.new, Trigger.oldMap);
+    }
     
     if (Trigger.isBefore && Trigger.isUpdate) {
         BookingTriggerHelper.handleBeforeUpdate(Trigger.new,Trigger.oldMap);  

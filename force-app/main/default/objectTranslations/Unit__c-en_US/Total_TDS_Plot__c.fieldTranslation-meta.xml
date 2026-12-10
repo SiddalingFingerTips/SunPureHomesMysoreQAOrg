@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <help><!-- PLOT (auto): 1% of Basic Value of Plot (only if 50 lakh or more) + 2% of maintenance (before GST). --></help>
+    <label><!-- Total TDS --></label>
+    <name>Total_TDS_Plot__c</name>
+</CustomFieldTranslation>

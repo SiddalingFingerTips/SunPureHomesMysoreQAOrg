@@ -1,0 +1,14 @@
+<template>
+    <div class="notice">
+        <div class="notice__icon">
+            <lightning-icon icon-name="utility:shield" size="medium" alternative-text={title}></lightning-icon>
+        </div>
+        <h2 class="notice__title">{title}</h2>
+        <p class="notice__text">{message}</p>
+        <p class="notice__contact">
+            <lightning-icon icon-name="utility:user" size="x-small" class="slds-m-right_x-small"></lightning-icon>
+            {contactText}
+        </p>
+        <lightning-button variant="brand" label={labels.ok} onclick={handleOk} class="notice__button"></lightning-button>
+    </div>
+</template>

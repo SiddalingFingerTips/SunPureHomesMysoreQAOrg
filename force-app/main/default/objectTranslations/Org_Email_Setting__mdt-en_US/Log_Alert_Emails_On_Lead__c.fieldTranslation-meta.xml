@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label><!-- Log Alert Emails On Lead --></label>
+    <name>Log_Alert_Emails_On_Lead__c</name>
+</CustomFieldTranslation>

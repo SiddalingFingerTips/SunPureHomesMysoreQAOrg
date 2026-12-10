@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <help><!-- Filled automatically from the lead. Blank means the lead has no Opportunity yet; when one is created later (site visit or qualification), all this lead&apos;s follow-ups, including completed and cancelled ones, are linked to it. --></help>
+    <label><!-- Opportunity --></label>
+    <name>Opportunity__c</name>
+    <relationshipLabel><!-- Follow Ups --></relationshipLabel>
+</CustomFieldTranslation>

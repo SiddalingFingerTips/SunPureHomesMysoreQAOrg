@@ -531,34 +531,25 @@ public class CoordRow {
         s.byOwner    = new List<OwnerCountRow>();
         s.topRecords = new List<AlertRecord>();
         Date today = asOfDate;
-        String dateClause = overdue ? 'ActivityDate < :today' : 'ActivityDate = :today';
-        String relClause  = mgr ? 'WhatId != null' : 'WhoId != null';
         Integer lim = overdue ? 500 : 300;
-        List<Task> raw;
+        // open follow-ups (Follow-Up records) due on / before the day, on opportunities (mgr) or leads
+        List<Follow_Up__c> tasks;
         try {
-            raw = Database.query(
-                'SELECT Id, Who.Name, What.Name, What.Type, Owner.Name, Subject, ActivityDate FROM Task '
-              + 'WHERE ' + dateClause + ' AND IsClosed = false AND ' + relClause + ' '
-              + 'ORDER BY ActivityDate ASC LIMIT ' + lim);
+            tasks = CallLogData.openFollowUps(overdue, mgr, lim, today);
         } catch (Exception e) { return s; }
-        List<Task> tasks = new List<Task>();
-        for (Task tk : raw) {
-            if (mgr) { if (tk.What != null && tk.What.Type == 'Opportunity') tasks.add(tk); }
-            else tasks.add(tk);
-        }
         s.totalCount = tasks.size();
 
         Map<String,Integer> ownCnt = new Map<String,Integer>();
         Map<String,Integer> ownMaxD = new Map<String,Integer>();
         Map<String,Integer> ownTotal = new Map<String,Integer>();
         Integer b1=0, b2=0, b3=0;
-        for (Task tk : tasks) {
+        for (Follow_Up__c tk : tasks) {
             String oname = tk.Owner != null ? tk.Owner.Name : 'Unassigned';
                 if (EXCLUDED_USERS.contains(oname)) continue;     // 👈 ADD
 
             ownCnt.put(oname, mapGetI(ownCnt,oname) + 1);
-            if (overdue && tk.ActivityDate != null) {
-                Integer d = tk.ActivityDate.daysBetween(today);
+            if (overdue && tk.Scheduled_Date__c != null) {
+                Integer d = CallLogData.dueDate(tk).daysBetween(today);
                 if (d <= 7) b1++; else if (d <= 30) b2++; else b3++;
                 ownTotal.put(oname, mapGetI(ownTotal,oname) + d);
                 if (!ownMaxD.containsKey(oname) || ownMaxD.get(oname) < d) ownMaxD.put(oname, d);
@@ -584,14 +575,14 @@ public class CoordRow {
             s.byOwner.add(r);
         }
         for (Integer i = 0; i < Math.min(3, tasks.size()); i++) {
-            Task tk = tasks[i];
+            Follow_Up__c tk = tasks[i];
             AlertRecord rec = new AlertRecord();
             rec.id       = tk.Id;
-            rec.leadName = mgr ? (tk.What != null ? tk.What.Name : '') : (tk.Who != null ? tk.Who.Name : '');
-            rec.source   = tk.Subject;
+            rec.leadName = mgr ? (tk.Opportunity__r != null ? tk.Opportunity__r.Name : '') : (tk.Lead__r != null ? tk.Lead__r.Name : '');
+            rec.source   = tk.Subject__c;
             rec.owner    = tk.Owner != null ? tk.Owner.Name : '';
-            if (overdue && tk.ActivityDate != null) {
-                Integer d = tk.ActivityDate.daysBetween(today);
+            if (overdue && tk.Scheduled_Date__c != null) {
+                Integer d = CallLogData.dueDate(tk).daysBetween(today);
                 rec.ageLabel = d + (d == 1 ? ' day overdue' : ' days overdue');
                 rec.severity = d <= 7 ? 'amber' : d <= 30 ? 'orange' : 'red';
             } else {

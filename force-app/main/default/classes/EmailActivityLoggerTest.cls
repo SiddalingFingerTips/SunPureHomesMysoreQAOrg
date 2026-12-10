@@ -65,17 +65,40 @@ private class EmailActivityLoggerTest {
         EmailActivityLogger.log(mails, new List<Id>{ l.Id, l.Id, null, noMail.Id }, null, 'Sunpure Homes');
         Test.stopTest();
 
-        List<EmailMessageRelation> rel = [SELECT EmailMessage.Subject, EmailMessage.ToAddress, EmailMessage.FromName
-                                          FROM EmailMessageRelation WHERE RelationId = :l.Id
-                                          AND EmailMessage.Subject = 'SLA reminder: call the lead'];   // the lead's welcome email is separate
-        System.assertEquals(1, rel.size(), 'one activity per alert; error: ' + EmailActivityLogger.lastError);
-        System.assertEquals('SLA reminder: call the lead', rel[0].EmailMessage.Subject);
-        System.assert(rel[0].EmailMessage.ToAddress.contains('manager@example.com'), rel[0].EmailMessage.ToAddress);
-        System.assertEquals('Sunpure Homes', rel[0].EmailMessage.FromName);
-        List<Task> t = [SELECT Subject, TaskSubtype, Status FROM Task WHERE WhoId = :noMail.Id AND Subject LIKE 'Email:%'];
-        System.assertEquals(1, t.size(), 'lead without email gets an Email activity; error: ' + EmailActivityLogger.lastError);
-        System.assertEquals('Email', t[0].TaskSubtype);
-        System.assertEquals('Completed', t[0].Status);
+        List<Activity_Log__c> rows = [SELECT Subject__c, Details__c, Type__c FROM Activity_Log__c
+                                      WHERE Lead__c = :l.Id AND Subject__c LIKE '%SLA reminder: call the lead%'];
+        System.assertEquals(1, rows.size(), 'one activity per alert; error: ' + EmailActivityLogger.lastError);
+        System.assertEquals(ActivityLogService.EMAIL, rows[0].Type__c);
+        System.assert(rows[0].Details__c.contains('manager@example.com'), rows[0].Details__c);
+        System.assert(rows[0].Details__c.contains('Sunpure Homes'), rows[0].Details__c);
+        List<Activity_Log__c> t = [SELECT Type__c FROM Activity_Log__c WHERE Lead__c = :noMail.Id AND Subject__c LIKE 'Email:%'];
+        System.assertEquals(1, t.size(), 'lead without email gets an Email row too; error: ' + EmailActivityLogger.lastError);
+        System.assertEquals(0, [SELECT COUNT() FROM Task WHERE WhoId IN (:l.Id, :noMail.Id) AND Subject LIKE '%SLA reminder%'], 'no Tasks');
+    }
+
+    /** Follow-up of an Opportunity: its reminder email is tagged to that Opportunity (shows on its Activity tab). */
+    @isTest
+    static void opportunityFollowUpEmailIsOnTheOpportunity() {
+        Test.setMock(HttpCalloutMock.class, new OkMock());
+        EmailActivityLogger.enabledOverride = true;
+        Id projectId = [SELECT Id FROM Project__c LIMIT 1].Id;
+        Lead l = new Lead(LastName = 'Opp Mail Lead', Company = 'N/A', Primary_Phone_No__c = '9111100058',
+                          Project__c = projectId, LeadSource = 'Website');
+        insert l;
+        Opportunity o = new Opportunity(Name = 'Opp Mail', CloseDate = Date.today().addDays(30), Lead__c = l.Id, Project__c = projectId,
+                StageName = [SELECT ApiName FROM OpportunityStage WHERE IsActive = true AND IsClosed = false ORDER BY SortOrder LIMIT 1].ApiName);
+        insert o;
+        Messaging.SingleEmailMessage m = new Messaging.SingleEmailMessage();
+        m.setTargetObjectId(UserInfo.getUserId()); m.setSubject('Overdue follow-up: F-1'); m.setHtmlBody('<p>Overdue</p>');
+
+        Test.startTest();
+        EmailActivityLogger.log(new List<Messaging.SingleEmailMessage>{ m }, new List<Id>{ l.Id }, new List<Id>{ o.Id }, null, 'Sunpure Homes');
+        Test.stopTest();
+
+        List<Activity_Log__c> rows = [SELECT Lead__c, Opportunity__c FROM Activity_Log__c WHERE Subject__c LIKE '%Overdue follow-up: F-1%'];
+        System.assertEquals(1, rows.size(), 'error: ' + EmailActivityLogger.lastError);
+        System.assertEquals(l.Id, rows[0].Lead__c);
+        System.assertEquals(o.Id, rows[0].Opportunity__c);
     }
 
     @isTest
@@ -102,7 +125,7 @@ private class EmailActivityLoggerTest {
         Test.startTest();
         EmailActivityLogAction.log(new List<EmailActivityLogAction.Request>{ r, null });
         Test.stopTest();
-        System.assertEquals(1, [SELECT COUNT() FROM Task WHERE WhoId = :l.Id AND TaskSubtype = 'Email'], 'error: ' + EmailActivityLogger.lastError);
+        System.assertEquals(1, [SELECT COUNT() FROM Activity_Log__c WHERE Lead__c = :l.Id AND Type__c = 'Email'], 'error: ' + EmailActivityLogger.lastError);
     }
 
     @isTest
@@ -122,8 +145,8 @@ private class EmailActivityLoggerTest {
             new EmailMessage(Subject = 'Share your feedback', HtmlBody = '<p>Thanks</p>', Status = '3', Incoming = false, ToAddress = 'link.lead@example.com', RelatedToId = v1.Id),
             new EmailMessage(Subject = 'Share your feedback two', HtmlBody = '<p>Thanks</p>', Status = '3', Incoming = false, ToAddress = 'x@example.com', RelatedToId = v2.Id) };
         Test.stopTest();
-        System.assertEquals(1, [SELECT COUNT() FROM Task WHERE WhoId = :withMail.Id AND Subject LIKE 'Email: Share your feedback (%'], 'error: ' + EmailActivityLogger.lastError);
-        System.assertEquals(1, [SELECT COUNT() FROM Task WHERE WhoId = :noMail.Id AND Subject LIKE 'Email: Share your feedback two (%'], 'error: ' + EmailActivityLogger.lastError);
+        System.assertEquals(1, [SELECT COUNT() FROM Activity_Log__c WHERE Lead__c = :withMail.Id AND Subject__c LIKE 'Email: Share your feedback (%'], 'error: ' + EmailActivityLogger.lastError);
+        System.assertEquals(1, [SELECT COUNT() FROM Activity_Log__c WHERE Lead__c = :noMail.Id AND Subject__c LIKE 'Email: Share your feedback two (%'], 'error: ' + EmailActivityLogger.lastError);
     }
 
     @isTest

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <help><!-- What is your preferred budget range? (Approximate budget in ₹) --></help>
+    <label><!-- Budget Range --></label>
+    <name>Budget__c</name>
+    <picklistValues>
+        <masterLabel>Above ₹3 Crore</masterLabel>
+        <translation><!-- Above ₹3 Crore --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Below ₹50 Lakhs</masterLabel>
+        <translation><!-- Below ₹50 Lakhs --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>₹1.5–2 Crore</masterLabel>
+        <translation><!-- ₹1.5–2 Crore --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>₹1–1.5 Crore</masterLabel>
+        <translation><!-- ₹1–1.5 Crore --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>₹2–3 Crore</masterLabel>
+        <translation><!-- ₹2–3 Crore --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>₹50–75 Lakhs</masterLabel>
+        <translation><!-- ₹50–75 Lakhs --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>₹75 Lakhs–₹1 Crore</masterLabel>
+        <translation><!-- ₹75 Lakhs–₹1 Crore --></translation>
+    </picklistValues>
+</CustomFieldTranslation>

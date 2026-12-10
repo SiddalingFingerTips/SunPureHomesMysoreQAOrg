@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <help><!-- Only when this unit has its own payment stages. Empty = the project&apos;s Standard Payment Plan is used in Create Quote. --></help>
+    <label><!-- Payment Plan --></label>
+    <lookupFilter>
+        <errorMessage><!-- Choose a Payment Plan of this unit&apos;s project. --></errorMessage>
+    </lookupFilter>
+    <name>Payment_Plan__c</name>
+    <relationshipLabel><!-- Units --></relationshipLabel>
+</CustomFieldTranslation>

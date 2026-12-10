@@ -1,0 +1,22 @@
+<template>
+    <lightning-card title={labels.active} icon-name="standard:quotes">
+        <lightning-button-icon slot="actions" icon-name="utility:refresh" variant="border-filled" size="small"
+            alternative-text={labels.refresh} title={labels.refresh} onclick={load}></lightning-button-icon>
+        <div class="slds-p-horizontal_medium">
+            <p class="slds-text-color_weak slds-m-bottom_small">{helpText}</p>
+            <template lwc:if={error}><p class="slds-text-color_error">{error}</p></template>
+            <template lwc:if={hasActive}>
+                <lightning-datatable key-field="id" data={active} columns={activeColumns} hide-checkbox-column></lightning-datatable>
+            </template>
+            <template lwc:else><p class="slds-p-vertical_small">{labels.empty}</p></template>
+        </div>
+    </lightning-card>
+    <lightning-card title={labels.expired} icon-name="standard:first_non_empty" class="slds-m-top_small">
+        <div class="slds-p-horizontal_medium">
+            <template lwc:if={hasExpired}>
+                <lightning-datatable key-field="id" data={expired} columns={expiredColumns} hide-checkbox-column></lightning-datatable>
+            </template>
+            <template lwc:else><p class="slds-p-vertical_small">{labels.empty}</p></template>
+        </div>
+    </lightning-card>
+</template>

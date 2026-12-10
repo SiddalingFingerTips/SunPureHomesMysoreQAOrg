@@ -1,0 +1,56 @@
+.table-container {
+    overflow-x: auto;
+}
+
+.report-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    font-size: 14px;
+    border: 1px solid #d8dde6;
+}
+
+.report-table th,
+.report-table td {
+    border: 1px solid #d8dde6;
+    padding: 10px 14px;
+    text-align: center;
+}
+
+.report-table th {
+    background-color: #16325c;
+    color: white;
+    font-weight: 600;
+    font-size: 13px;
+    letter-spacing: 0.3px;
+}
+
+.report-table tbody tr:nth-child(even) {
+    background-color: #f8f9fb;
+}
+
+.report-table tbody tr:hover {
+    background-color: #eef4ff;
+}
+
+.report-table td:first-child {
+    font-weight: 600;
+    color: #16325c;
+}
+
+.no-data {
+    text-align: center;
+    padding: 20px;
+    color: #666;
+    font-size: 14px;
+}
+.download-btn {
+    display: flex;
+    justify-content: flex-end;
+    padding: 10px 15px 0 0;
+}
+.totals-row td {
+    font-weight: bold;
+    background-color: #f0f4ff;
+    border-top: 2px solid #1c3a6e;
+}

@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObjectTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <caseValues>
+        <plural>false</plural>
+        <value>Site Visit</value>
+    </caseValues>
+    <caseValues>
+        <plural>true</plural>
+        <value>Site Visits</value>
+    </caseValues>
+    <fieldSets>
+        <label><!-- Scanner Completion --></label>
+        <name>Scanner_Completion</name>
+    </fieldSets>
+    <layouts>
+        <layout>Site Visit Layout</layout>
+        <sections>
+            <label><!-- Cancellation --></label>
+            <section>Cancellation</section>
+        </sections>
+        <sections>
+            <label><!-- Custom Links --></label>
+            <section>Custom Links</section>
+        </sections>
+        <sections>
+            <label><!-- Customer --></label>
+            <section>Customer</section>
+        </sections>
+        <sections>
+            <label><!-- Customer Feedback Form --></label>
+            <section>Customer Feedback Form</section>
+        </sections>
+        <sections>
+            <label><!-- Not Interested --></label>
+            <section>Not Interested</section>
+        </sections>
+        <sections>
+            <label><!-- QR Code Information --></label>
+            <section>QR Code Information</section>
+        </sections>
+        <sections>
+            <label><!-- Schedule --></label>
+            <section>Schedule</section>
+        </sections>
+        <sections>
+            <label><!-- System Information --></label>
+            <section>System Information</section>
+        </sections>
+        <sections>
+            <label><!-- Visit Details --></label>
+            <section>Visit Details</section>
+        </sections>
+        <sections>
+            <label><!-- Visit Outcome --></label>
+            <section>Visit Outcome</section>
+        </sections>
+    </layouts>
+    <quickActions>
+        <label><!-- Call Customer --></label>
+        <name>Call_Customer</name>
+    </quickActions>
+    <quickActions>
+        <label><!-- Correct Credit --></label>
+        <name>Correct_Credit</name>
+    </quickActions>
+    <quickActions>
+        <label><!-- New Follow-Up --></label>
+        <name>New_Follow_Up</name>
+    </quickActions>
+    <quickActions>
+        <label><!-- Update Status --></label>
+        <name>Update_Status</name>
+    </quickActions>
+    <startsWith>Consonant</startsWith>
+    <validationRules>
+        <errorMessage><!-- Enter Cancellation Remarks when the Cancellation Reason is Other. --></errorMessage>
+        <name>Cancelled_Other_Requires_Remarks</name>
+    </validationRules>
+    <validationRules>
+        <errorMessage><!-- Select the Cancellation Reason. --></errorMessage>
+        <name>Cancelled_Requires_Reason</name>
+    </validationRules>
+    <validationRules>
+        <errorMessage><!-- This visit is closed (Completed / Cancelled / Not Interested) and cannot be edited. Create a new visit instead. --></errorMessage>
+        <name>Closed_Visit_Locked</name>
+    </validationRules>
+    <validationRules>
+        <errorMessage><!-- Enter Visit Rating, Customer Feedback, Next Action and Expected Closure to complete the visit. --></errorMessage>
+        <name>Completed_Requires_Outcome</name>
+    </validationRules>
+    <validationRules>
+        <errorMessage><!-- Please enter the detailed reason in Remarks before moving the Lead to &quot;Not Interested&quot; stage. --></errorMessage>
+        <name>Not_Interested_Reason</name>
+    </validationRules>
+    <validationRules>
+        <errorMessage><!-- The Re-scheduled Date &amp; Time must be in the future. --></errorMessage>
+        <name>Reschedule_Date_In_Future</name>
+    </validationRules>
+    <validationRules>
+        <errorMessage><!-- Enter the Re-scheduled Date &amp; Time and the Reason for Rescheduling. --></errorMessage>
+        <name>Rescheduled_Requires_Date_And_Reason</name>
+    </validationRules>
+    <validationRules>
+        <errorMessage><!-- The visit cannot be scheduled in the past. --></errorMessage>
+        <name>Scheduled_Date_Not_In_Past</name>
+    </validationRules>
+    <webLinks>
+        <label><!-- New_Site_Visit --></label>
+        <name>New_Site_Visit</name>
+    </webLinks>
+</CustomObjectTranslation>

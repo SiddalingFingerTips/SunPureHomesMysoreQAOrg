@@ -113,32 +113,29 @@ private static final Set<String> EXCLUDED_USERS = new Set<String>{ 'Balaji Shanm
         if (f == null || t == null) return out;
         String key = field + '|' + value + '|' + String.valueOf(f) + '|' + String.valueOf(t);
         if (gDispoCache.containsKey(key)) return gDispoCache.get(key);
-        List<Task> tasks = new List<Task>();
+        List<Activity_Log__c> tasks = new List<Activity_Log__c>();
         Set<Id> whoIds = new Set<Id>();
         try {
-            String soql = 'SELECT WhoId, Owner.Name, Reason_for_Not_Intrested__c, Remarks__c, '
-                        + 'LastModifiedDate FROM Task WHERE ' + field + ' = :value '
-                        + 'AND LastModifiedDate >= :f AND LastModifiedDate <= :t AND WhoId != null '
-                        + 'ORDER BY LastModifiedDate DESC';
-            for (Task tk : Database.query(soql)) { tasks.add(tk); whoIds.add(tk.WhoId); }
+            // lead calls with this response (Activity Log)
+            for (Activity_Log__c tk : CallLogData.callsWith(field, value, f, t)) { tasks.add(tk); whoIds.add(tk.Lead__c); }
         } catch (Exception e) { gDispoCache.put(key, out); return out; }
         if (tasks.isEmpty()) { gDispoCache.put(key, out); return out; }
         Map<Id, Lead> lm = new Map<Id, Lead>([
             SELECT Id, Name, LeadSource, Owner.Name FROM Lead WHERE Id IN :whoIds
             AND Owner.Name NOT IN :EXCLUDED_USERS   
         ]);
-        for (Task tk : tasks) {
-            Lead l = lm.get(tk.WhoId);
+        for (Activity_Log__c tk : tasks) {
+            Lead l = lm.get(tk.Lead__c);
             if (l == null) continue;
             DispoRow d = new DispoRow();
-            d.leadId   = tk.WhoId;
+            d.leadId   = tk.Lead__c;
             d.leadName = l.Name;
             d.owner    = (tk.Owner != null && tk.Owner.Name != null) ? tk.Owner.Name
                         : (l.Owner != null ? l.Owner.Name : 'Unassigned');
             d.source   = l.LeadSource;
-            d.reason   = (String) tk.get('Reason_for_Not_Intrested__c');
-            d.remarks  = (String) tk.get('Remarks__c');
-            d.dateShow = tk.LastModifiedDate != null ? tk.LastModifiedDate.format('dd MMM, hh:mm a') : '';
+            d.reason   = CallLogData.reason(tk);
+            d.remarks  = CallLogData.remarks(tk);
+            d.dateShow = tk.Logged_At__c != null ? tk.Logged_At__c.format('dd MMM, hh:mm a') : '';
             out.add(d);
         }
         gDispoCache.put(key, out);
@@ -156,9 +153,7 @@ private static final Set<String> EXCLUDED_USERS = new Set<String>{ 'Balaji Shanm
         Map<String,Integer> m = new Map<String,Integer>();
         Map<Id,Integer> callsPerLead = new Map<Id,Integer>();
         try {
-            for (Task tk : [SELECT WhoId FROM Task
-                            WHERE LastModifiedDate >= :f AND LastModifiedDate <= :t AND WhoId != null])
-                callsPerLead.put(tk.WhoId, (callsPerLead.containsKey(tk.WhoId) ? callsPerLead.get(tk.WhoId) : 0) + 1);
+            callsPerLead = CallLogData.leadCallCounts(f, t);   // calls per lead (Activity Log)
         } catch (Exception e) { return m; }
         if (callsPerLead.isEmpty()) return m;
         for (Lead l : [SELECT Id, LeadSource FROM Lead WHERE Id IN :callsPerLead.keySet()  AND Owner.Name NOT IN :EXCLUDED_USERS  ]) {
@@ -177,30 +172,16 @@ private static final Set<String> EXCLUDED_USERS = new Set<String>{ 'Balaji Shanm
         String key = String.valueOf(f) + '|' + String.valueOf(t);
         if (gOppSvCache.containsKey(key)) return gOppSvCache.get(key);
 
-        Map<Id, Task> latestByOpp = new Map<Id, Task>();
+        Map<Id, Activity_Log__c> latestByOpp = new Map<Id, Activity_Log__c>();
         try {
-            for (Task tk : [
-                SELECT WhatId, What.Type, Owner.Name, Reason_for_Not_Intrested__c,
-                       Remarks__c, LastModifiedDate
-                FROM Task
-                WHERE Customer_Response_SM__c = 'Not Interested'
-                AND LastModifiedDate >= :f AND LastModifiedDate <= :t
-                AND WhatId != null
-                ORDER BY LastModifiedDate DESC
-            ]) {
-                if (tk.What != null && tk.What.Type == 'Opportunity'
-                    && !latestByOpp.containsKey(tk.WhatId)) {
-                    latestByOpp.put(tk.WhatId, tk);
-                }
+            // Sales Manager calls answered Not Interested (Activity Log)
+            for (Activity_Log__c tk : CallLogData.callsWith(CallLogData.OPP_RESPONSE, 'Not Interested', f, t)) {
+                if (!latestByOpp.containsKey(tk.Opportunity__c)) latestByOpp.put(tk.Opportunity__c, tk);
             }
         } catch (Exception e) { gOppSvCache.put(key, out); return out; }
         if (latestByOpp.isEmpty()) { gOppSvCache.put(key, out); return out; }
 
-        Map<Id,Integer> taskCount = new Map<Id,Integer>();
-        for (AggregateResult ar : [
-            SELECT WhatId wid, COUNT(Id) c FROM Task
-            WHERE WhatId IN :latestByOpp.keySet() GROUP BY WhatId
-        ]) { taskCount.put((Id)ar.get('wid'), (Integer)ar.get('c')); }
+        Map<Id,Integer> taskCount = CallLogData.opportunityCallCounts(latestByOpp.keySet());
 
 Map<Id, Opportunity> opps;
 try {
@@ -219,16 +200,16 @@ try {
             if (o == null) continue;
             if (o.StageName != 'Closed Lost') continue;
             if (taskCount.get(oid) == null || taskCount.get(oid) != 1) continue;
-            Task tk = latestByOpp.get(oid);
+            Activity_Log__c tk = latestByOpp.get(oid);
             DispoRow d = new DispoRow();
             d.leadId   = oid;
             d.leadName = o.Name;
             d.owner    = (tk.Owner != null && tk.Owner.Name != null) ? tk.Owner.Name
                         : (o.Owner != null ? o.Owner.Name : 'Unassigned');
             d.source   = (o.Lead__r != null) ? o.Lead__r.LeadSource : null;
-            d.reason   = (String) tk.get('Reason_for_Not_Intrested__c');
-            d.remarks  = (String) tk.get('Remarks__c');
-            d.dateShow = tk.LastModifiedDate != null ? tk.LastModifiedDate.format('dd MMM, hh:mm a') : '';
+            d.reason   = CallLogData.reason(tk);
+            d.remarks  = CallLogData.remarks(tk);
+            d.dateShow = tk.Logged_At__c != null ? tk.Logged_At__c.format('dd MMM, hh:mm a') : '';
             out.add(d);
         }
         gOppSvCache.put(key, out);

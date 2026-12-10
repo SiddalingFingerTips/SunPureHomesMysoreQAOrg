@@ -61,14 +61,17 @@
 }
 .grid th,
 .grid td {
-    padding: 0.65rem 1.5rem;
+    padding: 0.65rem 1rem;
+    vertical-align: middle;
 }
-.w-name    { width: 17%; }
-.w-user    { width: 29%; }
-.w-manager { width: 18%; }
-.w-profile { width: 16%; }
-.w-work    { width: 10%; }
-.w-avail   { width: 10%; }
+/* 7 columns = 100% */
+.w-name    { width: 13%; }
+.w-user    { width: 21%; }
+.w-manager { width: 12%; }
+.w-profile { width: 15%; }
+.w-work    { width: 9%; }
+.w-avail   { width: 9%; }
+.w-leave   { width: 21%; }
 .grid th {
     font-weight: 700;
     background: #f3f3f3;
@@ -98,3 +101,10 @@
     font-size: 0.8rem;
     color: #555;
 }
+/* planned leave column */
+.leave-view { display: flex; align-items: center; gap: 0.35rem; }
+.leave-on { color: #ba0517; font-weight: 600; }
+.leave-none { color: #706e6b; }
+.leave-edit { display: grid; grid-template-columns: 1fr 1fr; gap: 0.35rem; }
+.leave-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.leave-on, .leave-none { white-space: nowrap; }

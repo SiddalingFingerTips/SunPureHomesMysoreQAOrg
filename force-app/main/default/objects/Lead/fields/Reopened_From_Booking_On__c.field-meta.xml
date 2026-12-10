@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Reopened_From_Booking_On__c</fullName>
+    <description>Set automatically when a Booked customer enquires again: the Lead is reopened (Status New, owner kept) and its Opportunity is reset. While filled, the Lead waits for a NEW site visit: repeat enquiries are not linked to the Opportunity and its owner gets no bell, and older completed visits do not count. Cleared automatically when a new site visit is completed.</description>
+    <inlineHelpText>Filled while a reopened Booked customer waits for a new site visit. Set and cleared automatically.</inlineHelpText>
+    <label>Reopened From Booking On</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>DateTime</type>
+</CustomField>

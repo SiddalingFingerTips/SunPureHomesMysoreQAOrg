@@ -20,10 +20,14 @@ trigger SiteVisitTrigger on Site_Visit__c (before insert, before update, after i
         // Visit linked to the Lead's open Opportunity; a visit saved as Completed creates the
         // Opportunity for the visit owner (Sales Manager). Lead status unchanged.
         LeadOpportunityService.opportunityForSiteVisits(Trigger.new, null);
+        // Visit saved as Completed: a reopened booked customer has had its new visit.
+        LeadOpportunityService.resumeAfterNewVisit(Trigger.new, null);
         // The Lead's follow-ups (open and closed) point to the visit and its Opportunity.
         FollowUpLinkService.linkLeadsOf(Trigger.new);
         // BRD 6.2: a visit created as Rescheduled / Completed -> notifications.
         SiteVisitNotificationService.notify(Trigger.new, null);
+        // Activity timeline of the visit: "scheduled" (or completed / cancelled when created so).
+        SiteVisitActivityService.fromVisits(Trigger.new, null);
         // BRD 4.2 #7: completed visit -> sales follow-up for the Sales Manager.
         SiteVisitFollowUpService.onCompleted(Trigger.new, null);
         // Opportunity stage follows its visits (forward only).
@@ -50,11 +54,15 @@ trigger SiteVisitTrigger on Site_Visit__c (before insert, before update, after i
         // Visit completed: the Lead's Opportunity is created now (first completed visit) or a
         // lost one is re-opened, owned by the visit owner (Sales Manager).
         LeadOpportunityService.opportunityForSiteVisits(Trigger.new, Trigger.oldMap);
+        // Visit completed now: a reopened booked customer has had its new visit.
+        LeadOpportunityService.resumeAfterNewVisit(Trigger.new, Trigger.oldMap);
         // Owner reassigned on an open visit -> the Lead's Sales Manager, its other open
         // visits and its open Opportunity follow.
         RoundRobinService.syncFromSiteVisit(Trigger.new, Trigger.oldMap);
         // BRD 6.2: rescheduled -> Sales Manager + customer; completed -> Sales Coordinator.
         SiteVisitNotificationService.notify(Trigger.new, Trigger.oldMap);
+        // Activity timeline of the visit: re-scheduled / completed / cancelled / status change.
+        SiteVisitActivityService.fromVisits(Trigger.new, Trigger.oldMap);
         // BRD 4.2 #7: completed visit -> sales follow-up for the Sales Manager.
         SiteVisitFollowUpService.onCompleted(Trigger.new, Trigger.oldMap);
         // Opportunity stage follows its visits: linked, scheduled, completed (forward only).

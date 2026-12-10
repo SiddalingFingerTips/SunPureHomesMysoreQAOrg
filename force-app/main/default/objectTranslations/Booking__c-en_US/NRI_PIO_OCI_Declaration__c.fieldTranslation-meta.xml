@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <help><!-- I / We do hereby declare that I am / we are NRI / PIO / OCI as on date and affirm that the payment of the sale consideration to the Company for the purchase of immovable property in India will be made by me / us through normal banking channels by way of inward remittance from any place outside India or from my / our NRE / NRO bank account. I / We declare that I am / we are in due compliance / will duly comply with the Foreign Exchange Management Act, 1999 as amended from time to time relating to purchase --></help>
+    <label><!-- NRI / PIO / OCI Declaration --></label>
+    <name>NRI_PIO_OCI_Declaration__c</name>
+</CustomFieldTranslation>

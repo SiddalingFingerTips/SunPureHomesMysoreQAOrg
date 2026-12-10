@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Reminder_1_At_Time__c</fullName>
+    <description>Reminder 1 at a fixed time on the visit day (HH:mm, 24 h, e.g. 09:00) instead of Reminder 1 Minutes before the visit. Blank = use Reminder 1 Minutes.</description>
+    <externalId>false</externalId>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <inlineHelpText>Morning reminder time on the visit day, HH:mm 24-hour (09:00). Blank = use Reminder 1 Minutes.</inlineHelpText>
+    <label>Reminder 1 At Time</label>
+    <length>5</length>
+    <required>false</required>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

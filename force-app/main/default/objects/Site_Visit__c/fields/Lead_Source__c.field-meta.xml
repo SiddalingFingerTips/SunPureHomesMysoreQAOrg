@@ -99,6 +99,11 @@
                 <default>false</default>
                 <label>Buds</label>
             </value>
+            <value>
+                <fullName>Property Portal</fullName>
+                <default>false</default>
+                <label>Property Portal</label>
+            </value>
         </valueSetDefinition>
     </valueSet>
 </CustomField>

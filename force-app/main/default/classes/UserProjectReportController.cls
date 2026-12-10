@@ -212,36 +212,26 @@ public with sharing class UserProjectReportController {
         }
 
         // =============================
-        // TASK SUB-STATUS COUNTS
+        // LATEST CALL RESPONSE COUNTS (Activity Log)
         // =============================
 
-        List<Task> tasks = [
-            SELECT Id, WhoId, Sub_Status__c, CreatedDate
-            FROM Task
-            WHERE WhoId IN :leadMap.keySet()
-            ORDER BY CreatedDate DESC
-        ];
+        Map<Id, String> latestResponse = CallLogData.latestLeadResponse(leadMap.keySet());
 
-        Set<Id> doneLead = new Set<Id>();
-
-        for (Task t : tasks) {
-            if (doneLead.contains(t.WhoId)) {
-                continue;
-            }
-            doneLead.add(t.WhoId);
-
-            Lead ld = leadMap.get(t.WhoId);
+        for (Id leadId : latestResponse.keySet()) {
+            String subStatus = latestResponse.get(leadId);
+            Lead ld = leadMap.get(leadId);
+            if (ld == null) continue;
             String projectName = projectNameMap.get(ld.Project__c);
 
-            if (t.Sub_Status__c == 'RnR') {
+            if (subStatus == 'RnR') {
                 increase(rowMap, ld.OwnerId, 'RNR', projectName);
-            } else if (t.Sub_Status__c == 'Poor') {
+            } else if (subStatus == 'Poor') {
                 increase(rowMap, ld.OwnerId, 'Poor', projectName);
-            } else if (t.Sub_Status__c == 'Follow-Up') {
+            } else if (subStatus == 'Follow-Up') {
                 increase(rowMap, ld.OwnerId, 'Follow-Up', projectName);
-            } else if (t.Sub_Status__c == 'Interested In Site Visit') {
+            } else if (subStatus == 'Interested In Site Visit') {
                 increase(rowMap, ld.OwnerId, 'Interested In Site Visit', projectName);
-            } else if (t.Sub_Status__c == 'Not Interested') {
+            } else if (subStatus == 'Not Interested') {
                 increase(rowMap, ld.OwnerId, 'Not Interested', projectName);
             }
         }

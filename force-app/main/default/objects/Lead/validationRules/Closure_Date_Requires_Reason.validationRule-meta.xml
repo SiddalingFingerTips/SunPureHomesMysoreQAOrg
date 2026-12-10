@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Closure_Date_Requires_Reason</fullName>
+    <active>false</active>
+    <description>A Lead Closure Date needs a Closure Reason.</description>
+    <errorConditionFormula>AND(
+    NOT(ISBLANK(Lead_Closure_Date__c)),
+    LEN(TRIM(Closure_Reason__c)) = 0
+)</errorConditionFormula>
+    <errorDisplayField>Closure_Reason__c</errorDisplayField>
+    <errorMessage>Lead closure requires a valid closure reason.</errorMessage>
+</ValidationRule>

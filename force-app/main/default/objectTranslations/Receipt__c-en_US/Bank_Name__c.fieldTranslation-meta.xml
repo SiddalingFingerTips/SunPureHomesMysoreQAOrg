@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label><!-- Bank Name --></label>
+    <name>Bank_Name__c</name>
+    <picklistValues>
+        <masterLabel>Axis Bank</masterLabel>
+        <translation><!-- Axis Bank --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Bank of Baroda</masterLabel>
+        <translation><!-- Bank of Baroda --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Canara Bank</masterLabel>
+        <translation><!-- Canara Bank --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>HDFC Bank</masterLabel>
+        <translation><!-- HDFC Bank --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>ICICI Bank</masterLabel>
+        <translation><!-- ICICI Bank --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Indian Bank</masterLabel>
+        <translation><!-- Indian Bank --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Kotak Mahindra Bank</masterLabel>
+        <translation><!-- Kotak Mahindra Bank --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Punjab National Bank</masterLabel>
+        <translation><!-- Punjab National Bank --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>SBI</masterLabel>
+        <translation><!-- SBI --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Union Bank of India</masterLabel>
+        <translation><!-- Union Bank of India --></translation>
+    </picklistValues>
+</CustomFieldTranslation>

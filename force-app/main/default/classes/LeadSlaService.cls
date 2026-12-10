@@ -106,7 +106,11 @@ public without sharing class LeadSlaService {
         if (!isActive()) return;
         List<Lead> toStamp = new List<Lead>();
         for (Lead l : leads) {
-            if (isUser(l.OwnerId) && !closedStatuses().contains(l.Status)) toStamp.add(l);
+            if (isUser(l.OwnerId) && !closedStatuses().contains(l.Status)) {
+                l.SLA_Breached__c = false;    // a new lead starts clean
+                l.SLA_Escalated__c = false;
+                toStamp.add(l);
+            }
         }
         stampAssignment(toStamp, System.now());
     }
@@ -145,8 +149,11 @@ public without sharing class LeadSlaService {
             l.SLA_Next_Reminder__c = due;
             l.SLA_Escalation_Due__c = addWorkingMinutes(owner, now, escalate);
             l.SLA_Reminder_Count__c = 0;
-            l.SLA_Escalated__c = false;
-            l.SLA_Breached__c = false;
+            // BRD 4.2: once breached / escalated the lead stays flagged for the reports, also after a
+            // reassignment. SLA_Escalation_Notified__c is per owner: the new owner can be escalated again.
+            l.SLA_Escalated__c = l.SLA_Escalated__c == true;
+            l.SLA_Breached__c = l.SLA_Breached__c == true;
+            l.SLA_Escalation_Notified__c = false;
             l.First_Call_Date_Time__c = null;
             l.First_Response_Time_Mins__c = null;
             l.Last_Activity_Date_Time__c = now;
@@ -173,7 +180,7 @@ public without sharing class LeadSlaService {
         if (!isActive() || activityAt.isEmpty()) return;
         Set<Id> leadIds = activityAt.keySet();
         List<Lead> leads = [
-            SELECT Id, OwnerId, Status, IsConverted, Assigned_Date_Time__c, SLA_Due__c,
+            SELECT Id, OwnerId, Status, IsConverted, Assigned_Date_Time__c, SLA_Due__c, SLA_Breached__c,
                    First_Call_Date_Time__c, Last_Activity_Date_Time__c, Inactive__c, Inactivity_Notified__c
             FROM Lead WHERE Id IN :leadIds AND IsConverted = false
         ];
@@ -188,7 +195,7 @@ public without sharing class LeadSlaService {
                     && l.Assigned_Date_Time__c != null && at >= l.Assigned_Date_Time__c) {
                 u.First_Call_Date_Time__c = at;
                 u.First_Response_Time_Mins__c = workingMinutesBetween(owners.get(l.OwnerId), l.Assigned_Date_Time__c, at);
-                u.SLA_Breached__c = l.SLA_Due__c != null && at > l.SLA_Due__c;
+                u.SLA_Breached__c = l.SLA_Breached__c == true || (l.SLA_Due__c != null && at > l.SLA_Due__c);   // an earlier breach stays
                 u.SLA_Next_Reminder__c = null;
             }
             updates.add(u);
@@ -213,6 +220,23 @@ public without sharing class LeadSlaService {
                 at.put(t.WhoId, System.now());
                 if (isCall) calls.add(t.WhoId);
             }
+        }
+        recordActivity(at, calls);
+    }
+
+    /**
+     * Activity Log after insert: a call on a lead is a call attempt (first call); other rows are
+     * lead activity, except the ignored types (logged alert emails).
+     */
+    public static void fromLogs(List<Activity_Log__c> rows) {
+        Map<Id, Datetime> at = new Map<Id, Datetime>();
+        Set<Id> calls = new Set<Id>();
+        Set<String> callTypes = csv(setting().Call_Task_Types__c);
+        Set<String> ignored = csv(setting().Ignored_Task_Subtypes__c);
+        for (Activity_Log__c a : rows) {
+            if (a.Lead__c == null || (a.Type__c != null && ignored.contains(a.Type__c))) continue;
+            at.put(a.Lead__c, a.Logged_At__c != null ? a.Logged_At__c : System.now());
+            if (callTypes.contains(a.Type__c)) calls.add(a.Lead__c);
         }
         recordActivity(at, calls);
     }

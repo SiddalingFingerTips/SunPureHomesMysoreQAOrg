@@ -11,12 +11,12 @@
     BLANKVALUE(Unit_Cost_After_Discount__c, 0) * 0.95,
     
     &quot;Plot&quot;,
-    BLANKVALUE(Plot_Cost_After_Disc__c, 0),
+    IF(Below_TDS_Threshold__c, 0, BLANKVALUE(Plot_Cost_After_Disc__c, 0)),
     
     0
 ) * 0.01</formula>
     <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
-    <inlineHelpText>1% TDS u/s 194-IA on the sale. Villa: 1% of Plot Cost. Apartment: 1% of (value after discount x 0.95). Plot: 1% of plot cost after discount.</inlineHelpText>
+    <inlineHelpText>1% TDS u/s 194-IA. Plot: only when the plot cost after discount is 50 lakh or more (Below TDS Threshold is set when the quote is saved, from Unit Price Setting Plot - TDS Threshold), else 0.</inlineHelpText>
     <label>TDS U/S 194 IA (on Unit Sale) @ 1%</label>
     <precision>18</precision>
     <required>false</required>

@@ -12,6 +12,11 @@
             <div class="panel">
                 <div class="panel-head">
                     <h1 class="title">Projects</h1>
+                    <div class="live">
+                        <span class="live-time">{updatedText}</span>
+                        <lightning-button-icon icon-name="utility:refresh" variant="border-filled" size="small"
+                            alternative-text={refreshLabel} title={refreshLabel} onclick={handleRefresh}></lightning-button-icon>
+                    </div>
                     <div class="kpis">
                         <div class="kpi">
                             <div class="kpi-num">{totalProjects}</div>
@@ -28,6 +33,12 @@
                     </div>
                 </div>
 
+                <template lwc:if={showTypeFilter}>
+                    <div class="type-filter">
+                        <lightning-radio-group name="propertyType" label={allTypesLabel} variant="label-hidden" type="button"
+                            options={typeOptions} value={filterType} onchange={handleType}></lightning-radio-group>
+                    </div>
+                </template>
                 <template lwc:if={hasProjects}>
                     <div class="project-grid">
                         <template for:each={projectCards} for:item="p">
@@ -69,6 +80,11 @@
                     <span class="sep">›</span>
                     <span class="crumb-name">{selectedProject.name}</span>
                     <span class="count">{unitCountLabel}</span>
+                    <div class="live">
+                        <span class="live-time">{updatedText}</span>
+                        <lightning-button-icon icon-name="utility:refresh" variant="border-filled" size="small"
+                            alternative-text={refreshLabel} title={refreshLabel} onclick={handleRefresh}></lightning-button-icon>
+                    </div>
                 </div>
                 <div class="filters">
                     <template lwc:if={showBlockFilter}>

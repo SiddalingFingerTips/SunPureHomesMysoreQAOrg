@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>Invalid Lead - Test Lead</label>
+    <protected>false</protected>
+    <values>
+        <field>Active__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>Cancels_Open_Plans__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>Closure_Optional__c</field>
+        <value xsi:type="xsd:boolean">false</value>
+    </values>
+    <values>
+        <field>Context__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Detail__c</field>
+        <value xsi:type="xsd:string">Test Lead</value>
+    </values>
+    <values>
+        <field>Lead_Status__c</field>
+        <value xsi:type="xsd:string">Unqualified</value>
+    </values>
+    <values>
+        <field>Needs_Follow_Up__c</field>
+        <value xsi:type="xsd:boolean">false</value>
+    </values>
+    <values>
+        <field>Opportunity_Stage__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Response__c</field>
+        <value xsi:type="xsd:string">Invalid Lead</value>
+    </values>
+    <values>
+        <field>Schedules_Site_Visit__c</field>
+        <value xsi:type="xsd:boolean">false</value>
+    </values>
+    <values>
+        <field>Sets_Lost_Reason__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>Sort_Order__c</field>
+        <value xsi:type="xsd:double">505.0</value>
+    </values>
+    <values>
+        <field>Visit_Cancellation_Reason__c</field>
+        <value xsi:type="xsd:string">Other</value>
+    </values>
+    <values>
+        <field>Visit_Condition__c</field>
+        <value xsi:nil="true"/>
+    </values>
+</CustomMetadata>

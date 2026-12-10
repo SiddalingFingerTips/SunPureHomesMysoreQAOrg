@@ -1,0 +1,203 @@
+<apex:page standardController="Booking__c"
+           extensions="H4AllotmentLetterController"
+           renderAs="pdf"
+           applyBodyTag="false"
+           showHeader="false"
+           sidebar="false"
+           contentType="application/pdf#H4AllotmentLetter.pdf">
+
+<head>
+    <style type="text/css">
+        @page {
+            size: A4;
+            margin: 2.5cm 2.5cm 2.5cm 2.5cm;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            font-size: 11pt;
+            color: #000000;
+            line-height: 1.5;
+            margin: 0;
+            padding: 0;
+        }
+
+        .ref-line {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .ref-highlight {
+            background-color: #FFD700;
+            padding: 0 2px;
+        }
+
+        .date-line {
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .to-section {
+            margin-bottom: 15px;
+        }
+
+        .to-section p {
+            margin: 2px 0;
+        }
+
+        .applicant-name {
+            font-weight: bold;
+        }
+
+        
+
+        .dear-line {
+            margin-bottom: 10px;
+        }
+
+        .subject-block {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .subject-block .sub-label {
+            text-decoration: underline;
+            font-weight: bold;
+            font-size: 11pt;
+        }
+
+        .welcome-line {
+            font-style: italic;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .body-para {
+            text-align: justify;
+            margin-bottom: 12px;
+        }
+
+        .highlight {
+            font-weight: bold;
+        }
+
+        .underline {
+            text-decoration: underline;
+        }
+
+        .sign-section {
+            margin-top: 30px;
+        }
+
+        .sign-section p {
+            margin: 2px 0;
+        }
+
+        .company-name {
+            font-weight: bold;
+            margin-top: 20px;
+            margin-bottom: 60px;
+        }
+
+        .auth-signatory {
+            margin-top: 5px;
+        }
+
+        .page-number {
+            text-align: right;
+            font-size: 9pt;
+            position: fixed;
+            bottom: 1cm;
+            right: 2.5cm;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- REF -->
+    <p class="ref-line">
+        REF: <span class="ref-highlight">{!refNumber}</span>
+    </p>
+
+    <!-- DATE -->
+    <p class="date-line">Date: {!todayDate}</p>
+
+    <!-- TO SECTION -->
+    <div class="to-section">
+        <p>To,</p>
+        <p class="applicant-name"> {!primarySalutation} {!primaryApplicantName}</p>
+        <br/>
+        <p>
+            Address:&#160;
+            <span class="address-line">{!addressLine1},</span>
+        </p>
+        <apex:outputText rendered="{!NOT(ISBLANK(addressLine2))}">
+            <p><span class="address-line">{!addressLine2}</span></p>
+        </apex:outputText>
+        <apex:outputText rendered="{!NOT(ISBLANK(addressLine3))}">
+            <p>{!addressLine3},</p>
+        </apex:outputText>
+        <p>{!city},</p>
+    </div>
+
+    <!-- DEAR SIR -->
+    <p class="dear-line">Dear Sir,</p>
+
+    <!-- SUBJECT -->
+    <div class="subject-block">
+        <span class="sub-label">
+            SUB&#160;: Allotment of Villa_No. {!unitNo}, "{!projectName}" 340, 341/2, 341/3 Situated in Belawadi Village,&#160;&#160;Yelwala Hobli Mysore Taluk&#160;, Mysore, Karnataka - 570018
+        </span>
+    </div>
+
+    <!-- WELCOME -->
+    <p class="welcome-line">Welcome to &#8220;SUNPURE FAMILY&#8221;!</p>
+
+    <!-- PARAGRAPH 1 -->
+    <p class="body-para">
+        Apropos the subject, we are pleased to expound you that 
+        <span class="underline">Villa_No.</span> {!unitNo} measuring Super Built-up Area 
+        of {!superBuiltUpArea} sq. ft. in our prestigious project 
+        &#8220;<span class="highlight">{!projectName}</span>&#8221; by 
+        <span class="highlight">Sunpure Homes</span> has been allotted in your 
+        name as <span class="highlight">{!primarySalutation} {!primaryApplicantName}</span>,
+    </p>
+
+    <!-- PARAGRAPH 2 -->
+    <p class="body-para">
+        We profusely thank you very much for assigning the trust you have on us and 
+        in order to enhance your expectations 
+        furthermore, we shall do our best in rendering value added service and quality construction to your satisfaction.
+    </p>
+
+    <!-- PARAGRAPH 3 -->
+    <p class="body-para">
+        In order to have better communication and to attend your query on 
+        &#8220;<span class="highlight"> {!projectName} </span>&#8221; by 
+        <span class="highlight">Sunpure Homes</span> Project, we have allotted an exclusive identification number and your unique no. is &#160;
+        <span class="highlight">{!booking.Name}</span> for any further future correspondence you may kindly quote the said Number and contact 
+        <span class="highlight">Mr. MD Sadiq</span> On Mobile No.
+        <span class="highlight">+91 9632649094</span>
+    </p>
+
+    <!-- PARAGRAPH 4 -->
+    <p class="body-para">
+        Time and again we thank you for being a part of us and look forward to 
+        have long and healthy 
+        relationship all along. We do solicit your continued support and patronage.
+    </p>
+
+    <!-- SIGN OFF -->
+    <div class="sign-section">
+        <p>Sincerely yours,</p>
+        <p class="company-name">for MK INFRA HOLDINGS PVT LTD</p>
+        <br/><br/>
+        <p class="auth-signatory">AUTHORISED SIGNATORY</p>
+    </div>
+
+    <!-- PAGE NUMBER -->
+    <div class="page-number">1</div>
+
+</body>
+</apex:page>

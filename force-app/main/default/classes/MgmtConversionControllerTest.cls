@@ -23,9 +23,9 @@ private class MgmtConversionControllerTest {
         insert new Site_Visit__c(Lead__c=c.Id, Status__c='Scheduled',
             Visit_Type__c='Revisit', Scheduled_Date_Time__c=System.now());
 
-        insert new List<Task>{
-            new Task(WhoId=b.Id, Subject='Call', Sub_Status__c='RnR'),
-            new Task(WhoId=c.Id, Subject='Call', Sub_Status__c='Follow-Up')
+        insert new List<Activity_Log__c>{
+            CallLogData.call(b.Id, null, 'RnR', null, null),
+            CallLogData.call(c.Id, null, 'Follow-Up', null, null)
         };
     }
 

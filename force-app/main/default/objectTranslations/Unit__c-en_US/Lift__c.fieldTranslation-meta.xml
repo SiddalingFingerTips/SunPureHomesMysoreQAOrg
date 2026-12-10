@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <help><!-- VILLA: with lift (L) or without lift (WL) (information only). --></help>
+    <label><!-- Lift/Without Lift --></label>
+    <name>Lift__c</name>
+    <picklistValues>
+        <masterLabel>L</masterLabel>
+        <translation><!-- L --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>WL</masterLabel>
+        <translation><!-- WL --></translation>
+    </picklistValues>
+</CustomFieldTranslation>

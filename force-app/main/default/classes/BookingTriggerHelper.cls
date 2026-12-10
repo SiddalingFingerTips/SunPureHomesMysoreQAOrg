@@ -366,18 +366,7 @@ public without sharing class BookingTriggerHelper {
         
         Esigning_User__c esigningUser = esigningUsers[0];
         
-        List<OrgWideEmailAddress> orgWideEmails = [
-            SELECT Id, Address,DisplayName
-            FROM OrgWideEmailAddress
-            WHERE Address = 'crm@sunpurehomes.com' With System_Mode
-            LIMIT 1
-        ];
-        
-        if (orgWideEmails.isEmpty()) {
-            return;
-        }
-        
-        OrgWideEmailAddress orgWideEmail = orgWideEmails[0];
+        // Sender: company address from Org Email Setting (OrgEmailSender.apply before sending).
         
          // ----------------------------------------------------------
     // Get Cancellation CC Emails From Custom Label
@@ -437,7 +426,6 @@ public without sharing class BookingTriggerHelper {
             Messaging.SingleEmailMessage email = new Messaging.SingleEmailMessage();
             email.setToAddresses(toAddresses);
             email.setCcAddresses(ccAddresses);
-            email.setOrgWideEmailAddressId(orgWideEmail.Id);
             email.setSubject('Cancellation Approval Request - ' + projectName + ' - ' + unitName);
             email.setHtmlBody(
                 '<p>Dear Finance Team,</p>' +
@@ -447,14 +435,14 @@ public without sharing class BookingTriggerHelper {
                 '<p>Regards,<br/>Sales Manager</p>'
             );
             email.setWhatId(booking.Id);
-            email.setSaveAsActivity(true);
+            email.setSaveAsActivity(false);   // no Task: logged as an Activity Log on the booking
             
             emails.add(email);
         }
         
         if (!emails.isEmpty()) {
             OrgEmailSender.apply(emails);   // company sender (Org Email Setting)
-            Messaging.sendEmail(emails);
+            ActivityLogService.fromEmails(emails, Messaging.sendEmail(emails));
         }
     }
        // ==========================================================
@@ -480,14 +468,7 @@ public without sharing class BookingTriggerHelper {
         // Get Org Wide Email Address
         // ----------------------------------------------------------
         
-        List<OrgWideEmailAddress> orgWideEmails = [SELECT Id,Address,DisplayName FROM OrgWideEmailAddress WHERE Address = 'crm@sunpurehomes.com' With System_mode LIMIT 1];
-      
-        if (orgWideEmails.isEmpty()) {
-            return;
-        }
-        
-        
-        OrgWideEmailAddress orgWideEmail = orgWideEmails[0];
+        // Sender: company address from Org Email Setting (OrgEmailSender.apply before sending).
         
         // ----------------------------------------------------------
         // Get Refund CC Email Addresses From Custom Label
@@ -630,7 +611,6 @@ public without sharing class BookingTriggerHelper {
                 email.setCcAddresses(ccAddresses);
             }
             
-            email.setOrgWideEmailAddressId(orgWideEmail.Id);
             //email.setSenderDisplayName('crm@sunpurehomes.com');
             email.setSubject( 'Refund For - ' + projectName + ' - ' + unitName );
                
@@ -646,7 +626,7 @@ public without sharing class BookingTriggerHelper {
             );
             
             email.setWhatId(booking.Id);
-            email.setSaveAsActivity(true);
+            email.setSaveAsActivity(false);   // no Task: logged as an Activity Log on the booking
             
             emails.add(email);
         }
@@ -658,7 +638,7 @@ public without sharing class BookingTriggerHelper {
         
         if (!emails.isEmpty()) {
             OrgEmailSender.apply(emails);   // company sender (Org Email Setting)
-            Messaging.sendEmail(emails);
+            ActivityLogService.fromEmails(emails, Messaging.sendEmail(emails));
         }
     }
     

@@ -5,6 +5,13 @@
     background: #ffffff;
 }
 
+/* Compact window on a desktop (like the Update Status window) */
+.THIS .slds-modal__container {
+    width: 60%;
+    max-width: 52rem;
+    min-width: 30rem;
+}
+
 /* Scrollable form body inside the popup, like the standard New window */
 .THIS .new-lead-body {
     position: relative;
@@ -30,6 +37,7 @@
     .THIS .slds-modal__container {
         width: 100%;
         max-width: 100%;
+        min-width: 0;
         padding: 0;
     }
 

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Booked_Lead__c</fullName>
+    <description>Lead of the booked opportunity, shown on the unit (opens the lead).</description>
+    <externalId>false</externalId>
+    <formula>IF(ISBLANK(Booked_Opportunity__r.Lead__c), &quot;&quot;,
+ HYPERLINK(&quot;/&quot; &amp; Booked_Opportunity__r.Lead__c,
+  TRIM(Booked_Opportunity__r.Lead__r.FirstName &amp; &quot; &quot; &amp; Booked_Opportunity__r.Lead__r.LastName), &quot;_self&quot;))</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <label>Lead</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

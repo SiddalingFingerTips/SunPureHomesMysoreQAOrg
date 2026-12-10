@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label><!-- Cancellation Reason --></label>
+    <name>Cancellation_Reason__c</name>
+    <picklistValues>
+        <masterLabel>Customer No-Show</masterLabel>
+        <translation><!-- Customer No-Show --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Customer Not Interested</masterLabel>
+        <translation><!-- Customer Not Interested --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Customer Postponed</masterLabel>
+        <translation><!-- Customer Postponed --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Duplicate Visit</masterLabel>
+        <translation><!-- Duplicate Visit --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Not Responding</masterLabel>
+        <translation><!-- Not Responding --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Other</masterLabel>
+        <translation><!-- Other --></translation>
+    </picklistValues>
+</CustomFieldTranslation>

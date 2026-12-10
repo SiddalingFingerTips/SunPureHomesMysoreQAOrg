@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <help><!-- ALL TYPES (auto): sum of this unit&apos;s payment milestones towards plot cost. Filled by the system - do not type. --></help>
+    <label><!-- Total Toward Plot Cost --></label>
+    <name>Total_Toward_Plot_Cost__c</name>
+</CustomFieldTranslation>

@@ -165,17 +165,8 @@ public without sharing class UserLeadReportController {
 
         if (leads.isEmpty()) return new List<LeadWrapper>();
 
-        Map<Id, String> responseMap = new Map<Id, String>();
-        for (Task t : [
-            SELECT WhoId, Sub_Status__c
-            FROM   Task
-            WHERE  WhoId IN :new Map<Id, Lead>(leads).keySet()
-            ORDER BY CreatedDate DESC
-        ]) {
-            if (!responseMap.containsKey(t.WhoId)) {
-                responseMap.put(t.WhoId, t.Sub_Status__c);
-            }
-        }
+        // latest call response per lead (Activity Log)
+        Map<Id, String> responseMap = CallLogData.latestLeadResponse(new Map<Id, Lead>(leads).keySet());
 
         List<LeadWrapper> result = new List<LeadWrapper>();
         for (Lead ld : leads) {
